@@ -1,109 +1,116 @@
-#' Plotting item characteristics curves
+#' Plotting item characteristic curves
 #'
-#' This function takes a fitted mirt-model and the underlying data and visualizes item characteristic curves.
-#' 
-#' 
-#' @param model an object of class `SingleGroupClass` returned by the function `mirt()`. 
-#' @param items numerical vector indicating which items to plot (currently does not yet work for graded response models).
-#' @param theta_range range to be shown on the x-axis
-#' @param n.answers In a graded response model, number of answer options (e.g., 5-point scale = 5)
-#' @param title title for the plot (defaults to "Item Characteristic Curves")
-#' @param facet Should all items be shown in one plot, or each item received its individual facet?
+#' Takes a fitted mirt model and plots item characteristic curves (trace
+#' lines) for any unidimensional model. If all items are dichotomous, each
+#' item is shown as the probability of a correct (highest-category) response.
+#' If any item is polytomous (e.g. graded response, (generalized) partial
+#' credit, nominal), the probability of every response category is shown, with
+#' categories distinguished by color.
 #'
-#' @return a ggplot
-#' @import ggplot2
-#' @import dplyr
-#' @import tidyr
-#' @import mirt
+#' Response categories are labelled as mirt scores them: consecutive values
+#' starting at the lowest observed response. This matches the raw data when
+#' every response option was used. If an option was never chosen (e.g. an item
+#' scored 1, 2, 4 with no 3), mirt recodes the item to consecutive values when
+#' fitting (it prints a message saying so) and does not keep the original
+#' values, so the labels show the recoded values (1, 2, 3).
+#'
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param items items to plot, as indices or names. Defaults to all items.
+#' @param theta_range numeric vector of length 2 giving the x-axis range.
+#' @param title title for the plot.
+#' @param n.answers deprecated and ignored. The number of response categories
+#'   is now taken from the model.
+#' @param facet logical; if `TRUE` (default) each item gets its own panel. If
+#'   `FALSE`, all items are drawn in one panel, colored by item. With more
+#'   than eight items, colors can no longer be told apart and all lines are
+#'   drawn in grey; select items with `items` or use `facet = TRUE` instead.
+#' @param legend logical; whether to show the color legend. Defaults to
+#'   showing it when the colors encode response categories and hiding it when
+#'   they encode items.
+#'
+#' @return a ggplot object.
 #' @export
 #'
 #' @examples
 #' library(mirt)
 #' library(ggmirt)
-#' data <- expand.table(LSAT7)
-#' (mod <- mirt(data, 1))
-#' 
-#' tracePlot(mod)
-#' tracePlot(mod, items = c(1,2,3), theta_range = c(-5,5), facet = F, legend = T)
 #'
-tracePlot <- function(model, 
+#' # Dichotomous items
+#' data <- expand.table(LSAT7)
+#' mod <- mirt(data, 1, verbose = FALSE)
+#' tracePlot(mod)
+#' tracePlot(mod, items = c(1, 2, 3), theta_range = c(-5, 5),
+#'           facet = FALSE, legend = TRUE)
+#'
+#' # Polytomous items (graded response model)
+#' mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+#' tracePlot(mod_grm)
+#' tracePlot(mod_grm, items = c("Comfort", "Work"))
+#'
+tracePlot <- function(model,
                       items = NULL,
-                      theta_range = c(-4,4),
-                      title = "Item Characteristics Curves",
-                      n.answers = 5,
+                      theta_range = c(-4, 4),
+                      title = "Item Characteristic Curves",
+                      n.answers = NULL,
                       facet = TRUE,
-                      legend = FALSE) {
-  
-  data <- model@Data$data %>% as.data.frame
-  
-  # Set theta range as sequence
-  theta_range = seq(theta_range[1], theta_range[2], by = .01)
-  
-  # Check model type
-  type <- model@Model$itemtype
-  
-  # Graded response model
-  if(type[1] == "graded") {
-    
-    trace <- probtrace(model, Theta = theta_range) %>%
-      as_tibble %>%
-      mutate(Theta = theta_range) %>%
-      gather(key, value, -Theta) %>%
-      separate(key, c("var", "response"), sep = ifelse(n.answers > 10, -4, -3))
-    
-    p <- ggplot(trace, aes(x = Theta, y =  value)) +
-      geom_line(aes(color = response)) +
-      facet_wrap(~var) +
-      theme_minimal() +
-      labs(x = expression(theta), 
-           y = expression(P(theta)), 
-           title = title) +
-      scale_color_brewer(palette = 7)
-    
+                      legend = NULL) {
+
+  check_model(model)
+  if (!is.null(n.answers)) {
+    warning(
+      "`n.answers` is deprecated and ignored; the number of response ",
+      "categories is taken from the model.",
+      call. = FALSE
+    )
+  }
+
+  d <- trace_data(model, theta_grid(theta_range), items)
+  all_dichotomous <- all(d$dichotomous)
+
+  if (all_dichotomous) {
+    # Probability of the higher (correct) response only.
+    d <- d[d$top, , drop = FALSE]
+  }
+
+  labs_common <- ggplot2::labs(
+    x = expression(theta), y = expression(P(theta)), title = title
+  )
+
+  if (isTRUE(facet)) {
+    if (all_dichotomous) {
+      p <- ggplot2::ggplot(d, ggplot2::aes(.data[["theta"]], .data[["prob"]])) +
+        ggplot2::geom_line(color = ggmirt_colors$accent,
+                           linewidth = ggmirt_linewidth)
+      color_is_category <- FALSE
+    } else {
+      p <- ggplot2::ggplot(d, ggplot2::aes(
+        .data[["theta"]], .data[["prob"]], color = .data[["category"]]
+      )) +
+        ggplot2::geom_line(linewidth = ggmirt_linewidth) +
+        scale_color_ordinal(nlevels(d$category)) +
+        ggplot2::labs(color = "Response")
+      color_is_category <- TRUE
+    }
+    p <- p + ggplot2::facet_wrap(~item)
   } else {
-  
-  trace <- NULL
-  for(i in 1:length(data)){
-  extr <- extract.item(model, i)
-  theta <- matrix(theta_range)
-  trace[[i]] <- probtrace(extr, theta)
+    p <- ggplot2::ggplot(d, ggplot2::aes(
+      .data[["theta"]], .data[["prob"]],
+      color = .data[["item"]],
+      group = interaction(.data[["item"]], .data[["category"]])
+    )) +
+      ggplot2::geom_line(linewidth = ggmirt_linewidth) +
+      scale_color_items(nlevels(d$item)) +
+      ggplot2::labs(color = "Item")
+    color_is_category <- FALSE
   }
-  
-  if (!is.null(items)) {
-    trace <- trace[items]
+
+  if (is.null(legend)) legend <- color_is_category
+  if (isFALSE(legend)) {
+    p <- p + ggplot2::guides(color = "none")
   }
-  
-  names(trace) <- paste('item', 1:length(trace))
-  trace_df <- do.call(rbind, trace)
-  
-  item <- rep(names(trace), each = length(theta))
-  d <- cbind.data.frame(theta, item, trace_df)
-  d$item <- as.factor(d$item)
-  
-  # final plot
-  if(isFALSE(facet)) {
-  p <- ggplot(d, aes(theta, P.1, colour = item)) + 
-    geom_line() + 
-    labs(x = expression(theta), 
-         y = expression(P(theta)), 
-         title = title) +
-    theme_minimal() +
-    scale_color_brewer(palette = 7)
-  
-  if(isFALSE(legend)) {
-   p <- p + guides(color = "none")
-  }
-    
-  } else {
-   p <- ggplot(d, aes(theta, P.1)) + 
-      geom_line() + 
-      facet_wrap(~item) +
-      labs(x = expression(theta), 
-           y = expression(P(theta)), 
-           title = title) +
-      theme_minimal()
-  }
-  
-  }
-  return(p)
+
+  p +
+    ggplot2::scale_y_continuous(limits = c(0, 1), breaks = c(0, .5, 1)) +
+    labs_common +
+    theme_ggmirt()
 }
