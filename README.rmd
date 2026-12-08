@@ -36,7 +36,7 @@ If you want to learn how to use `mirt` in combination with `ggmirt` to run vario
 - [Item Response Theory II: Graded response models](https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_test-theory_3_irt_graded.md)
 
 
-**Please note:** This package is still under development. It is currently rather a place where I dump some functions that I use often, but I have not fully tested them under different scenarios and with different type of models. If you are interested in contributing, feel free to reach out.  
+**Please note:** This package is still under development. It is currently rather a place where I dump some functions that I use often, but I have not fully tested them under different scenarios and with different type of models. If you are interested in contributing, feel free to reach out.
 
 
 ### Installation
@@ -85,7 +85,7 @@ scaleCharPlot(mod)
 
 ```{r, message=F, warning = F}
 # Test information curves
-testInfoPlot(mod, adj_factor = 1.75)
+testInfoPlot(mod)
 ```
 
 
@@ -110,8 +110,30 @@ conRelPlot(mod)
 Next to individual plot functions, there is also a comprehensive summaryPlot()-function, which provides a lot of information about IRT models with just a line of code.
 
 ```{r, message=F, warning = F, fig.width=8, fig.height=8}
-summaryPlot(mod, adj_factor = 1.75)
+summaryPlot(mod)
 ```
+
+
+All plots are ggplot objects, so they can be modified with the usual ggplot2 functions. The package style is available as `theme_ggmirt()` for your own plots.
+
+
+### Polytomous items
+
+All functions also work for polytomous item types such as graded response or (generalized) partial credit models, as well as for tests that mix dichotomous and polytomous items. Item characteristic curves then show the probability of every response category, and the item-person map shows every threshold.
+
+```{r, message=F, warning = F}
+# Graded response model for four 4-point Likert items
+mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+
+tracePlot(mod_grm)
+```
+
+
+```{r, message=F, warning = F}
+itempersonMap(mod_grm)
+```
+
+Functions that plot along a single theta axis currently support unidimensional models only. `personDist()`, `itemfitPlot()` and `personfitPlot()` also work for multidimensional models.
 
 
 
