@@ -4,37 +4,46 @@
 \alias{personDist}
 \title{Person parameter distribution}
 \usage{
-personDist(model, theta_range = c(-4, 4), density = FALSE, bins = 35)
+personDist(
+  model,
+  theta_range = c(-4, 4),
+  density = FALSE,
+  bins = 35,
+  title = "Person Parameter Distribution"
+)
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{density}{logical value indicating whether a smoothed density curve or a standard histogram should be plotted.}
+\item{theta_range}{numeric vector of length 2 specifying the x-axis range
+(default: \code{c(-4, 4)}).}
 
-\item{bins}{number of bins to be plotted in the histogram}
+\item{density}{logical; if \code{TRUE}, a smoothed density curve is plotted
+instead of a histogram (default: \code{FALSE}).}
+
+\item{bins}{integer; number of histogram bins (default: \code{35}). Ignored when
+\code{density = TRUE}.}
+
+\item{title}{character string for the plot title.}
 }
 \value{
 a ggplot object.
 }
 \description{
-This function requires a fitted mirt-model of class \code{SingleGroupClass} to visualize a person parameter distribution (theta levels in the studied population). The resulting ggplot can be further customized (e.g., with regard to theme, labels, etc.). It works with both uni- and multidimensional models.
+Visualizes the distribution of estimated person ability (theta) parameters
+from a fitted mirt model. Works with both unidimensional and multidimensional
+models. For multidimensional models, each dimension gets its own panel.
 }
 \examples{
-# Loading packages
 library(mirt)
 library(ggmirt)
 
-# Getting data
 data <- expand.table(LSAT7)
+mod <- mirt(data, 1)
 
-# Fitting a model 
-(mod <- mirt(data, 1))
-
-# Simple plot
 personDist(mod)
 personDist(mod, density = TRUE)
-
-# Customized plot
 personDist(mod, theta_range = c(-3, 3), bins = 10) +
-  theme_classic()
+  ggplot2::theme_classic()
+
 }

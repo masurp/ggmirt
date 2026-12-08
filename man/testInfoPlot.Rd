@@ -7,31 +7,36 @@
 testInfoPlot(
   model,
   theta_range = c(-4, 4),
-  adj_factor = 3.5,
+  adj_factor = NULL,
   title = "Test Information Curve"
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{adj_factor}{adjustment factor for properly overlaying information and standard error.}
+\item{adj_factor}{deprecated and ignored. It scaled the standard error to
+overlay it on the information curve with a secondary axis; the two
+curves are now shown in separate panels.}
 
-\item{title}{title for the plot (defaults to "Item Characteristic Curves")}
+\item{title}{title for the plot.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and visualizes test information curve.
+Takes a fitted mirt model and plots the test information curve and the
+standard error of measurement, \eqn{SE(\theta) = 1/\sqrt{I(\theta)}}, as two
+panels sharing the theta axis. Each panel has its own y-axis, so both
+curves are read off their true scale.
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
 testInfoPlot(mod)
 
 }

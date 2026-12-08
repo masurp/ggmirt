@@ -7,25 +7,31 @@
 personfitPlot(model, std = TRUE, title = "Person Infit and Outfit Statistics")
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{std}{logical value indicating whether standardized or non-standardized infit or outfit estimates should be used (leads to different cut-off values).}
+\item{std}{logical; if \code{TRUE} (default), standardized (z) infit and outfit
+statistics are shown with cut-offs at +/-1.96. If \code{FALSE}, mean-square
+statistics are shown with cut-offs at 0.5 and 1.5.}
 
-\item{title}{title for the plot (defaults to "Person Infit and Outfit Statistics")}
+\item{title}{title for the plot.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and visualizes person infit and outfit estimates. The function builds on \code{mirt::itemfit()}. The basic idea is to visualize how many individuals in the sample do not show a response pattern that aligns with the suggested model. At best, the number of non-fitting response patterns is low (e.g., < 5\%).
+Takes a fitted mirt model and plots the distribution of person infit and
+outfit statistics, computed with \code{mirt::personfit()}. The idea is to show
+how many individuals have a response pattern that does not align with the
+model. Ideally the share of misfitting response patterns is low (e.g.
+< 5\%). Misfitting persons are highlighted in red.
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
-personfitPlot(mod, std = F)
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
+personfitPlot(mod, std = FALSE)
 
 }
 \references{

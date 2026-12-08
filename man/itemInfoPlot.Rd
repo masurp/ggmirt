@@ -14,28 +14,39 @@ itemInfoPlot(
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{items}{numerical vector indicating which items to plot.}
+\item{items}{items to plot, as indices or names. Defaults to all items.}
 
-\item{facet}{Should all items be shown in one plot, or each item received its individal facet?}
+\item{facet}{logical; if \code{TRUE} each item gets its own panel. If \code{FALSE}
+(default), all items are drawn in one panel, colored by item. With more
+than eight items, colors can no longer be told apart and all lines are
+drawn in grey; select items with \code{items} or use \code{facet = TRUE} instead.}
 
-\item{title}{title for the plot (defaults to "Item Characteristic Curves")}
+\item{title}{title for the plot.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
+
+\item{legend}{logical; whether to show the item legend when
+\code{facet = FALSE}.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and visualizes items information curves.
+Takes a fitted mirt model and plots item information curves. Works for any
+unidimensional model, including polytomous and mixed item types.
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
 itemInfoPlot(mod)
+itemInfoPlot(mod, items = c(1, 3), legend = TRUE)
+
+mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+itemInfoPlot(mod_grm, facet = TRUE)
 
 }

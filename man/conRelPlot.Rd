@@ -7,30 +7,34 @@
 conRelPlot(
   model,
   theta_range = c(-4, 4),
-  color = "red",
+  color = "#A3302F",
   title = "Conditional Reliability"
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{color}{color of the line}
+\item{color}{color of the line.}
 
-\item{title}{title for the plot (defaults to "Conditional Reliability")}
+\item{title}{title for the plot.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and visualizes a conditional reliability curve. Heavily inspired by code from Phil Chalmers (author or 'mirt')
+Takes a fitted mirt model and plots the conditional reliability curve,
+\eqn{r_{xx}(\theta) = I(\theta) / (I(\theta) + 1/\sigma^2)}, where
+\eqn{I(\theta)} is the test information and \eqn{\sigma^2} the estimated
+latent variance. Inspired by code from Phil Chalmers (author of \code{mirt}).
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
 conRelPlot(mod)
+
 }

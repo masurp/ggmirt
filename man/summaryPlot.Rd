@@ -4,20 +4,25 @@
 \alias{summaryPlot}
 \title{A quick summary of IRT analyses}
 \usage{
-summaryPlot(model, theta_range = c(-4, 4), adj_factor = 0.05)
+summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range of
+all panels. Widened automatically if any item location falls outside it
+(see \code{\link[=itemDist]{itemDist()}}).}
 
-\item{adj_factor}{adjustment factor for properly overlaying information and standard error.}
+\item{adj_factor}{deprecated and ignored, see \code{\link[=testInfoPlot]{testInfoPlot()}}.}
 }
 \value{
-a plot grid as returned by \code{cowplot::ggdraw()}
+a plot grid as returned by \code{ggpubr::ggarrange()}.
 }
 \description{
-This function is essentially just a wrapper around several functions in this package and produces a summary of the most important aspects of an IRT model, including an item-person-map,test information curve, scale characteristic curve, and conditional reliability.
+A wrapper around several functions in this package that summarizes the
+most important aspects of a unidimensional IRT model in one figure: an
+item-person map, the test information curve, the scale characteristic
+curve, and the conditional reliability curve.
 }
 \examples{
 library(mirt)
@@ -29,6 +34,6 @@ data <- sim_irt(500, 10, seed = 123)
 # Run IRT model with mirt
 mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
 
-summaryPlot(mod, theta_range = c(-4.5, 3.5), adj_factor = 1.5)
+summaryPlot(mod, theta_range = c(-4.5, 3.5))
 
 }

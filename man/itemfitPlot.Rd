@@ -7,36 +7,41 @@
 itemfitPlot(
   model,
   fit_stats = "infit",
-  color = "red",
+  color = "#A3302F",
   shape = 17,
   title = "Item Infit and Outfit Statistics",
   ...
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{fit_stats}{a character vector indicating which fit statistics should be computed. See \code{mirt::infit()} for supported inputs.}
+\item{fit_stats}{fit statistic passed to \code{mirt::itemfit()}. Only \code{"infit"}
+is currently supported for plotting.}
 
 \item{color}{color of the item points.}
 
-\item{shape}{shape of the item points}
+\item{shape}{shape of the item points.}
 
-\item{title}{title for the plot (defaults to "Item Infit and Outfit Statistics")}
+\item{title}{title for the plot.}
+
+\item{...}{further arguments passed to \code{mirt::itemfit()}.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and visualizes item infit and outfit estimates. The function builds on \code{mirt::itemfit()}. Currently only supported \code{fact_stats = "infit"}.
+Takes a fitted mirt model and plots item infit and outfit mean-square
+statistics, computed with \code{mirt::itemfit()}. Items with values between 0.5
+and 1.5 are considered productive for measurement (Linacre, 2002).
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
-itemfitPlot(mod, fit_stats = "infit")
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
+itemfitPlot(mod)
 
 }
 \references{

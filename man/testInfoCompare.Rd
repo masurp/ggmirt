@@ -9,31 +9,39 @@ testInfoCompare(
   model2,
   theta_range = c(-4, 4),
   title = "Parallel Tests",
-  subtitle = "Test Information Curves"
+  subtitle = "Test Information Curves",
+  labels = NULL
 )
 }
 \arguments{
-\item{model1}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model1}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{model2}{an object of class \code{SingleGroupClass}}
+\item{model2}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{title}{title for the plot}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{subtitle}{subtitle for the plot}
+\item{title}{title for the plot.}
+
+\item{subtitle}{subtitle for the plot.}
+
+\item{labels}{character vector of length 2 naming the two models in the
+legend. Defaults to the expressions passed as \code{model1} and \code{model2}.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes two fitted mirt-model and visualizes test their test information curves on top of each other. This can be helpful for finding parallel tests.
+Takes two fitted mirt models and draws their test information curves on
+top of each other. This can be helpful for finding parallel tests.
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod1 <- mirt(data, 1))
-(mod2 <- mirt(data[,1:4], 1))
 
+data <- expand.table(LSAT7)
+mod1 <- mirt(data, 1, verbose = FALSE)
+mod2 <- mirt(data[, 1:4], 1, verbose = FALSE)
 testInfoCompare(mod1, mod2)
+testInfoCompare(mod1, mod2, labels = c("All items", "Items 1-4"))
 
 }

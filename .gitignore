@@ -23,3 +23,6 @@
 
 # RStudio project user files
 .Rproj.user/
+
+# Claude Code
+CLAUDE.md

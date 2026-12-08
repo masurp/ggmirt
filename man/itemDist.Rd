@@ -4,34 +4,66 @@
 \alias{itemDist}
 \title{Item difficulty distribution}
 \usage{
-itemDist(model, theta_range = c(-4, 4), ...)
+itemDist(
+  model,
+  theta_range = c(-4, 4),
+  title = "Item Difficulty Distribution",
+  ...,
+  colors = NULL
+)
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{...}{any argument passed to \code{geom_point()}}
+\item{theta_range}{numeric vector of length 2 specifying the x-axis range
+(default: \code{c(-4, 4)}). The range is widened automatically (to whole
+numbers) if any item location falls outside it, up to -6 and 6.
+Locations beyond that (typically badly estimated items) are drawn at the
+edge of the axis and labelled with their value, e.g. "13.2 >". A range
+you set wider than +/-6 is kept. To zoom in deliberately, add
+\code{ggplot2::coord_cartesian(xlim = ...)} to the returned plot.}
+
+\item{title}{character string for the plot title.}
+
+\item{...}{additional arguments passed to \code{geom_point()}, e.g. \code{size} or
+\code{shape} (defaults: triangles of size 2.5). \code{color} sets the point color
+when all items are dichotomous; it is ignored when thresholds are colored
+(use \code{colors} instead).}
+
+\item{colors}{character vector of colors for the thresholds of polytomous
+items, passed to \code{scale_color_manual()}. Ignored when all items are
+dichotomous.}
 }
 \value{
 a ggplot object.
 }
 \description{
-This function requires a fitted mirt-model of class \code{SingleGroupClass} to visualize item difficulty distribution. Currently only works for unidimensional models.
+Visualizes the distribution of item location parameters (difficulties) from
+a fitted mirt model. For dichotomous items a single difficulty (b) per item
+is plotted. For polytomous items with ordered categories (e.g. graded
+response, (generalized) partial credit), every threshold parameter is shown
+as a separately colored point, from light (lowest) to dark (highest). Items are sorted by their (mean) location.
+}
+\details{
+Nominal-response items have no difficulty parameters, and some item types
+(e.g. \code{"grsm"}, \code{"sequential"}) cannot be converted to the IRT
+parameterization by mirt; for those models the function stops with an
+explanatory error.
 }
 \examples{
-# Loading packages
 library(mirt)
 library(ggmirt)
 
-# Getting data
+# Dichotomous model
 data <- expand.table(LSAT7)
-
-# Fitting a model 
-(mod <- mirt(data, 1))
-
-# Simple plot
+mod <- mirt(data, 1, verbose = FALSE)
 itemDist(mod)
-
-# Customized plot
 itemDist(mod, size = 3, shape = 17, color = "blue")
+
+# Graded response model
+mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+itemDist(mod_grm, size = 3, shape = 17)
+itemDist(mod_grm, colors = c("b" = "black", "b1" = "steelblue",
+                             "b2" = "orange", "b3" = "forestgreen"))
 
 }

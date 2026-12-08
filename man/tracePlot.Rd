@@ -2,44 +2,72 @@
 % Please edit documentation in R/tracePlot.r
 \name{tracePlot}
 \alias{tracePlot}
-\title{Plotting item characteristics curves}
+\title{Plotting item characteristic curves}
 \usage{
 tracePlot(
   model,
   items = NULL,
   theta_range = c(-4, 4),
-  title = "Item Characteristics Curves",
-  n.answers = 5,
+  title = "Item Characteristic Curves",
+  n.answers = NULL,
   facet = TRUE,
-  legend = FALSE
+  legend = NULL
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{items}{numerical vector indicating which items to plot (currently does not yet work for graded response models).}
+\item{items}{items to plot, as indices or names. Defaults to all items.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{title}{title for the plot (defaults to "Item Characteristic Curves")}
+\item{title}{title for the plot.}
 
-\item{n.answers}{In a graded response model, number of answer options (e.g., 5-point scale = 5)}
+\item{n.answers}{deprecated and ignored. The number of response categories
+is now taken from the model.}
 
-\item{facet}{Should all items be shown in one plot, or each item received its individual facet?}
+\item{facet}{logical; if \code{TRUE} (default) each item gets its own panel. If
+\code{FALSE}, all items are drawn in one panel, colored by item. With more
+than eight items, colors can no longer be told apart and all lines are
+drawn in grey; select items with \code{items} or use \code{facet = TRUE} instead.}
+
+\item{legend}{logical; whether to show the color legend. Defaults to
+showing it when the colors encode response categories and hiding it when
+they encode items.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-This function takes a fitted mirt-model and the underlying data and visualizes item characteristic curves.
+Takes a fitted mirt model and plots item characteristic curves (trace
+lines) for any unidimensional model. If all items are dichotomous, each
+item is shown as the probability of a correct (highest-category) response.
+If any item is polytomous (e.g. graded response, (generalized) partial
+credit, nominal), the probability of every response category is shown, with
+categories distinguished by color.
+}
+\details{
+Response categories are labelled as mirt scores them: consecutive values
+starting at the lowest observed response. This matches the raw data when
+every response option was used. If an option was never chosen (e.g. an item
+scored 1, 2, 4 with no 3), mirt recodes the item to consecutive values when
+fitting (it prints a message saying so) and does not keep the original
+values, so the labels show the recoded values (1, 2, 3).
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
+# Dichotomous items
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
 tracePlot(mod)
-tracePlot(mod, items = c(1,2,3), theta_range = c(-5,5), facet = F, legend = T)
+tracePlot(mod, items = c(1, 2, 3), theta_range = c(-5, 5),
+          facet = FALSE, legend = TRUE)
+
+# Polytomous items (graded response model)
+mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+tracePlot(mod_grm)
+tracePlot(mod_grm, items = c("Comfort", "Work"))
 
 }

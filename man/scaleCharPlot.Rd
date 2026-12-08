@@ -7,31 +7,37 @@
 scaleCharPlot(
   model,
   theta_range = c(-4, 4),
-  color = "red",
+  color = "#A3302F",
   title = "Scale Characteristic Curve"
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by the function \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
-\item{theta_range}{range to be shown on the x-axis}
+\item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{color}{color of the line}
+\item{color}{color of the line.}
 
-\item{title}{title for the plot (defaults to "Person Infit and Outfit Statistics")}
+\item{title}{title for the plot.}
 }
 \value{
-a ggplot
+a ggplot object.
 }
 \description{
-Once model-based theta score estimates are computed, it often is of interest to transform those estimates into the original scale metric. A scale characteristic function provides a means of transforming estimated theta scores to expected true scores in the original scale metric. This transformation back into the original scale metric provides a more familiar frame of reference for interpreting scores. This function provides a visualization for this transformation.
+Once model-based theta score estimates are computed, it often is of
+interest to transform those estimates into the original scale metric. A
+scale characteristic function transforms estimated theta scores to expected
+true scores (sum scores) in the original scale metric, which provides a more
+familiar frame of reference for interpreting scores. This function
+visualizes that transformation. Works for dichotomous, polytomous and mixed
+item types.
 }
 \examples{
 library(mirt)
 library(ggmirt)
-data <- expand.table(LSAT7)
-(mod <- mirt(data, 1))
 
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
 scaleCharPlot(mod)
 
 }
