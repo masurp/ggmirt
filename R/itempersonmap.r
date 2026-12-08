@@ -1,59 +1,71 @@
-#' Visualize item person map and scale properties based on Rasch model
+#' Item person map
 #'
-#' This function takes a fitted mirt-model and visualizes and plots item-person-map (also known as Kernel-Density Plots or Wright maps) on the left, and add a scale characteristic curve, scale information curve, and a marginal reliability curve on the right.
-#' 
-#' 
-#' @param model an object of class `SingleGroupClass` returned by the function `mirt()`. 
-#' @param limits range to be shown on the x-axis
-#' @param title title for the plot (defaults to "Item-Person-Map")
-#' @param margin margins around the top figure. Sometimes one might want to adjust this.
-#' @param density logical value indicating whether a smoothed density curve or a standard histogram should be plotted.
-#' @param color color of the geoms, defaults to "red".
-#' @param shape can be used to change the shape of the geom, defaults to triangles (17).
-#' @param size size of the geom, default to 3.  
-#' @param theme any ggplot theme. 
-#' @param ... any argument passed to `geom_point()`.
+#' Takes a fitted mirt model and draws an item-person map (also known as a
+#' Wright map): the distribution of person abilities on top, and the item
+#' locations on the same theta scale below. Works for dichotomous models and
+#' for polytomous models with ordered categories, where each threshold is
+#' shown (see [itemDist()]).
 #'
-#' @return a plot grid as returned by `cowplot::plot_grid()`
-#' @import ggplot2
-#' @import dplyr
-#' @import tidyr
-#' @import mirt
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param theta_range numeric vector of length 2 giving the x-axis range of
+#'   both panels. Widened automatically if any item location falls outside it
+#'   (see [itemDist()]).
+#' @param title title for the plot.
+#' @param margin margins (in cm) around the top figure. Sometimes one might
+#'   want to adjust this.
+#' @param density logical; if `TRUE`, a smoothed density curve is plotted
+#'   instead of a histogram.
+#' @param color color of the item points for dichotomous items. For
+#'   polytomous items, thresholds are colored automatically.
+#' @param shape shape of the item points, defaults to triangles (17).
+#' @param size size of the item points, defaults to 2.5.
+#' @param theme any ggplot theme, applied to both panels. Defaults to
+#'   [theme_ggmirt()].
+#' @param ... further arguments passed to [itemDist()], e.g. `colors`.
+#'
+#' @return a plot grid as returned by `cowplot::plot_grid()`.
 #' @export
 #'
 #' @examples
 #' library(mirt)
 #' library(ggmirt)
+#'
 #' data <- expand.table(LSAT7)
-#' (mod <- mirt(data, 1))
-#' 
+#' mod <- mirt(data, 1, verbose = FALSE)
 #' itempersonMap(mod)
 #'
+#' mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+#' itempersonMap(mod_grm)
+#'
 itempersonMap <- function(model,
-                          theta_range = c(-4,4),
+                          theta_range = c(-4, 4),
                           title = "Item Person Map",
-                          margin = c(1,0,-1.5,0),
+                          margin = c(1, 0, -1.5, 0),
                           density = FALSE,
-                          color = "red",
+                          color = "#A3302F",
                           shape = 17,
-                          size = 3,
-                          theme = theme_minimal(),
+                          size = 2.5,
+                          theme = theme_ggmirt(),
                           ...) {
-  
-  p1 <- personDist(model, theta_range = theta_range, density = density) + 
-    theme + 
-    theme(plot.margin = unit(margin,"cm")) + 
-    labs(title = title)
-  p2 <- itemDist(model, theta_range = theta_range, shape = shape, color = color, size = size, ...) + 
-    theme
-  
-  
-  p <- cowplot::plot_grid(p1, p2,
-                          nrow = 2,
-                          rel_heights = c(1.5,2.5),
-                          align = "hv",
-                          axis = "tlbr")
-  
-  return(p)
-}
 
+  check_model(model)
+  theta_grid(theta_range)  # validates the range
+
+  # Both panels share one theta axis, so widen it for the item locations here
+  # rather than letting itemDist() widen only the lower panel.
+  theta_range <- widen_theta_range(theta_range, location_data(model)$value)
+
+  p1 <- personDist(model, theta_range = theta_range, density = density) +
+    theme +
+    ggplot2::theme(plot.margin = ggplot2::unit(margin, "cm")) +
+    ggplot2::labs(title = title)
+  p2 <- itemDist(model, theta_range = theta_range, shape = shape,
+                 color = color, size = size, ...) +
+    theme
+
+  cowplot::plot_grid(p1, p2,
+                     nrow = 2,
+                     rel_heights = c(1.5, 2.5),
+                     align = "hv",
+                     axis = "tlbr")
+}

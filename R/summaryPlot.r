@@ -1,74 +1,75 @@
 #' A quick summary of IRT analyses
 #'
-#' This function is essentially just a wrapper around several functions in this package and produces a summary of the most important aspects of an IRT model, including an item-person-map,test information curve, scale characteristic curve, and conditional reliability.
-#' 
-#' @param model an object of class `SingleGroupClass` returned by the function `mirt()`. 
-#' @param theta_range range to be shown on the x-axis
-#' @param adj_factor adjustment factor for properly overlaying information and standard error.
+#' A wrapper around several functions in this package that summarizes the
+#' most important aspects of a unidimensional IRT model in one figure: an
+#' item-person map, the test information curve, the scale characteristic
+#' curve, and the conditional reliability curve.
 #'
-#' @return a plot grid as returned by `cowplot::ggdraw()`
-#' @import ggplot2
-#' @import dplyr
-#' @import tidyr
-#' @import mirt
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param theta_range numeric vector of length 2 giving the x-axis range of
+#'   all panels. Widened automatically if any item location falls outside it
+#'   (see [itemDist()]).
+#' @param adj_factor deprecated and ignored, see [testInfoPlot()].
+#'
+#' @return a plot grid as returned by `ggpubr::ggarrange()`.
 #' @export
 #'
 #' @examples
 #' library(mirt)
 #' library(ggmirt)
-#' 
+#'
 #' # Simulate some data
 #' data <- sim_irt(500, 10, seed = 123)
-#' 
+#'
 #' # Run IRT model with mirt
 #' mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
-#' 
-#' summaryPlot(mod, theta_range = c(-4.5, 3.5), adj_factor = 1.5)
+#'
+#' summaryPlot(mod, theta_range = c(-4.5, 3.5))
 #'
 summaryPlot <- function(model,
                         theta_range = c(-4, 4),
-                        adj_factor = .05) {
-  
-  # Get number of items
-  J <- model@Data$nitems
-  
+                        adj_factor = NULL) {
+
+  check_model(model)
+  warn_adj_factor(adj_factor)
+  theta_grid(theta_range)  # validates the range
+  J <- mirt::extract.mirt(model, "nitems")
+
+  # All panels share one theta axis, so widen it for the item locations here.
+  theta_range <- widen_theta_range(theta_range, location_data(model)$value)
+
   # Person parameter distribution
   p1 <- personDist(model, theta_range = theta_range) +
-    labs(title = "Item Person Map")
-  
-  # Item difficulty distribution
-  p2 <- itemDist(model, theta_range = theta_range, shape = 17, color = "red") 
-  
-  # Change item labelling if no. items > 10
-  if(J > 10) {
-    p2 <- p2 +
-    geom_text(aes(label = items), nudge_x = .75, color = "darkgrey", size = 2, check_overlap = T) +
-    theme(axis.text.y = element_blank(),
-          panel.grid.major.y = element_blank())
-  }
-  
-  # Scale Characteristic Curve
-  p3 <- scaleCharPlot(model, theta_range = theta_range)
-  
-  # Test information curve
-  p4 <- testInfoPlot(model, theta_range = theta_range, adj_factor = adj_factor)
-  
-  # Conditional reliability curve
-  p5 <- conRelPlot(model, theta_range = theta_range)
-  
-  # Bind together
-  p <- ggpubr::ggarrange(ggpubr::ggarrange(p1, p2, 
-                                           ncol = 1, 
-                                           align = "hv", 
-                                           heights = c(1,2)), 
-                         ggpubr::ggarrange(p4, p3, p5, 
-                                           ncol = 1, 
-                                           align = "hv", 
-                                           heights = c(1.25, 1, 1)), 
-                         ncol = 2)
-  
-  
-  return(p)
-  
-}
+    ggplot2::labs(title = "Item Person Map")
 
+  # Item difficulty distribution
+  p2 <- itemDist(model, theta_range = theta_range)
+
+  # With many items, replace the axis labels by labels next to each item's
+  # highest location, so they do not overlap.
+  if (J > 10) {
+    labels <- p2$data[order(p2$data$position, decreasing = TRUE), ]
+    labels <- labels[!duplicated(labels$item), ]
+    p2 <- p2 +
+      ggplot2::geom_text(
+        data = labels,
+        ggplot2::aes(x = .data[["position"]], y = .data[["item"]],
+                     label = .data[["item"]]),
+        nudge_x = .75, color = ggmirt_colors$ink2, size = 2,
+        check_overlap = TRUE, inherit.aes = FALSE
+      ) +
+      ggplot2::theme(axis.text.y = ggplot2::element_blank(),
+                     panel.grid.major.y = ggplot2::element_blank())
+  }
+
+  p3 <- scaleCharPlot(model, theta_range = theta_range)
+  p4 <- testInfoPlot(model, theta_range = theta_range)
+  p5 <- conRelPlot(model, theta_range = theta_range)
+
+  ggpubr::ggarrange(
+    ggpubr::ggarrange(p1, p2, ncol = 1, align = "v", heights = c(1, 2)),
+    ggpubr::ggarrange(p4, p3, p5, ncol = 1, align = "v",
+                      heights = c(1.6, 1, 1)),
+    ncol = 2
+  )
+}

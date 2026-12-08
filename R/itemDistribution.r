@@ -1,26 +1,34 @@
 #' Item difficulty distribution
 #'
-#' Visualizes the distribution of item difficulty (b) parameters from a fitted
-#' mirt model. For dichotomous models (1PL, 2PL, 3PL), a single difficulty
-#' parameter per item is plotted. For graded response models (GRM), all
-#' threshold parameters are shown as separate colored points.
+#' Visualizes the distribution of item location parameters (difficulties) from
+#' a fitted mirt model. For dichotomous items a single difficulty (b) per item
+#' is plotted. For polytomous items with ordered categories (e.g. graded
+#' response, (generalized) partial credit), every threshold parameter is shown
+#' as a separately colored point, from light (lowest) to dark (highest). Items are sorted by their (mean) location.
+#'
+#' Nominal-response items have no difficulty parameters, and some item types
+#' (e.g. `"grsm"`, `"sequential"`) cannot be converted to the IRT
+#' parameterization by mirt; for those models the function stops with an
+#' explanatory error.
 #'
 #' @param model an object of class `SingleGroupClass` returned by `mirt()`.
 #' @param theta_range numeric vector of length 2 specifying the x-axis range
-#'   (default: `c(-4, 4)`).
+#'   (default: `c(-4, 4)`). The range is widened automatically (to whole
+#'   numbers) if any item location falls outside it, up to -6 and 6.
+#'   Locations beyond that (typically badly estimated items) are drawn at the
+#'   edge of the axis and labelled with their value, e.g. "13.2 >". A range
+#'   you set wider than +/-6 is kept. To zoom in deliberately, add
+#'   `ggplot2::coord_cartesian(xlim = ...)` to the returned plot.
 #' @param title character string for the plot title.
-#' @param colors character vector of colors for threshold points in GRM models.
-#'   Passed to `scale_color_manual()`. Ignored for dichotomous models, where
-#'   point color is controlled via `color` in `...`.
-#' @param ... additional arguments passed to `geom_point()`. For dichotomous
-#'   models, `color` can be set here. For GRM models, `color` is ignored
+#' @param ... additional arguments passed to `geom_point()`, e.g. `size` or
+#'   `shape` (defaults: triangles of size 2.5). `color` sets the point color
+#'   when all items are dichotomous; it is ignored when thresholds are colored
 #'   (use `colors` instead).
+#' @param colors character vector of colors for the thresholds of polytomous
+#'   items, passed to `scale_color_manual()`. Ignored when all items are
+#'   dichotomous.
 #'
 #' @return a ggplot object.
-#' @importFrom ggplot2 ggplot aes geom_point scale_color_manual xlim
-#'   theme_minimal labs
-#' @importFrom dplyr mutate all_of
-#' @importFrom tidyr pivot_longer
 #' @export
 #'
 #' @examples
@@ -29,79 +37,109 @@
 #'
 #' # Dichotomous model
 #' data <- expand.table(LSAT7)
-#' mod <- mirt(data, 1)
+#' mod <- mirt(data, 1, verbose = FALSE)
 #' itemDist(mod)
 #' itemDist(mod, size = 3, shape = 17, color = "blue")
 #'
 #' # Graded response model
-#' mod_grm <- mirt(Science, 1, itemtype = "graded")
+#' mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 #' itemDist(mod_grm, size = 3, shape = 17)
-#' itemDist(mod_grm, colors = c("b1" = "steelblue", "b2" = "orange",
-#'                              "b3" = "forestgreen", "b4" = "tomato"))
+#' itemDist(mod_grm, colors = c("b" = "black", "b1" = "steelblue",
+#'                              "b2" = "orange", "b3" = "forestgreen"))
 #'
 itemDist <- function(model,
                      theta_range = c(-4, 4),
                      title = "Item Difficulty Distribution",
-                     colors = NULL,
-                     ...) {
+                     ...,
+                     colors = NULL) {
 
-  params <- mirt::coef(model, IRTpars = TRUE, simplify = TRUE)
-  item_params <- as.data.frame(params)
-  item_params[["item"]] <- rownames(item_params)
+  check_model(model)
+  theta_grid(theta_range)  # validates the range
+  d <- location_data(model)
+  theta_range <- widen_theta_range(theta_range, d$value)
 
-  b_cols <- grep("^items\\.b", names(item_params), value = TRUE)
+  # Sort items by their mean location.
+  d$item <- stats::reorder(factor(d$item), d$value, FUN = mean)
 
-  if (length(b_cols) == 0) {
-    stop(
-      "No difficulty parameters found. ",
-      "This function supports unidimensional dichotomous (1PL, 2PL, 3PL) ",
-      "and graded response models (GRM)."
-    )
+  # Locations beyond the axis (only possible past the +/-6 cap of the
+  # automatic widening) are drawn at its edge and labelled with their value.
+  d$position <- pmin(pmax(d$value, theta_range[1]), theta_range[2])
+
+  # Point defaults: triangles in the accent color, as in the package logo.
+  dots <- utils::modifyList(list(shape = 17, size = 2.5), list(...))
+  if (!is.null(dots[["colour"]])) {
+    dots[["color"]] <- dots[["colour"]]
+    dots[["colour"]] <- NULL
   }
 
-  if (length(b_cols) == 1) {
-    # Dichotomous model (1PL, 2PL, 3PL): single b parameter per item
-    p <- item_params |>
-      dplyr::mutate(
-        item = reorder(.data[["item"]], .data[[b_cols]])
-      ) |>
-      ggplot2::ggplot(ggplot2::aes(
-        y = .data[["item"]], x = .data[[b_cols]]
-      )) +
-      ggplot2::geom_point(...)
-
+  if (all(d$parameter == "b")) {
+    # Dichotomous items: one location per item.
+    if (is.null(dots[["color"]])) dots[["color"]] <- ggmirt_colors$accent
+    p <- ggplot2::ggplot(d, ggplot2::aes(
+      y = .data[["item"]], x = .data[["position"]]
+    )) +
+      do.call(ggplot2::geom_point, dots)
   } else {
-    # Graded response model (GRM): one b parameter per threshold.
-    # Strip `color` from ... so it doesn't override the threshold color mapping.
-    dots <- list(...)
+    # Polytomous (or mixed) items: one point per threshold, colored from light
+    # (lowest) to dark (highest). `color` is dropped so it does not override
+    # the threshold colors.
     dots[["color"]] <- NULL
+    d$parameter <- factor(
+      d$parameter,
+      levels = unique(d$parameter[order(nchar(d$parameter), d$parameter)])
+    )
 
-    p <- item_params |>
-      tidyr::pivot_longer(
-        cols = dplyr::all_of(b_cols),
-        names_to = "threshold",
-        values_to = "b"
-      ) |>
-      dplyr::mutate(
-        threshold = sub("^items\\.b", "b", .data[["threshold"]]),
-        item = reorder(
-          .data[["item"]], .data[["b"]],
-          FUN = function(x) mean(x, na.rm = TRUE)
-        )
-      ) |>
-      ggplot2::ggplot(ggplot2::aes(
-        y = .data[["item"]], x = .data[["b"]], color = .data[["threshold"]]
-      )) +
+    p <- ggplot2::ggplot(d, ggplot2::aes(
+      y = .data[["item"]], x = .data[["position"]], color = .data[["parameter"]]
+    )) +
       do.call(ggplot2::geom_point, dots) +
       ggplot2::labs(color = "Threshold")
 
-    if (!is.null(colors)) {
-      p <- p + ggplot2::scale_color_manual(values = colors)
+    p <- p + if (!is.null(colors)) {
+      ggplot2::scale_color_manual(values = colors)
+    } else {
+      scale_color_ordinal(nlevels(d$parameter))
     }
   }
 
+  outside <- outside_labels(d, theta_range)
+  if (!is.null(outside)) {
+    p <- p + ggplot2::geom_text(
+      data = outside,
+      ggplot2::aes(x = .data[["position"]], y = .data[["item"]],
+                   label = .data[["label"]], hjust = .data[["hjust"]]),
+      inherit.aes = FALSE, color = ggmirt_colors$ink2, size = 3
+    )
+  }
+
   p +
-    ggplot2::xlim(theta_range) +
-    ggplot2::theme_minimal() +
-    ggplot2::labs(x = expression(theta), y = "", title = title)
+    ggplot2::scale_x_continuous(limits = theta_range) +
+    theme_ggmirt() +
+    ggplot2::labs(x = expression(theta), y = NULL, title = title)
+}
+
+# One label per item and axis edge for locations drawn at the edge, listing
+# their actual values, e.g. "13.2 >" at the right edge or "< -7.0, -6.4" at
+# the left edge. NULL if no location lies beyond the axis.
+outside_labels <- function(d, theta_range) {
+  out <- d[d$value != d$position, , drop = FALSE]
+  if (nrow(out) == 0) {
+    return(NULL)
+  }
+  out$side <- ifelse(out$value > theta_range[2], "right", "left")
+  # Keep the label clear of the point drawn at the edge.
+  offset <- .03 * diff(theta_range)
+  groups <- split(out, list(out$item, out$side), drop = TRUE)
+  labels <- lapply(groups, function(g) {
+    values <- paste(sprintf("%.1f", sort(g$value)), collapse = ", ")
+    right <- g$side[1] == "right"
+    data.frame(
+      item = g$item[1],
+      position = g$position[1] + if (right) -offset else offset,
+      label = if (right) paste(values, ">") else paste("<", values),
+      hjust = if (right) 1 else 0,
+      stringsAsFactors = FALSE
+    )
+  })
+  do.call(rbind, labels)
 }

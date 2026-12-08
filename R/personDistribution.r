@@ -2,8 +2,7 @@
 #'
 #' Visualizes the distribution of estimated person ability (theta) parameters
 #' from a fitted mirt model. Works with both unidimensional and multidimensional
-#' models. For multidimensional models, dimensions are shown with separate fill
-#' colors.
+#' models. For multidimensional models, each dimension gets its own panel.
 #'
 #' @param model an object of class `SingleGroupClass` returned by `mirt()`.
 #' @param theta_range numeric vector of length 2 specifying the x-axis range
@@ -15,10 +14,6 @@
 #' @param title character string for the plot title.
 #'
 #' @return a ggplot object.
-#' @importFrom ggplot2 ggplot aes geom_density geom_histogram guides xlim
-#'   theme_minimal labs
-#' @importFrom dplyr everything
-#' @importFrom tidyr pivot_longer
 #' @export
 #'
 #' @examples
@@ -39,6 +34,9 @@ personDist <- function(model,
                        bins = 35,
                        title = "Person Parameter Distribution") {
 
+  check_model(model, unidimensional = FALSE)
+  theta_grid(theta_range)  # validates the range
+
   person_params_raw <- mirt::fscores(model, QMC = TRUE)
   multidim <- ncol(person_params_raw) > 1
 
@@ -49,22 +47,28 @@ personDist <- function(model,
       values_to = "value"
     )
 
-  p <- ggplot2::ggplot(person_params, ggplot2::aes(
-    x = .data[["value"]], fill = .data[["dimension"]]
-  ))
+  p <- ggplot2::ggplot(person_params, ggplot2::aes(x = .data[["value"]]))
 
-  if (!multidim) {
-    p <- p + ggplot2::guides(fill = "none")
+  # Dimensions of multidimensional models are shown in separate panels rather
+  # than stacked, so bar heights are not summed.
+  if (multidim) {
+    p <- p + ggplot2::facet_wrap(~dimension, ncol = 1)
   }
 
   if (isTRUE(density)) {
-    p <- p + ggplot2::geom_density()
+    p <- p +
+      ggplot2::geom_density(fill = ggmirt_colors$fill,
+                            color = ggmirt_colors$accent, linewidth = .4) +
+      ggplot2::labs(y = "Density")
   } else {
-    p <- p + ggplot2::geom_histogram(bins = bins, color = "white")
+    p <- p +
+      ggplot2::geom_histogram(bins = bins, fill = ggmirt_colors$fill,
+                              color = "white", linewidth = .3) +
+      ggplot2::labs(y = "Persons")
   }
 
   p +
-    ggplot2::xlim(theta_range) +
-    ggplot2::theme_minimal() +
+    ggplot2::scale_x_continuous(limits = theta_range) +
+    theme_ggmirt() +
     ggplot2::labs(x = expression(theta), title = title)
 }
