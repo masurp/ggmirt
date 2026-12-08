@@ -1,62 +1,68 @@
-#' Plotting itemfit estimates 
+#' Plotting itemfit estimates
 #'
-#' This function takes a fitted mirt-model and visualizes item infit and outfit estimates. The function builds on `mirt::itemfit()`. Currently only supported `fact_stats = "infit"`. 
-#' 
-#' 
-#' @param model an object of class `SingleGroupClass` returned by the function `mirt()`. 
-#' @param fit_stats a character vector indicating which fit statistics should be computed. See `mirt::infit()` for supported inputs. 
+#' Takes a fitted mirt model and plots item infit and outfit mean-square
+#' statistics, computed with `mirt::itemfit()`. Items with values between 0.5
+#' and 1.5 are considered productive for measurement (Linacre, 2002).
+#'
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param fit_stats fit statistic passed to `mirt::itemfit()`. Only `"infit"`
+#'   is currently supported for plotting.
 #' @param color color of the item points.
-#' @param shape shape of the item points
-#' @param title title for the plot (defaults to "Item Infit and Outfit Statistics")
+#' @param shape shape of the item points.
+#' @param title title for the plot.
+#' @param ... further arguments passed to `mirt::itemfit()`.
 #'
-#' @return a ggplot
-#' 
+#' @return a ggplot object.
+#'
 #' @references \itemize{
 #'  \item Linacre JM. (2002). What do Infit and Outfit, Mean-square and Standardized mean? Rasch Measurement Transactions, 16(2), p.878. https://www.rasch.org/rmt/rmt162f.htm
 #' }
-#' 
-#' @import ggplot2
-#' @import dplyr
-#' @import tidyr
-#' @import mirt
+#'
 #' @export
 #'
 #' @examples
 #' library(mirt)
 #' library(ggmirt)
+#'
 #' data <- expand.table(LSAT7)
-#' (mod <- mirt(data, 1))
-#' 
-#' itemfitPlot(mod, fit_stats = "infit")
+#' mod <- mirt(data, 1, verbose = FALSE)
+#' itemfitPlot(mod)
 #'
 itemfitPlot <- function(model,
                         fit_stats = "infit",
-                        color = "red",
+                        color = "#A3302F",
                         shape = 17,
                         title = "Item Infit and Outfit Statistics",
                         ...) {
-    
-  
-    fit <- mirt::itemfit(model, fit_stats = fit_stats, ...)
-    
-    if("infit" %in% names(fit)) {
-      fit %>%
-        select(item, infit, outfit) %>%
-        gather(key, value, -item) %>%
-        ggplot(aes(x = item, y = value)) +
-        geom_point(size = 3, color = color, shape = shape) +
-        geom_line() +
-        geom_hline(yintercept = .5, color = "darkgrey", linetype = "dashed") +
-        geom_hline(yintercept = 1, color = "darkgrey") +
-        geom_hline(yintercept = 1.5, color = "darkgrey", linetype = "dashed") +
-        scale_y_continuous(breaks = c(.5, 1, 1.5), limits = c(0, 2)) +
-        facet_grid(~key) +
-        coord_flip() +
-        theme_minimal() +
-        labs(y = "", x = "", caption = "Note: Items with values within 0.5 and 1.5 are considered to be productive for measurement.",
-             title = title)
-    }
+
+  check_model(model, unidimensional = FALSE)
+  if (!identical(fit_stats, "infit")) {
+    stop(
+      "Only `fit_stats = \"infit\"` is currently supported for plotting. ",
+      "Use `mirt::itemfit()` directly for other fit statistics.",
+      call. = FALSE
+    )
+  }
+
+  fit <- mirt::itemfit(model, fit_stats = fit_stats, ...)
+  d <- as.data.frame(fit)[, c("item", "infit", "outfit")] |>
+    tidyr::pivot_longer(-"item", names_to = "key", values_to = "value")
+  d$item <- factor(d$item, levels = rev(unique(fit$item)))
+
+  ggplot2::ggplot(d, ggplot2::aes(x = .data[["value"]], y = .data[["item"]])) +
+    ggplot2::geom_vline(xintercept = c(.5, 1.5), color = ggmirt_colors$reference,
+                        linetype = "dashed", linewidth = .3) +
+    ggplot2::geom_vline(xintercept = 1, color = ggmirt_colors$reference,
+                        linewidth = .3) +
+    ggplot2::geom_path(ggplot2::aes(group = 1), color = ggmirt_colors$neutral,
+                       linewidth = .4) +
+    ggplot2::geom_point(size = 2.5, color = color, shape = shape) +
+    ggplot2::scale_x_continuous(breaks = c(.5, 1, 1.5), limits = c(0, 2)) +
+    ggplot2::facet_grid(~key) +
+    theme_ggmirt() +
+    ggplot2::labs(
+      x = "Mean-square", y = NULL, title = title,
+      caption = paste("Note: Items with values within 0.5 and 1.5 are",
+                      "considered to be productive for measurement.")
+    )
 }
-
-
-

@@ -1,66 +1,77 @@
-#' Plotting personfit estimates 
+#' Plotting personfit estimates
 #'
-#' This function takes a fitted mirt-model and visualizes person infit and outfit estimates. The function builds on `mirt::itemfit()`. The basic idea is to visualize how many individuals in the sample do not show a response pattern that aligns with the suggested model. At best, the number of non-fitting response patterns is low (e.g., < 5%).
-#' 
-#' 
-#' @param model an object of class `SingleGroupClass` returned by the function `mirt()`. 
-#' @param std logical value indicating whether standardized or non-standardized infit or outfit estimates should be used (leads to different cut-off values).
-#' @param title title for the plot (defaults to "Person Infit and Outfit Statistics")
+#' Takes a fitted mirt model and plots the distribution of person infit and
+#' outfit statistics, computed with `mirt::personfit()`. The idea is to show
+#' how many individuals have a response pattern that does not align with the
+#' model. Ideally the share of misfitting response patterns is low (e.g.
+#' < 5%). Misfitting persons are highlighted in red.
 #'
-#' @return a ggplot
-#' 
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param std logical; if `TRUE` (default), standardized (z) infit and outfit
+#'   statistics are shown with cut-offs at +/-1.96. If `FALSE`, mean-square
+#'   statistics are shown with cut-offs at 0.5 and 1.5.
+#' @param title title for the plot.
+#'
+#' @return a ggplot object.
+#'
 #' @references \itemize{
 #'  \item Linacre JM. (2002). What do Infit and Outfit, Mean-square and Standardized mean? Rasch Measurement Transactions, 16(2), p.878. https://www.rasch.org/rmt/rmt162f.htm
 #' }
-#' 
-#' @import ggplot2
-#' @import dplyr
-#' @import tidyr
-#' @import mirt
+#'
 #' @export
 #'
 #' @examples
 #' library(mirt)
 #' library(ggmirt)
+#'
 #' data <- expand.table(LSAT7)
-#' (mod <- mirt(data, 1))
-#' 
-#' personfitPlot(mod, std = F)
+#' mod <- mirt(data, 1, verbose = FALSE)
+#' personfitPlot(mod, std = FALSE)
 #'
 personfitPlot <- function(model,
                           std = TRUE,
-                          title = "Person Infit and Outfit Statistics"){
-  
-   
-  if(isTRUE(std)) {
-    
-     fit <- mirt::personfit(model) %>%
-       dplyr::select(z.infit, z.outfit) %>%
-       gather(key, value) %>%
-       mutate(color_diff = ifelse(value < -1.96, "red",
-                                  ifelse(value > 1.96, "red", "grey")))
-     
-     limits <- c(-1.96, 0, 1.96)
+                          title = "Person Infit and Outfit Statistics") {
+
+  check_model(model, unidimensional = FALSE)
+  fit <- mirt::personfit(model)
+
+  if (isTRUE(std)) {
+    cols <- c("z.infit", "z.outfit")
+    limits <- c(-1.96, 0, 1.96)
+    x_label <- "Standardized fit (z)"
+    fit_label <- "Within -1.96 to 1.96"
   } else {
-       
-     fit <- mirt::personfit(model) %>%
-       dplyr::select(infit, outfit) %>%
-       gather(key, value) %>%
-       mutate(color_diff = ifelse(value < .5, "red",
-                                  ifelse(value > 1.5, "red", "grey")))
-     limits <- c(.5, 1, 1.5)
+    cols <- c("infit", "outfit")
+    limits <- c(.5, 1, 1.5)
+    x_label <- "Mean-square"
+    fit_label <- "Within 0.5 to 1.5"
   }
-  
-  fit %>%
-    ggplot(aes(x = value, fill = color_diff)) +
-    geom_histogram(color = "white") +
-    geom_vline(xintercept = limits[3], color = "darkgrey", linetype = "dashed") +
-    geom_vline(xintercept = limits[2], color = "darkgrey") +
-    geom_vline(xintercept = limits[1], color = "darkgrey", linetype = "dashed") +
-    facet_wrap(~key) +
-    theme_minimal() +
-    theme(legend.position = "none") +
-    labs(x = "",
-         y = "",
-         title = title)
+
+  d <- fit[, cols] |>
+    tidyr::pivot_longer(dplyr::everything(),
+                        names_to = "key", values_to = "value")
+  d$misfit <- d$value < limits[1] | d$value > limits[3]
+
+  # Align the bins with the cut-offs, so no bar straddles one and is split
+  # into a red and a grey part. Aim for about 30 bins across the data.
+  n_inside <- max(1, round(30 * diff(limits[c(1, 3)]) / diff(range(d$value))))
+  binwidth <- diff(limits[c(1, 3)]) / n_inside
+
+  ggplot2::ggplot(d, ggplot2::aes(x = .data[["value"]],
+                                  fill = .data[["misfit"]])) +
+    ggplot2::geom_histogram(color = "white", linewidth = .3,
+                            binwidth = binwidth, boundary = limits[1]) +
+    ggplot2::scale_fill_manual(
+      values = c(`FALSE` = ggmirt_colors$neutral, `TRUE` = ggmirt_colors$critical),
+      labels = c(`FALSE` = fit_label, `TRUE` = "Misfit"),
+      name = NULL
+    ) +
+    ggplot2::geom_vline(xintercept = limits[c(1, 3)],
+                        color = ggmirt_colors$reference,
+                        linetype = "dashed", linewidth = .3) +
+    ggplot2::geom_vline(xintercept = limits[2], color = ggmirt_colors$reference,
+                        linewidth = .3) +
+    ggplot2::facet_wrap(~key) +
+    theme_ggmirt() +
+    ggplot2::labs(x = x_label, y = "Persons", title = title)
 }

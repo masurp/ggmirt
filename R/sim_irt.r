@@ -27,7 +27,7 @@ sim_irt <- function(n.obs = 100,
     if (!is.null(seed)) 
       set.seed(seed)
     
-    difficulty <- rnorm(n.items)
+    difficulty <- stats::rnorm(n.items)
     no.items <- n.items
     
   } else {
@@ -41,7 +41,7 @@ sim_irt <- function(n.obs = 100,
     if (!is.null(seed)) 
       set.seed(seed)
     
-    ability <- rnorm(n.obs)
+    ability <- stats::rnorm(n.obs)
     no.obs <- n.obs
     
   } else {
@@ -59,7 +59,7 @@ sim_irt <- function(n.obs = 100,
     if (!is.null(seed)) 
       set.seed(seed)
     
-    alpha <- rlnorm(no.items, 0, sdlog = discrimination)
+    alpha <- stats::rlnorm(no.items, 0, sdlog = discrimination)
   }
   
   # Create empty matrix
@@ -74,14 +74,15 @@ sim_irt <- function(n.obs = 100,
     if (!is.null(seed)) 
       set.seed(seed)
     
-    m <- (matrix(runif(no.items * no.obs), no.obs, no.items) < psolve) * 1
+    m <- (matrix(stats::runif(no.items * no.obs), no.obs, no.items) < psolve) * 1
     
   } else {
     
     m <- (cut < psolve) * 1
   }
   
-  d <- as_tibble(m)
+  colnames(m) <- paste0("V", seq_len(no.items))
+  d <- tibble::as_tibble(m)
   
   return(d)
 }
