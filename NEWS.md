@@ -88,3 +88,9 @@ multidimensional models.
 * The package requires R >= 4.1 and declares all packages it uses (`cowplot`,
   `ggpubr`, `tibble` were missing).
 * Added a test suite.
+
+## Acknowledgements
+
+Thanks to everyone who reported problems and proposed fixes that shaped this
+release: @alvinwmtan (#11), @ConalMonaghan and @wesley4546 (#10),
+@stefaniemeliss (#8), @betahat (#9), @jakub-jedrusiak (#12) and @njudd (#13).
