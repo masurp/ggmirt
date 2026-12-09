@@ -19,7 +19,6 @@ knitr::opts_chunk$set(
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://www.tidyverse.org/lifecycle/#experimental)
-[![CRAN status](https://www.r-pkg.org/badges/version/ggmirt)](https://CRAN.R-project.org/package=ggmirt)
 <!-- badges: end -->
 
 `ggmirt` extends the [`mirt`](https://github.com/philchalmers/mirt) package (Multidimensional item response theory; Chalmers, 2012) with publication-ready plots for item response theory analyses. The `mirt` package already offers several plots (e.g., item plots, trace plots), but it does not employ `ggplot2`, which provides more flexibility and customizability. The functions in `ggmirt` recreate these plots with `ggplot2`, so they can be combined, extended and styled with the usual `ggplot2` grammar.
