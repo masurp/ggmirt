@@ -1,0 +1,91 @@
+---
+title: "Parallel tests"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Parallel tests}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2,
+  fig.width = 6.5,
+  fig.height = 4.5
+)
+```
+
+The Rasch model has a property that makes it ideal for building small and parallel tests: because all items share the same discrimination parameter, item and person parameters are invariant across samples (specific objectivity). In practice, that means a test built from a subset of the items behaves similarly to the full test — as long as the subset covers the same range of difficulties. This tutorial shows how to build two parallel tests from a Rasch model fitted to `SAT12` and compare them with `testInfoCompare()`.
+
+## Data
+
+`SAT12` contains 32 polytomous items measuring three topics (chemistry, biology and physics). For a parallel-test comparison, a unidimensional Rasch model is a natural choice, so the items are dichotomized with `key2binary()` using the scoring key from the `SAT12` documentation:
+
+```{r, message=F, warning=F}
+library(mirt)
+library(ggmirt)
+
+data(SAT12)
+key <- c(1,4,5,2,3,1,2,1,3,1,2,4,2,1,5,3,4,4,1,4,3,3,4,1,3,5,1,3,1,5,4,5)
+data <- key2binary(SAT12, key = key)
+head(data)
+```
+
+## Fit the full test
+
+```{r, message=F, warning=F}
+fit <- mirt(data, "F1 = 1-32", itemtype = "Rasch", verbose = FALSE)
+```
+
+The Rasch model estimates one difficulty per item (the shared discrimination parameter is fixed to 1). Inspect the difficulties:
+
+```{r, message=F, warning=F}
+coef(fit, IRTpars = TRUE, simplify = TRUE)$items
+```
+
+The items span a wide range of difficulties — a good basis for parallel tests.
+
+## Build two parallel halves
+
+Sort the items by difficulty and assign every other item to each test. The two halves contain equally many items and — crucially — cover the same range of difficulties, which is what makes them parallel:
+
+```{r, message=F, warning=F}
+loc <- coef(fit, IRTpars = TRUE, simplify = TRUE)$items[, 2]
+h <- order(loc)
+
+test1 <- mirt(data[, h[seq(1, 32, 2)]], "F1 = 1-16", itemtype = "Rasch", verbose = FALSE)
+test2 <- mirt(data[, h[seq(2, 32, 2)]], "F1 = 1-16", itemtype = "Rasch", verbose = FALSE)
+```
+
+## Compare the tests
+
+`testInfoCompare()` plots the test information curves of both tests on top of each other:
+
+```{r, message=F, warning=F}
+testInfoCompare(test1, test2, labels = c("Test 1", "Test 2"))
+```
+
+The two curves overlap almost completely — the tests are nearly parallel. A quick numerical check is to correlate the person ability estimates of each test with the full test:
+
+```{r, message=F, warning=F}
+cor.test(fscores(test1), fscores(fit))
+```
+
+```{r, message=F, warning=F}
+cor.test(fscores(test2), fscores(fit))
+```
+
+Both correlations are above .90 — as expected, the parallel tests track the full test closely.
+
+## Where to go next
+
+- The [dichotomous models](dichotomous-models.html) tutorial covers the 3PL, 2PL and Rasch models in more detail.
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
+
+## References
+
+- Rasch, G. (1960). *Probabilistic Models for Some Intelligence and Attainment Tests*. Copenhagen: Danmarks Paedogogiske Institut.
+- Bock, R. D., & Lieberman, M. (1970). Fitting a response model for *n* dichotomously scored items. *Psychometrika, 35*(2), 179–197.

@@ -1,0 +1,149 @@
+---
+title: "Dichotomous models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Dichotomous models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2,
+  fig.width = 6.5,
+  fig.height = 4.5
+)
+```
+
+The 3PL, 2PL and 1PL/Rasch models are the workhorses for dichotomous (correct/incorrect) items. They differ in how many parameters they estimate per item:
+
+- **3PL**: discrimination (`a`), difficulty (`b`) and guessing probability (`g`)
+- **2PL**: discrimination and difficulty (guessing fixed to 0)
+- **1PL / Rasch**: difficulty only, with discrimination shared across all items
+
+All three are unidimensional models, so they are supported by every function in `ggmirt`. This tutorial fits them to `LSAT7`, a real data set with 5 binary items from the Law School Admissions Test (Bock & Lieberman, 1970).
+
+## Data
+
+`LSAT7` is stored as tabulated response patterns with a frequency column, so it needs to be expanded first:
+
+```{r, message=F, warning=F}
+library(mirt)
+library(ggmirt)
+
+data(LSAT7)
+data <- expand.table(LSAT7)
+head(data)
+```
+
+The expanded data set contains 1000 respondents with 5 items each.
+
+## Fitting the 3PL model
+
+Specify the model with a string (`"F1 = 1-5"` for one factor over the 5 items) and fit it with `mirt()`:
+
+```{r, message=F, warning=F}
+fit3 <- mirt(data, "F1 = 1-5", itemtype = "3PL", verbose = FALSE)
+```
+
+The output shows that the model converged and reports the log-likelihood and the number of estimated parameters. Extract the IRT parameters with `coef()`:
+
+```{r, message=F, warning=F}
+coef(fit3, IRTpars = TRUE, simplify = TRUE)$items
+```
+
+- **Discrimination (`a`)**: how strongly an item differentiates between respondents with different ability levels. Larger values give steeper curves.
+- **Difficulty (`b`)**: the ability level at which the item is answered correctly with probability .5.
+- **Guessing (`g`)**: the probability of a correct response at very low ability.
+
+## Comparing models
+
+The 2PL and Rasch models are special cases of the 3PL model, so they can be compared with `anova()`:
+
+```{r, message=F, warning=F}
+fit2 <- mirt(data, "F1 = 1-5", itemtype = "2PL", verbose = FALSE)
+fitR <- mirt(data, "F1 = 1-5", itemtype = "Rasch", verbose = FALSE)
+
+anova(fit2, fit3)
+```
+
+The 2PL fits the data about as well as the 3PL (the likelihood-ratio test is not significant), so the extra guessing parameter is not justified — and indeed the 3PL's guessing parameters are near zero. The Rasch model (shared discrimination) fits noticeably worse:
+
+```{r, message=F, warning=F}
+anova(fitR, fit2)
+```
+
+The Rasch parameters show the shared discrimination (`a = 1`) and the difficulty per item.
+
+## Assessing fit
+
+`M2()` is the standard model-fit statistic for IRT models. A non-significant M2 statistic indicates no concerning differences between the model and the data. Note that M2 is not calculable for the 3PL model on this small test (too few degrees of freedom), so it is shown for the 2PL model:
+
+```{r, message=F, warning=F}
+M2(fit2)
+```
+
+Item fit can be inspected with `itemfitPlot()` (infit/outfit statistics; values outside the acceptable range are highlighted) and person fit with `personfitPlot()`:
+
+```{r, message=F, warning=F}
+itemfitPlot(fit2)
+```
+
+```{r, message=F, warning=F}
+personfitPlot(fit2)
+```
+
+## Visualizing
+
+The item-person map shows how well the items cover the ability range in the sample:
+
+```{r, message=F, warning=F}
+itempersonMap(fit2)
+```
+
+Item characteristic curves show the shape of every item — slope (discrimination) and location (difficulty):
+
+```{r, message=F, warning=F}
+tracePlot(fit2)
+```
+
+Item information curves show how informative each item is at different ability levels:
+
+```{r, message=F, warning=F}
+itemInfoPlot(fit2)
+```
+
+The test information curve shows the precision of the whole test, and the conditional reliability curve shows the reliability at different ability levels:
+
+```{r, message=F, warning=F}
+testInfoPlot(fit2)
+```
+
+```{r, message=F, warning=F}
+conRelPlot(fit2)
+```
+
+Finally, the scale characteristic curve shows how well the number-correct score approximates ability:
+
+```{r, message=F, warning=F}
+scaleCharPlot(fit2)
+```
+
+`summaryPlot()` combines the item-person map, scale characteristic curve, test information curve and conditional reliability curve into a single figure:
+
+```{r, message=F, warning=F, fig.width=7, fig.height=9}
+summaryPlot(fit2)
+```
+
+## Where to go next
+
+- The [parallel tests](parallel-tests.html) tutorial shows how to build and compare parallel tests from a Rasch model.
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
+
+## References
+
+- Bock, R. D., & Lieberman, M. (1970). Fitting a response model for *n* dichotomously scored items. *Psychometrika, 35*(2), 179–197.
+- DeMars, C. (2010). *Item Response Theory*. Oxford University Press.

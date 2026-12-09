@@ -41,7 +41,11 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
+    <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -72,87 +76,161 @@
 
     
     
-<p><code>ggmirt</code> works for any unidimensional model fitted with
-<code>mirt</code>, including polytomous item types such as graded
-response, (generalized) partial credit and nominal models — as well as
-tests that mix dichotomous and polytomous items.</p>
-<p>This article shows what the plots look like for a graded response
-model (GRM) fitted to the <code>Science</code> data set, which contains
-four 4-point Likert items.</p>
+<p>Tests often use ordered polytomous items — e.g., Likert-type scales —
+and such items are modeled with polytomous item types. <code>mirt</code>
+supports the graded response model (GRM), the (generalized) partial
+credit models and the nominal model, and all of them work with
+<code>ggmirt</code>. This tutorial fits a graded response model to
+<code>Science</code>, a data set of four 4-point Likert items.</p>
+<div class="section level2">
+<h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
+</h2>
+<p><code>Science</code> contains 392 respondents × 4 items, with
+response categories 1–4:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"graded"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Comfort Work Future Benefit</span></span>
+<span><span class="co">#&gt; 1       4    4      3       2</span></span>
+<span><span class="co">#&gt; 2       3    3      3       3</span></span>
+<span><span class="co">#&gt; 3       3    2      2       3</span></span>
+<span><span class="co">#&gt; 4       3    2      2       3</span></span>
+<span><span class="co">#&gt; 5       3    4      4       1</span></span>
+<span><span class="co">#&gt; 6       4    4      3       3</span></span></code></pre></div>
+</div>
 <div class="section level2">
-<h2 id="item-characteristic-curves">Item characteristic curves<a class="anchor" aria-label="anchor" href="#item-characteristic-curves"></a>
+<h2 id="fitting-a-graded-response-model">Fitting a graded response model<a class="anchor" aria-label="anchor" href="#fitting-a-graded-response-model"></a>
 </h2>
-<p>For dichotomous items, <code><a href="../reference/tracePlot.html">tracePlot()</a></code> shows the probability
-of a correct response. For polytomous items, the probability of
-<strong>every response category</strong> is shown, with categories
-distinguished by color:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="polytomous-models_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="100%"></p>
-</div>
-<div class="section level2">
-<h2 id="item-difficulty-distribution">Item difficulty distribution<a class="anchor" aria-label="anchor" href="#item-difficulty-distribution"></a>
-</h2>
-<p>For polytomous items, <code><a href="../reference/itemDist.html">itemDist()</a></code> shows every threshold
-as a separately colored point, from light (lowest) to dark
-(highest):</p>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="st">"F1 = 1-4"</span>, itemtype <span class="op">=</span> <span class="st">"graded"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>The output is similar to a dichotomous model: convergence,
+log-likelihood and the number of estimated parameters. The key
+difference is in the parameters. Each item has one discrimination
+parameter (<code>a</code>) and one threshold (<code>b</code>) per
+category boundary — so 3 thresholds for 4 categories:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="polytomous-models_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The item-person map works the same way — it shows every threshold
-instead of a single difficulty:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="polytomous-models_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span>
+<span><span class="co">#&gt;                a        b1         b2        b3</span></span>
+<span><span class="co">#&gt; Comfort 1.041755 -4.669193 -2.5341299 1.4072541</span></span>
+<span><span class="co">#&gt; Work    1.225962 -2.385068 -0.7350678 1.8488053</span></span>
+<span><span class="co">#&gt; Future  2.293372 -2.282226 -0.9652918 0.8562529</span></span>
+<span><span class="co">#&gt; Benefit 1.094915 -3.057698 -0.9056673 1.5419094</span></span></code></pre></div>
+<p>A threshold is the ability level at which the probability of
+responding at or above that category reaches .5. Because the categories
+are ordered, the thresholds are always increasing within an item — a
+nice property to check when interpreting the results.</p>
 </div>
 <div class="section level2">
-<h2 id="mixed-models">Mixed models<a class="anchor" aria-label="anchor" href="#mixed-models"></a>
+<h2 id="assessing-fit">Assessing fit<a class="anchor" aria-label="anchor" href="#assessing-fit"></a>
 </h2>
-<p>Tests that mix dichotomous and polytomous items are supported as
-well. <code><a href="../reference/tracePlot.html">tracePlot()</a></code> shows the category probabilities of the
-polytomous items and the correct-response probability of the dichotomous
-ones, and <code><a href="../reference/itemDist.html">itemDist()</a></code> shows difficulties and thresholds
-together:</p>
+<p>The same fit tools apply:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/M2.html" class="external-link">M2</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"C2"</span>, calcNULL <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;             M2 df           p     RMSEA    RMSEA_5  RMSEA_95      SRMSR</span></span>
+<span><span class="co">#&gt; stats 19.17929  2 6.84337e-05 0.1482174 0.09234204 0.2116368 0.07257313</span></span>
+<span><span class="co">#&gt;             TLI       CFI</span></span>
+<span><span class="co">#&gt; stats 0.7300952 0.9100317</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">lsat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/expand.table.html" class="external-link">expand.table</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Science</span>, <span class="va">lsat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">lsat</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">mod_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod_mixed</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="polytomous-models_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">mod_mixed</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="polytomous-models_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="visualizing">Visualizing<a class="anchor" aria-label="anchor" href="#visualizing"></a>
+</h2>
+<p>For polytomous items, <code><a href="../reference/tracePlot.html">tracePlot()</a></code> shows the probability
+of <strong>every response category</strong> as a separate curve — not
+just the probability of a correct response:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The curves of adjacent categories overlap in the middle range of
+ability — as ability increases, the probability of a low category
+decreases while the probability of a high category increases.</p>
+<p><code><a href="../reference/itemDist.html">itemDist()</a></code> shows every threshold as a separately colored
+point, from light (lowest) to dark (highest):</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The item-person map works the same way, showing every threshold
+instead of a single difficulty:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
+<p>And <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> combines the item-person map, scale
+characteristic curve, test information curve and conditional reliability
+curve:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="nominal-models">Nominal models<a class="anchor" aria-label="anchor" href="#nominal-models"></a>
 </h2>
 <p>Nominal-response items have unordered categories and therefore no
-item locations. For such models, the location-based plots
+thresholds. For such models, the location-based plots
 (<code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>,
-<code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>) stop with an explanatory error. All other
-plots work as usual:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mod_nominal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"nominal"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod_nominal</span><span class="op">)</span></span></code></pre></div>
-<p><img src="polytomous-models_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
+<code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>) stop with an explanatory error, but all
+other plots work as usual:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_nom</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="st">"F1 = 1-4"</span>, itemtype <span class="op">=</span> <span class="st">"nominal"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_nom</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">fit_nom</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> This model has no item location (difficulty or threshold) parameters (item types: nominal). Nominal-response items, for example, have unordered categories and therefore no difficulties.</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="note-on-the-theta-axis">Note on the theta axis<a class="anchor" aria-label="anchor" href="#note-on-the-theta-axis"></a>
+<h2 id="mixed-models">Mixed models<a class="anchor" aria-label="anchor" href="#mixed-models"></a>
 </h2>
-<p><code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code> and
-<code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> widen the theta range automatically (to whole
-numbers) when item locations fall outside it, up to -6 and 6. Locations
-beyond that are drawn at the edge of the axis and labelled with their
-value. If you want to zoom in deliberately, add
-<code>ggplot2::coord_cartesian(xlim = ...)</code> to the returned
-plot.</p>
+<p>Tests that mix dichotomous and polytomous items are supported as
+well. Here, the first four items are polytomous (<code>Science</code>)
+and the last three are dichotomous (binary items sampled from the
+expanded <code>LSAT7</code> data set):</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">lsat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/expand.table.html" class="external-link">expand.table</a></span><span class="op">(</span><span class="va">LSAT7</span><span class="op">)</span></span>
+<span><span class="va">data_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">Science</span>, <span class="va">lsat</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">lsat</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">Science</span><span class="op">)</span><span class="op">)</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="va">fit_mixed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data_mixed</span>, <span class="st">"F1 = 1-7"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_mixed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">fit_mixed</span><span class="op">)</span></span></code></pre></div>
+<p><img src="polytomous-models_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/tracePlot.html">tracePlot()</a></code> shows the category probabilities of the
+polytomous items and the correct-response probability of the dichotomous
+ones; <code><a href="../reference/itemDist.html">itemDist()</a></code> shows difficulties and thresholds
+together.</p>
+</div>
+<div class="section level2">
+<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+</h2>
+<ul>
+<li>The <a href="dichotomous-models.html">dichotomous models</a>
+tutorial covers the dichotomous item types in more detail.</li>
+<li>The <a href="https://masurp.github.io/ggmirt/reference/index.html">reference</a>
+lists all functions with their arguments.</li>
+</ul>
+</div>
+<div class="section level2">
+<h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h2>
+<ul>
+<li>Karlheinz, R., &amp; Melich, A. (1992). Euro-Barometer 38.1:
+<em>Consumer Protection and Perceptions of Science and Technology</em>.
+INRA (Europe), Brussels.</li>
+<li>Bock, R. D. (1997). The nominal categories model. In W. J. van der
+Linden &amp; R. K. Hambleton (Eds.), <em>Handbook of modern item
+response theory</em> (pp. 287–336). Springer.</li>
+</ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -1,0 +1,89 @@
+---
+title: "Multidimensional models"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Multidimensional models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2,
+  fig.width = 6.5,
+  fig.height = 4.5
+)
+```
+
+`mirt` fits multidimensional models — e.g., tests with several underlying topics — and three `ggmirt` functions support such models: `personDist()`, `itemfitPlot()` and `personfitPlot()`. The other functions (`tracePlot()`, `itemDist()`, `itempersonMap()`, `summaryPlot()`, ...) plot along a single theta axis and stop with an explanatory error. This tutorial fits a 3-factor model to `SAT12`, a real data set from a grade 12 science assessment.
+
+## Data
+
+`SAT12` contains 600 respondents × 32 items measuring three topics — chemistry, biology and physics — with a 5-point scoring key:
+
+```{r, message=F, warning=F}
+library(mirt)
+library(ggmirt)
+
+data(SAT12)
+head(SAT12)
+```
+
+## Fitting a 3-factor model
+
+The model argument can be a single number indicating the number of factors to extract. All items load on all factors, so this is an exploratory model; the resulting factor correlations show whether the factors are distinct:
+
+```{r, message=F, warning=F}
+fit <- mirt(SAT12, 3, itemtype = "graded", verbose = FALSE,
+            max_EM = 500, technical = list(message = FALSE))
+```
+
+The output shows convergence and the log-likelihood. The factor correlations (from `summary()`) are low — F1–F2 = 0.20, F1–F3 = 0.03, F2–F3 = 0.03 — consistent with three largely distinct topics:
+
+```{r, message=F, warning=F}
+summary(fit)$fcor
+```
+
+## Person parameter distribution
+
+`personDist()` shows the distribution of the estimated factor scores. For multidimensional models, each dimension gets its own panel:
+
+```{r, message=F, warning=F, fig.height=8}
+personDist(fit)
+```
+
+## Item and person fit
+
+`itemfitPlot()` shows the item infit and outfit statistics for each item:
+
+```{r, message=F, warning=F}
+itemfitPlot(fit)
+```
+
+`personfitPlot()` shows the same statistics for each respondent:
+
+```{r, message=F, warning=F}
+personfitPlot(fit)
+```
+
+## What does not work
+
+Because the other functions plot along a single theta axis, they are not supported for multidimensional models. `tracePlot()`, for example, stops with a message:
+
+```{r, message=F, warning=F, error=TRUE}
+tracePlot(fit)
+```
+
+If you need a single-factor view of a multidimensional test, fit a unidimensional model separately — or dichotomize the items with `key2binary()` and fit a dichotomous model.
+
+## Where to go next
+
+- The [dichotomous models](dichotomous-models.html) tutorial covers unidimensional dichotomous models in more detail.
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
+
+## References
+
+- Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E., & Bock, R. D. (2003). *TESTFACT 4 for Windows: Test Scoring, Item Statistics, and Full-information Item Factor Analysis* [Computer software]. Lincolnwood, IL: Scientific Software International.

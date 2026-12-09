@@ -41,7 +41,11 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
+    <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -72,13 +76,11 @@
 
     
     
-<p><code>ggmirt</code> extends the <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a>
-package with publication-ready plots for item response theory (IRT)
-analyses. It recreates the plots that <code>mirt</code> offers with
-<code>ggplot2</code>, so the figures are easy to customize, consistent
-in style, and look good in presentations and papers.</p>
-<p>This vignette shows the basic workflow: simulate some data, fit a
-model with <code>mirt</code>, and visualize the results.</p>
+<p><code>ggmirt</code> extends <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a> with
+publication-ready plots for item response theory (IRT) analyses. This
+article walks through the basic workflow: fit a model with
+<code>mirt</code>, then visualize the results with <code>ggmirt</code>.
+For deeper tutorials on specific model families, see the <a href="https://masurp.github.io/ggmirt/articles/index.html">articles</a>.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -89,60 +91,200 @@ GitHub:</p>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"masurp/ggmirt"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="a-quick-example">A quick example<a class="anchor" aria-label="anchor" href="#a-quick-example"></a>
+<h2 id="fitting-a-model">Fitting a model<a class="anchor" aria-label="anchor" href="#fitting-a-model"></a>
 </h2>
-<p>We start by simulating a data set and fitting a 2PL model. The
-<code><a href="../reference/sim_irt.html">sim_irt()</a></code> function in <code>ggmirt</code> is a handy helper
-for this:</p>
+<p><code>ggmirt</code> does not fit models itself — it plots models
+fitted with <code>mirt</code>. The typical workflow is therefore: load
+the packages, specify the model, fit it with <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>, then
+visualize the results.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Simulate some data</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_irt.html">sim_irt</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Run a 2PL model with mirt</span></span>
-<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>The package provides functions for the most common IRT
-visualizations. The <strong>item-person map</strong> (a Wright map)
-shows the distribution of person ability estimates above and the item
-difficulties below, on the same theta scale:</p>
+<span><span class="co"># Simulate a data set (or load your own data)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/sim_irt.html">sim_irt</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="specifying-the-model">Specifying the model<a class="anchor" aria-label="anchor" href="#specifying-the-model"></a>
+</h3>
+<p>The first argument of <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code> is the data set (one row
+per respondent, one column per item). The second argument is the model
+string. A single unidimensional factor is specified as
+<code>"F1 = 1-8"</code> (factor <code>F1</code>, items 1–8). More
+complex models — e.g., multidimensional ones — are specified by adding
+factors, e.g. <code>"F1 = 1-8 F2 = 9-16"</code>. For exploratory models,
+a single number (e.g. <code>3</code>) can also be passed, and all items
+load on all factors.</p>
+</div>
+<div class="section level3">
+<h3 id="fitting">Fitting<a class="anchor" aria-label="anchor" href="#fitting"></a>
+</h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-3-1.png" class="r-plt" alt="" width="100%"></p>
-<p><strong>Item characteristic curves</strong> show how the probability
-of a correct response changes with ability. Each item gets its own panel
-by default:</p>
+<code class="sourceCode R"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="st">"F1 = 1-8"</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>The output tells you whether the model converged, the log-likelihood,
+and the number of estimated parameters. <code>itemtype</code> controls
+the item model: <code>"2PL"</code> (discrimination + difficulty),
+<code>"3PL"</code> (also a guessing probability), <code>"Rasch"</code>
+(one shared discrimination parameter), or polytomous models such as
+<code>"graded"</code> or <code>"nominal"</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="inspecting-the-parameters">Inspecting the parameters<a class="anchor" aria-label="anchor" href="#inspecting-the-parameters"></a>
+</h3>
+<p><code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> with <code>IRTpars = TRUE</code> extracts the IRT
+parameters — item discrimination (<code>a</code>) and difficulty
+(<code>b</code>), plus the guessing parameter (<code>g</code>) for 3PL
+models:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">mod</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span>
+<span><span class="co">#&gt;            a           b g u</span></span>
+<span><span class="co">#&gt; V1 0.8221608 -0.79033523 0 1</span></span>
+<span><span class="co">#&gt; V2 0.7320101 -0.35722474 0 1</span></span>
+<span><span class="co">#&gt; V3 0.8729659  1.76077511 0 1</span></span>
+<span><span class="co">#&gt; V4 1.0156084  0.08506773 0 1</span></span>
+<span><span class="co">#&gt; V5 0.6170742  0.16883056 0 1</span></span>
+<span><span class="co">#&gt; V6 1.0173123  1.76217241 0 1</span></span>
+<span><span class="co">#&gt; V7 1.3647524  0.51682825 0 1</span></span>
+<span><span class="co">#&gt; V8 0.9234600 -1.35371594 0 1</span></span></code></pre></div>
+<ul>
+<li>
+<strong>Discrimination (<code>a</code>)</strong>: how strongly an
+item differentiates between people with different ability levels. Larger
+values mean steeper curves and stronger discrimination.</li>
+<li>
+<strong>Difficulty (<code>b</code>)</strong>: the ability level at
+which the item is answered correctly with probability .5. Items with
+larger <code>b</code> require more ability to solve.</li>
+</ul>
+<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> additionally shows the factor solution (factor
+loadings), which is useful for comparing the IRT model with a factor
+analysis.</p>
+</div>
+</div>
+<div class="section level2">
+<h2 id="visualizing-the-results">Visualizing the results<a class="anchor" aria-label="anchor" href="#visualizing-the-results"></a>
+</h2>
+<p><code>ggmirt</code> provides functions for the most common IRT
+visualizations. All of them return <code>ggplot</code> objects, so they
+can be modified with the usual <code>ggplot2</code> functions, and all
+of them use the package style via <code><a href="../reference/theme_ggmirt.html">theme_ggmirt()</a></code>.</p>
+<div class="section level3">
+<h3 id="item-and-person-distributions">Item and person distributions<a class="anchor" aria-label="anchor" href="#item-and-person-distributions"></a>
+</h3>
+<p>The <strong>item-person map</strong> (a Wright map) shows the
+distribution of person ability estimates above and the item difficulties
+below, on the same theta axis — a quick way to see how well the items
+cover the range of ability in the sample:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/itemDist.html">itemDist()</a></code> shows the same item difficulties (and, for
+polytomous items, every threshold) alone:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/personDist.html">personDist()</a></code> shows the distribution of person ability
+estimates. For multidimensional models it shows the estimates of each
+factor:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/personDist.html">personDist</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="curves">Curves<a class="anchor" aria-label="anchor" href="#curves"></a>
+</h3>
+<p><strong>Item characteristic curves</strong> show how the probability
+of a correct response changes with ability:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
 <p><strong>Item information curves</strong> show how informative each
 item is at different ability levels:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemInfoPlot.html">itemInfoPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
-<p>For a more comprehensive overview, <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>
-combines the item-person map, scale characteristic curve, test
-information curve and conditional reliability curve into one figure:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<p><img src="getting-started_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p><strong>Scale characteristic curves</strong> show the relationship
+between ability and the number-correct score:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/scaleCharPlot.html">scaleCharPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
+<p><strong>Test information curves</strong> show the precision of the
+whole test at different ability levels:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/testInfoPlot.html">testInfoPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+<p><strong>Conditional reliability</strong> curves show the reliability
+of the test at different ability levels:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/conRelPlot.html">conRelPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a>
+</h3>
+<p><strong>Item fit</strong>: the infit and outfit statistics for each
+item, color-coded by whether they are within the acceptable range:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p><strong>Person fit</strong>: the same statistics for each
+respondent:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a>
+</h3>
+<p><code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> combines the item-person map, scale
+characteristic curve, test information curve and conditional reliability
+curve into one figure:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="getting-started_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
-<p>All plots are <code>ggplot</code> objects, so they can be modified
-with the usual <code>ggplot2</code> functions. The package style is
-available as <code><a href="../reference/theme_ggmirt.html">theme_ggmirt()</a></code> and can be applied to your own
-plots.</p>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="comparing-models">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models"></a>
+</h3>
+<p><code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> plots the test information curves of
+two models (e.g., two parallel tests) on top of each other. It needs two
+fitted models:</p>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mod2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="st">"F1 = 1-8"</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">mod2</span><span class="op">)</span></span></code></pre></div>
+<p><img src="getting-started_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="utilities">Utilities<a class="anchor" aria-label="anchor" href="#utilities"></a>
+</h3>
+<ul>
+<li>
+<code><a href="../reference/sim_irt.html">sim_irt()</a></code> simulates data for IRT analyses — handy for
+trying out the package or creating examples.</li>
+<li>
+<code><a href="../reference/theme_ggmirt.html">theme_ggmirt()</a></code> is the package’s plot style. It is
+applied by default to all plots, and can also be added to your own
+plots.</li>
+</ul>
+</div>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
 <ul>
+<li>
+<a href="dichotomous-models.html">Dichotomous models</a>: 3PL, 2PL
+and 1PL/Rasch models on real data</li>
+<li>
+<a href="polytomous-models.html">Polytomous models</a>: graded
+response, nominal and mixed models</li>
+<li>
+<a href="multidimensional-models.html">Multidimensional models</a>:
+multidimensional models and what ggmirt supports</li>
+<li>
+<a href="parallel-tests.html">Parallel tests</a>: building and
+comparing parallel tests</li>
 <li>The <a href="https://masurp.github.io/ggmirt/reference/index.html">reference</a>
 lists all functions with their arguments.</li>
-<li>The <a href="polytomous-models.html">polytomous models</a> article
-shows how the plots work for graded response and partial credit
-models.</li>
-<li>Every function has a vignette example in the documentation;
-<code><a href="../reference/tracePlot.html">help(tracePlot)</a></code> and friends show them in the console.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -44,7 +44,11 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
     <li><a class="dropdown-item" href="articles/getting-started.html">Getting started</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="articles/polytomous-models.html">Polytomous models</a></li>
+    <li><a class="dropdown-item" href="articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="articles/parallel-tests.html">Parallel tests</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -71,16 +75,11 @@
 </div>
 <!-- badges: start -->
 
-<p>This package extends the great R-package <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a> (Multidimensional item response theory; Chalmers, 2021) with functions for creating publication-ready and customizable figures. Although the <code>mirt</code>-packages already includes possibilities to plot various aspects relevant to understanding IRT analyses (e.g., item plots, trace-plots, etc.), it does not employ <code>ggplot2</code>, which provides more flexibility and customizability. This package provides some functions to recreate such plots with ggplot2.</p>
-<p>If you want to learn how to use <code>mirt</code> in combination with <code>ggmirt</code> to run various IRT analyses, please check out the following tutorials:</p>
-<ul>
-<li><a href="https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_test-theory_3_irt.md" class="external-link">Item Response Theory I: 3PL, 2PL, &amp; 1PL (Rasch) models</a></li>
-<li><a href="https://github.com/ccs-amsterdam/r-course-material/blob/master/tutorials/R_test-theory_3_irt_graded.md" class="external-link">Item Response Theory II: Graded response models</a></li>
-</ul>
-<p><strong>Please note:</strong> This package is still under development. It is currently rather a place where I dump some functions that I use often, but I have not fully tested them under different scenarios and with different type of models. If you are interested in contributing, feel free to reach out.</p>
+<p><code>ggmirt</code> extends the <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a> package (Multidimensional item response theory; Chalmers, 2021) with publication-ready plots for item response theory analyses. The <code>mirt</code> package already offers several plots (e.g., item plots, trace plots), but it does not employ <code>ggplot2</code>, which provides more flexibility and customizability. The functions in <code>ggmirt</code> recreate these plots with <code>ggplot2</code>, so they can be combined, extended and styled with the usual <code>ggplot2</code> grammar.</p>
 <div class="section level3">
 <h3 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h3>
+<p><code>ggmirt</code> is not yet on CRAN, but can be installed from GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
 <span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"masurp/ggmirt"</span><span class="op">)</span></span></code></pre></div>
@@ -102,59 +101,26 @@
 <span><span class="co"># Plot item-person map</span></span>
 <span><span class="fu"><a href="reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-unnamed-chunk-2-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Item characteristic curves</span></span>
-<span><span class="fu"><a href="reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-3-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Item information curves</span></span>
-<span><span class="fu"><a href="reference/itemInfoPlot.html">itemInfoPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-4-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Scale characteristic curve</span></span>
-<span><span class="fu"><a href="reference/scaleCharPlot.html">scaleCharPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-5-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Test information curves</span></span>
-<span><span class="fu"><a href="reference/testInfoPlot.html">testInfoPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-6-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Item infit and outfit statistics</span></span>
-<span><span class="fu"><a href="reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-7-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Person fit statisitcs</span></span>
-<span><span class="fu"><a href="reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-8-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Conditional reliability</span></span>
-<span><span class="fu"><a href="reference/conRelPlot.html">conRelPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-9-1.png" alt="" width="100%"></p>
-<p>Next to individual plot functions, there is also a comprehensive summaryPlot()-function, which provides a lot of information about IRT models with just a line of code.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-10-1.png" alt="" width="100%"></p>
-<p>All plots are ggplot objects, so they can be modified with the usual ggplot2 functions. The package style is available as <code><a href="reference/theme_ggmirt.html">theme_ggmirt()</a></code> for your own plots.</p>
+<p>All plots are <code>ggplot</code> objects, so they can be modified with the usual <code>ggplot2</code> functions. The package style is available as <code><a href="reference/theme_ggmirt.html">theme_ggmirt()</a></code> for your own plots.</p>
 </div>
 <div class="section level3">
-<h3 id="polytomous-items">Polytomous items<a class="anchor" aria-label="anchor" href="#polytomous-items"></a>
+<h3 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h3>
-<p>All functions also work for polytomous item types such as graded response or (generalized) partial credit models, as well as for tests that mix dichotomous and polytomous items. Item characteristic curves then show the probability of every response category, and the item-person map shows every threshold.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Graded response model for four 4-point Likert items</span></span>
-<span><span class="va">mod_grm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">Science</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"graded"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod_grm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-11-1.png" alt="" width="100%"></p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod_grm</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-12-1.png" alt="" width="100%"></p>
-<p>Functions that plot along a single theta axis currently support unidimensional models only. <code><a href="reference/personDist.html">personDist()</a></code>, <code><a href="reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="reference/personfitPlot.html">personfitPlot()</a></code> also work for multidimensional models.</p>
+<ul>
+<li>
+<a href="https://masurp.github.io/ggmirt/articles/getting-started.html">Getting started</a>: a guided tour of the fitting workflow and all plotting functions</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/articles/index.html">Articles</a>: tutorials for fitting and visualizing dichotomous, polytomous and multidimensional models, and for building parallel tests</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/reference/index.html">Reference</a>: all functions with their arguments</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/news/index.html">Changelog</a>: version history</li>
+</ul>
 </div>
 <div class="section level3">
 <h3 id="how-to-cite-this-package">How to cite this package<a class="anchor" aria-label="anchor" href="#how-to-cite-this-package"></a>
 </h3>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"ggmirt"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; To cite package 'ggmirt' in publications use:</span></span>
 <span><span class="co">#&gt; </span></span>

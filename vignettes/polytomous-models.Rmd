@@ -13,70 +13,122 @@ knitr::opts_chunk$set(
   comment = "#>",
   out.width = "100%",
   fig.retina = 2,
-  fig.width = 7,
-  fig.height = 5
+  fig.width = 6.5,
+  fig.height = 4.5
 )
 ```
 
-`ggmirt` works for any unidimensional model fitted with `mirt`, including polytomous item types such as graded response, (generalized) partial credit and nominal models — as well as tests that mix dichotomous and polytomous items.
+Tests often use ordered polytomous items — e.g., Likert-type scales — and such items are modeled with polytomous item types. `mirt` supports the graded response model (GRM), the (generalized) partial credit models and the nominal model, and all of them work with `ggmirt`. This tutorial fits a graded response model to `Science`, a data set of four 4-point Likert items.
 
-This article shows what the plots look like for a graded response model (GRM) fitted to the `Science` data set, which contains four 4-point Likert items.
+## Data
+
+`Science` contains 392 respondents × 4 items, with response categories 1–4:
 
 ```{r, message=F, warning=F}
 library(mirt)
 library(ggmirt)
 
-mod <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+data(Science)
+head(Science)
 ```
 
-## Item characteristic curves
-
-For dichotomous items, `tracePlot()` shows the probability of a correct response. For polytomous items, the probability of **every response category** is shown, with categories distinguished by color:
+## Fitting a graded response model
 
 ```{r, message=F, warning=F}
-tracePlot(mod)
+fit <- mirt(Science, "F1 = 1-4", itemtype = "graded", verbose = FALSE)
 ```
 
-## Item difficulty distribution
-
-For polytomous items, `itemDist()` shows every threshold as a separately colored point, from light (lowest) to dark (highest):
+The output is similar to a dichotomous model: convergence, log-likelihood and the number of estimated parameters. The key difference is in the parameters. Each item has one discrimination parameter (`a`) and one threshold (`b`) per category boundary — so 3 thresholds for 4 categories:
 
 ```{r, message=F, warning=F}
-itemDist(mod)
+coef(fit, IRTpars = TRUE, simplify = TRUE)$items
 ```
 
-The item-person map works the same way — it shows every threshold instead of a single difficulty:
+A threshold is the ability level at which the probability of responding at or above that category reaches .5. Because the categories are ordered, the thresholds are always increasing within an item — a nice property to check when interpreting the results.
+
+## Assessing fit
+
+The same fit tools apply:
 
 ```{r, message=F, warning=F}
-itempersonMap(mod)
-```
-
-## Mixed models
-
-Tests that mix dichotomous and polytomous items are supported as well. `tracePlot()` shows the category probabilities of the polytomous items and the correct-response probability of the dichotomous ones, and `itemDist()` shows difficulties and thresholds together:
-
-```{r, message=F, warning=F}
-set.seed(1)
-lsat <- expand.table(LSAT7)
-data <- cbind(Science, lsat[sample(nrow(lsat), nrow(Science)), 1:3])
-mod_mixed <- mirt(data, 1, verbose = FALSE)
-
-tracePlot(mod_mixed)
+M2(fit, type = "C2", calcNULL = FALSE)
 ```
 
 ```{r, message=F, warning=F}
-itemDist(mod_mixed)
+itemfitPlot(fit)
+```
+
+```{r, message=F, warning=F}
+personfitPlot(fit)
+```
+
+## Visualizing
+
+For polytomous items, `tracePlot()` shows the probability of **every response category** as a separate curve — not just the probability of a correct response:
+
+```{r, message=F, warning=F}
+tracePlot(fit)
+```
+
+The curves of adjacent categories overlap in the middle range of ability — as ability increases, the probability of a low category decreases while the probability of a high category increases.
+
+`itemDist()` shows every threshold as a separately colored point, from light (lowest) to dark (highest):
+
+```{r, message=F, warning=F}
+itemDist(fit)
+```
+
+The item-person map works the same way, showing every threshold instead of a single difficulty:
+
+```{r, message=F, warning=F}
+itempersonMap(fit)
+```
+
+And `summaryPlot()` combines the item-person map, scale characteristic curve, test information curve and conditional reliability curve:
+
+```{r, message=F, warning=F, fig.width=7, fig.height=9}
+summaryPlot(fit)
 ```
 
 ## Nominal models
 
-Nominal-response items have unordered categories and therefore no item locations. For such models, the location-based plots (`itemDist()`, `itempersonMap()`, `summaryPlot()`) stop with an explanatory error. All other plots work as usual:
+Nominal-response items have unordered categories and therefore no thresholds. For such models, the location-based plots (`itemDist()`, `itempersonMap()`, `summaryPlot()`) stop with an explanatory error, but all other plots work as usual:
 
 ```{r, message=F, warning=F}
-mod_nominal <- mirt(Science, 1, itemtype = "nominal", verbose = FALSE)
-tracePlot(mod_nominal)
+fit_nom <- mirt(Science, "F1 = 1-4", itemtype = "nominal", verbose = FALSE)
+tracePlot(fit_nom)
 ```
 
-## Note on the theta axis
+```{r, message=F, warning=F, error=TRUE}
+itemDist(fit_nom)
+```
 
-`itemDist()`, `itempersonMap()` and `summaryPlot()` widen the theta range automatically (to whole numbers) when item locations fall outside it, up to -6 and 6. Locations beyond that are drawn at the edge of the axis and labelled with their value. If you want to zoom in deliberately, add `ggplot2::coord_cartesian(xlim = ...)` to the returned plot.
+## Mixed models
+
+Tests that mix dichotomous and polytomous items are supported as well. Here, the first four items are polytomous (`Science`) and the last three are dichotomous (binary items sampled from the expanded `LSAT7` data set):
+
+```{r, message=F, warning=F}
+data(LSAT7)
+set.seed(1)
+lsat <- expand.table(LSAT7)
+data_mixed <- cbind(Science, lsat[sample(nrow(lsat), nrow(Science)), 1:3])
+fit_mixed <- mirt(data_mixed, "F1 = 1-7", verbose = FALSE)
+
+tracePlot(fit_mixed)
+```
+
+```{r, message=F, warning=F}
+itemDist(fit_mixed)
+```
+
+`tracePlot()` shows the category probabilities of the polytomous items and the correct-response probability of the dichotomous ones; `itemDist()` shows difficulties and thresholds together.
+
+## Where to go next
+
+- The [dichotomous models](dichotomous-models.html) tutorial covers the dichotomous item types in more detail.
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
+
+## References
+
+- Karlheinz, R., & Melich, A. (1992). Euro-Barometer 38.1: *Consumer Protection and Perceptions of Science and Technology*. INRA (Europe), Brussels.
+- Bock, R. D. (1997). The nominal categories model. In W. J. van der Linden & R. K. Hambleton (Eds.), *Handbook of modern item response theory* (pp. 287–336). Springer.
