@@ -3,7 +3,7 @@
 
 <div style="padding-top:1em; padding-bottom: 0.5em;">
 
-<img src="inst/figures/logo.png" width = 135 align="right" />
+<img src="man/figures/logo.png" width = 135 align="right" alt="ggmirt logo" />
 
 </div>
 

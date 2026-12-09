@@ -1,0 +1,62 @@
+destination: docs
+url: https://masurp.github.io/ggmirt/
+
+template:
+  bootstrap: 5
+  bootswatch: lumen
+
+reference:
+  - title: "Item and person distributions"
+    desc: >
+      Visualize the distribution of item locations (difficulties and
+      thresholds) and of person ability estimates.
+    contents:
+      - itemDist
+      - personDist
+      - itempersonMap
+  - title: "Curves"
+    desc: >
+      Item characteristic, item information, scale characteristic, test
+      information and conditional reliability curves, plus a comparison of
+      the test information curves of two models.
+    contents:
+      - tracePlot
+      - itemInfoPlot
+      - scaleCharPlot
+      - testInfoPlot
+      - conRelPlot
+      - testInfoCompare
+  - title: "Fit statistics"
+    desc: >
+      Item and person infit/outfit statistics.
+    contents:
+      - itemfitPlot
+      - personfitPlot
+  - title: "Summary"
+    contents:
+      - summaryPlot
+  - title: "Utilities"
+    contents:
+      - sim_irt
+      - theme_ggmirt
+
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+  components:
+    intro:
+      text: Getting started
+      href: articles/getting-started.html
+    articles:
+      text: Articles
+      menu:
+      - text: Basics
+      - text: Getting started
+        href: articles/getting-started.html
+      - text: Polytomous models
+        href: articles/polytomous-models.html
+    github:
+      icon: fab fa-github fa-lg
+      href: https://github.com/masurp/ggmirt
+      aria-label: GitHub

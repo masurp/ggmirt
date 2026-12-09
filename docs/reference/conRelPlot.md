@@ -1,0 +1,56 @@
+# Plotting conditional reliability
+
+Takes a fitted mirt model and plots the conditional reliability curve,
+\\r\_{xx}(\theta) = I(\theta) / (I(\theta) + 1/\sigma^2)\\, where
+\\I(\theta)\\ is the test information and \\\sigma^2\\ the estimated
+latent variance. Inspired by code from Phil Chalmers (author of `mirt`).
+
+## Usage
+
+``` r
+conRelPlot(
+  model,
+  theta_range = c(-4, 4),
+  color = "#A3302F",
+  title = "Conditional Reliability"
+)
+```
+
+## Arguments
+
+- model:
+
+  an object of class `SingleGroupClass` returned by
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+
+- theta_range:
+
+  numeric vector of length 2 giving the x-axis range.
+
+- color:
+
+  color of the line.
+
+- title:
+
+  title for the plot.
+
+## Value
+
+a ggplot object.
+
+## Examples
+
+``` r
+library(mirt)
+#> Warning: package ‘mirt’ was built under R version 4.4.1
+#> Loading required package: stats4
+#> Loading required package: lattice
+library(ggmirt)
+
+data <- expand.table(LSAT7)
+mod <- mirt(data, 1, verbose = FALSE)
+conRelPlot(mod)
+#> Warning: No fonts detected on your system. Using an empty font.
+
+```

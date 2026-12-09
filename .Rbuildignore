@@ -3,3 +3,6 @@
 ^CLAUDE\.md$
 ^README\.rmd$
 ^LICENSE$
+^docs$
+^_pkgdown\.yml$
+^pkgdown$

@@ -11,6 +11,8 @@ Description: Provides ggplot2-based plotting functions for item response
     theory models fitted with the "mirt" package, covering dichotomous,
     polytomous and mixed item types, as well as some summary functions.
 License: GPL-3
+URL: https://masurp.github.io/ggmirt/, https://github.com/masurp/ggmirt
+BugReports: https://github.com/masurp/ggmirt/issues
 Depends:
     R (>= 4.1.0)
 Imports:
@@ -27,7 +29,11 @@ Imports:
     tidyr,
     utils
 Suggests:
+    knitr,
+    pkgdown,
+    rmarkdown,
     testthat (>= 3.0.0)
+VignetteBuilder: knitr
 Config/testthat/edition: 3
 Encoding: UTF-8
 LazyData: true

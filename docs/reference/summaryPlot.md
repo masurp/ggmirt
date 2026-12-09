@@ -1,0 +1,53 @@
+# A quick summary of IRT analyses
+
+A wrapper around several functions in this package that summarizes the
+most important aspects of a unidimensional IRT model in one figure: an
+item-person map, the test information curve, the scale characteristic
+curve, and the conditional reliability curve.
+
+## Usage
+
+``` r
+summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
+```
+
+## Arguments
+
+- model:
+
+  an object of class `SingleGroupClass` returned by
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+
+- theta_range:
+
+  numeric vector of length 2 giving the x-axis range of all panels.
+  Widened automatically if any item location falls outside it (see
+  [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)).
+
+- adj_factor:
+
+  deprecated and ignored, see
+  [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md).
+
+## Value
+
+a plot grid as returned by
+[`ggpubr::ggarrange()`](https://rpkgs.datanovia.com/ggpubr/reference/ggarrange.html).
+
+## Examples
+
+``` r
+library(mirt)
+library(ggmirt)
+
+# Simulate some data
+data <- sim_irt(500, 10, seed = 123)
+
+# Run IRT model with mirt
+mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+
+summaryPlot(mod, theta_range = c(-4.5, 3.5))
+#> Warning: Removed 2 rows containing missing values or values outside the scale range
+#> (`geom_bar()`).
+
+```
