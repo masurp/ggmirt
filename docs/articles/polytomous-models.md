@@ -1,23 +1,33 @@
 # Polytomous models
 
-Tests often use ordered polytomous items — e.g., Likert-type scales —
-and such items are modeled with polytomous item types. `mirt` supports
-the graded response model (GRM), the (generalized) partial credit models
-and the nominal model, and all of them work with `ggmirt`. This tutorial
-fits a graded response model to `Science`, a data set of four 4-point
-Likert items.
+Polytomous items have more than two response categories. The most common
+case are rating scales such as Likert-type items, where the categories
+are ordered (e.g., from “strongly disagree” to “strongly agree”). `mirt`
+offers several models for such items:
+
+- the **graded response model** (`"graded"`), the most widely used model
+  for rating scales,
+- the **partial credit models** (`"Rasch"` for the partial credit model,
+  `"gpcm"` for its generalized version),
+- the **nominal response model** (`"nominal"`), which does not assume
+  that the categories are ordered.
+
+This tutorial fits a graded response model, shows how the plots differ
+from the dichotomous case, and then briefly covers the other models as
+well as tests that mix item types.
 
 ## Data
 
-`Science` contains 392 respondents × 4 items, with response categories
-1–4:
+`Science` contains the responses of 392 people to four items about their
+attitudes toward science and technology, taken from the Eurobarometer
+survey (Reif & Melich, 1992). Each item has four ordered response
+categories, coded 1 to 4:
 
 ``` r
 
 library(mirt)
 library(ggmirt)
 
-data(Science)
 head(Science)
 #>   Comfort Work Future Benefit
 #> 1       4    4      3       2
@@ -32,17 +42,7 @@ head(Science)
 
 ``` r
 
-fit <- mirt(Science, "F1 = 1-4", itemtype = "graded", verbose = FALSE)
-```
-
-The output is similar to a dichotomous model: convergence,
-log-likelihood and the number of estimated parameters. The key
-difference is in the parameters. Each item has one discrimination
-parameter (`a`) and one threshold (`b`) per category boundary — so 3
-thresholds for 4 categories:
-
-``` r
-
+fit <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 coef(fit, IRTpars = TRUE, simplify = TRUE)$items
 #>                a        b1         b2        b3
 #> Comfort 1.041755 -4.669193 -2.5341299 1.4072541
@@ -51,23 +51,60 @@ coef(fit, IRTpars = TRUE, simplify = TRUE)$items
 #> Benefit 1.094915 -3.057698 -0.9056673 1.5419094
 ```
 
-A threshold is the ability level at which the probability of responding
-at or above that category reaches .5. Because the categories are
-ordered, the thresholds are always increasing within an item — a nice
-property to check when interpreting the results.
+The graded response model (Samejima, 1969) describes the probability of
+responding in category k *or higher*, which has the same form as a 2PL
+model:
 
-## Assessing fit
+P(X\_{ij} \geq k \mid \theta_j) = \frac{\exp(a_i(\theta_j -
+b\_{ik}))}{1 + \exp(a_i(\theta_j - b\_{ik}))}
 
-The same fit tools apply:
+The probability of responding exactly in category k is the difference
+between two adjacent cumulative probabilities, P(X\_{ij} = k) =
+P(X\_{ij} \geq k) - P(X\_{ij} \geq k + 1). These category probabilities
+are what
+[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
+shows, here for one item:
 
 ``` r
 
-M2(fit, type = "C2", calcNULL = FALSE)
+tracePlot(fit, items = "Work")
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-4-1.png)
+
+Each item has one discrimination (`a`), as in the 2PL model. In place of
+a single difficulty, there is one **threshold** for each step between
+two adjacent categories, hence three thresholds (`b1` to `b3`) for four
+categories. In the graded response model, a threshold is the value of
+theta at which a person has a probability of .5 to respond in the higher
+categories. For example, a person whose theta equals `b2` of an item
+chooses category 3 or 4 with a probability of .5. Thresholds are thus
+read like difficulties: the further to the right, the more of the trait
+is needed to choose the higher categories.
+
+## Assessing fit
+
+For polytomous items, the C2 variant of the M2 statistic is recommended,
+because the standard version often does not have enough degrees of
+freedom:
+
+``` r
+
+M2(fit, type = "C2")
 #>             M2 df           p     RMSEA    RMSEA_5  RMSEA_95      SRMSR
 #> stats 19.17929  2 6.84337e-05 0.1482174 0.09234204 0.2116368 0.07257313
 #>             TLI       CFI
 #> stats 0.7300952 0.9100317
 ```
+
+The fit of this model is not convincing: the C2 statistic is significant
+and the RMSEA is far above the common cut-off of .08, although CFI and
+SRMSR look more favorable. With only four items, such indices rest on
+little information. In a substantive analysis, this result would
+nevertheless be a reason to inspect the items more closely. For the
+purpose of this tutorial, we continue with the model.
+
+Item and person fit work as for dichotomous models:
 
 ``` r
 
@@ -83,12 +120,18 @@ personfitPlot(fit)
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-7-1.png)
 
-## Visualizing
+All items lie within the range of 0.5 to 1.5. The item `Future` has the
+lowest values, which means that its responses are more predictable than
+the model expects. This goes along with its high discrimination.
+
+## Visualizing the model
 
 For polytomous items,
 [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
-shows the probability of **every response category** as a separate curve
-— not just the probability of a correct response:
+draws one curve per response category. The lowest category is most
+likely for low values of theta and the highest category for high values.
+The categories in between each have a region in which they are the most
+likely response, if the item works well:
 
 ``` r
 
@@ -97,13 +140,14 @@ tracePlot(fit)
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-8-1.png)
 
-The curves of adjacent categories overlap in the middle range of ability
-— as ability increases, the probability of a low category decreases
-while the probability of a high category increases.
+Two things can be read from this plot. First, the item `Future`
+separates its categories most sharply, in line with its high
+discrimination. Second, the first category of `Comfort` is hardly ever
+the most likely response within the plotted range, as very few people
+chose it.
 
 [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)
-shows every threshold as a separately colored point, from light (lowest)
-to dark (highest):
+shows all thresholds of an item, from light (lowest) to dark (highest):
 
 ``` r
 
@@ -112,8 +156,13 @@ itemDist(fit)
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-9-1.png)
 
-The item-person map works the same way, showing every threshold instead
-of a single difficulty:
+If a threshold lies outside the default range of -4 to 4, as the first
+threshold of `Comfort` does, the axis is widened automatically (up to -6
+and 6). Thresholds even further out are drawn at the edge of the plot
+and labelled with their value.
+
+The item-person map combines the thresholds with the distribution of the
+person estimates:
 
 ``` r
 
@@ -122,34 +171,102 @@ itempersonMap(fit)
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-10-1.png)
 
-And
-[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
-combines the item-person map, scale characteristic curve, test
-information curve and conditional reliability curve:
+The thresholds cover the lower and middle part of the scale, and the
+highest thresholds lie between 1 and 2. The items thus differentiate
+best among people with below-average to average values. This is also
+visible in the test information curve, which peaks below the average:
 
 ``` r
 
-summaryPlot(fit)
+testInfoPlot(fit)
 ```
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-11-1.png)
 
-## Nominal models
-
-Nominal-response items have unordered categories and therefore no
-thresholds. For such models, the location-based plots
-([`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
-[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
-[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md))
-stop with an explanatory error, but all other plots work as usual:
+[`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md),
+[`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md),
+[`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md)
+and
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
+work in the same way as for dichotomous models. Note that the scale
+characteristic curve shows the expected sum score, which here ranges
+from 4 to 16:
 
 ``` r
 
-fit_nom <- mirt(Science, "F1 = 1-4", itemtype = "nominal", verbose = FALSE)
-tracePlot(fit_nom)
+scaleCharPlot(fit)
 ```
 
 ![](polytomous-models_files/figure-html/unnamed-chunk-12-1.png)
+
+## Partial credit models
+
+The generalized partial credit model (Muraki, 1992) does not model
+cumulative probabilities, but the probability of each category directly.
+For an item with the categories 0, \dots, m_i:
+
+P(X\_{ij} = k \mid \theta_j) = \frac{\exp\left(\sum\_{v=1}^{k}
+a_i(\theta_j - b\_{iv})\right)}{\sum\_{c=0}^{m_i}
+\exp\left(\sum\_{v=1}^{c} a_i(\theta_j - b\_{iv})\right)}
+
+(The sum in the exponent is defined as 0 for the lowest category.) The
+partial credit model is the special case in which all items have the
+same discrimination. Both are fitted and plotted in the same way as the
+graded response model:
+
+``` r
+
+fit_gpcm <- mirt(Science, 1, itemtype = "gpcm", verbose = FALSE)
+tracePlot(fit_gpcm, items = "Work")
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-13-1.png)
+
+The curves look similar to those of the graded response model, but the
+thresholds have a different meaning. In partial credit models, a
+threshold b\_{iv} is the point at which two *adjacent* categories are
+equally likely, that is, where their curves intersect. Unlike in the
+graded response model, these thresholds are not necessarily ordered.
+Disordered thresholds indicate a category that is never the most likely
+response.
+
+``` r
+
+itemDist(fit_gpcm)
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-14-1.png)
+
+## Nominal models
+
+The nominal response model (Bock, 1972) does not assume that the
+categories are ordered. Each category k has its own slope a\_{ik} and
+intercept d\_{ik}:
+
+P(X\_{ij} = k \mid \theta_j) = \frac{\exp(a\_{ik}\theta_j +
+d\_{ik})}{\sum\_{c} \exp(a\_{ic}\theta_j + d\_{ic})}
+
+The order of the categories is thus estimated, not assumed: the category
+with the largest slope is the one that people with high values of theta
+choose most often. All curve-based plots work as usual:
+
+``` r
+
+fit_nom <- mirt(Science, 1, itemtype = "nominal", verbose = FALSE)
+tracePlot(fit_nom, items = "Work")
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-15-1.png)
+
+For these data, the curves resemble those of the ordered models, which
+supports treating the categories as ordered.
+
+As there are no thresholds, the location-based plots
+([`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md)
+and
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md))
+cannot be drawn and stop with an error that says so:
 
 ``` r
 
@@ -158,52 +275,72 @@ itemDist(fit_nom)
 #> ! This model has no item location (difficulty or threshold) parameters (item types: nominal). Nominal-response items, for example, have unordered categories and therefore no difficulties.
 ```
 
-## Mixed models
+## Mixed item types
 
-Tests that mix dichotomous and polytomous items are supported as well.
-Here, the first four items are polytomous (`Science`) and the last three
-are dichotomous (binary items sampled from the expanded `LSAT7` data
-set):
+A test can combine dichotomous and polytomous items. To illustrate this,
+we dichotomize two of the four items (disagree vs. agree). If no
+`itemtype` is given,
+[`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html)
+chooses a 2PL model for dichotomous and a graded response model for
+polytomous items:
 
 ``` r
 
-data(LSAT7)
-set.seed(1)
-lsat <- expand.table(LSAT7)
-data_mixed <- cbind(Science, lsat[sample(nrow(lsat), nrow(Science)), 1:3])
-fit_mixed <- mirt(data_mixed, "F1 = 1-7", verbose = FALSE)
+science_mixed <- Science
+science_mixed$Work    <- as.integer(Science$Work >= 3)
+science_mixed$Benefit <- as.integer(Science$Benefit >= 3)
+
+fit_mixed <- mirt(science_mixed, 1, verbose = FALSE)
+```
+
+[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
+then shows all category curves for the polytomous items and both
+categories (0 and 1) for the dichotomous ones:
+
+``` r
 
 tracePlot(fit_mixed)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-14-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-18-1.png)
+
+[`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)
+shows difficulties and thresholds on the same axis:
 
 ``` r
 
 itemDist(fit_mixed)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-15-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-19-1.png)
 
-[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
-shows the category probabilities of the polytomous items and the
-correct-response probability of the dichotomous ones;
-[`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)
-shows difficulties and thresholds together.
+## A note on category labels
+
+`mirt` recodes the response categories of each item to consecutive
+numbers. If a category was never chosen (e.g., an item has the observed
+values 1, 2 and 4), the original values are lost and the categories in
+the plots are numbered consecutively. It is therefore worth checking
+with [`table()`](https://rdrr.io/r/base/table.html) whether all
+categories of an item were used.
 
 ## Where to go next
 
-- The [dichotomous
+- [Dichotomous
   models](https://masurp.github.io/ggmirt/articles/dichotomous-models.md)
-  tutorial covers the dichotomous item types in more detail.
-- The [reference](https://masurp.github.io/ggmirt/reference/index.html)
-  lists all functions with their arguments.
+  explains model comparison and the individual plots in more detail.
+- [Multidimensional
+  models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md)
+  covers models with several factors.
 
 ## References
 
-- Karlheinz, R., & Melich, A. (1992). Euro-Barometer 38.1: *Consumer
-  Protection and Perceptions of Science and Technology*. INRA (Europe),
-  Brussels.
-- Bock, R. D. (1997). The nominal categories model. In W. J. van der
-  Linden & R. K. Hambleton (Eds.), *Handbook of modern item response
-  theory* (pp. 287–336). Springer.
+- Reif, K., & Melich, A. (1992). *Euro-Barometer 38.1: Consumer
+  protection and perceptions of science and technology*. INRA (Europe).
+- Samejima, F. (1969). Estimation of latent ability using a response
+  pattern of graded scores. *Psychometrika Monograph Supplement, 34*(4,
+  Pt. 2).
+- Muraki, E. (1992). A generalized partial credit model: Application of
+  an EM algorithm. *Applied Psychological Measurement, 16*(2), 159–176.
+- Bock, R. D. (1972). Estimating item parameters and latent ability when
+  responses are scored in two or more nominal categories.
+  *Psychometrika, 37*(1), 29–51.

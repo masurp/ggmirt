@@ -50,6 +50,16 @@ Nominal-response items have no difficulty parameters, and some item types
 parameterization by mirt; for those models the function stops with an
 explanatory error.
 }
+\section{How to read this plot}{
+
+Each point is the location of an item (or of one of its thresholds) on the
+theta scale. Points further to the right belong to items that are more
+difficult, or to categories that require more of the trait. A good test has
+locations that are spread over the range in which it is supposed to
+measure. Gaps indicate regions without informative items, and several items
+at the same location are partly redundant.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)

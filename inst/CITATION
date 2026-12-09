@@ -1,0 +1,17 @@
+# The year is taken from the Date field in DESCRIPTION.
+year <- format(as.Date(meta$Date), "%Y")
+
+bibentry(
+  bibtype = "Manual",
+  title = "ggmirt: Plotting functions to extend 'mirt' for IRT analyses",
+  author = person("Philipp K.", "Masur",
+                  comment = c(ORCID = "0000-0003-3065-7305")),
+  year = year,
+  note = sprintf("R package version %s", meta$Version),
+  url = "https://masurp.github.io/ggmirt/",
+  header = "To cite ggmirt in publications use:",
+  footer = paste(
+    "ggmirt only plots models that were fitted with mirt.",
+    "Please also cite mirt, see citation(\"mirt\")."
+  )
+)

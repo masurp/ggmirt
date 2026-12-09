@@ -39,6 +39,14 @@ conRelPlot(
 
 a ggplot object.
 
+## How to read this plot
+
+The curve shows the reliability of the test as a function of theta, on
+the familiar metric from 0 to 1. Unlike a single coefficient such as
+Cronbach's alpha, it shows for which people the test is reliable. Common
+benchmarks (e.g. .70 or .80) can be applied to find the range of theta
+in which the test is sufficiently reliable.
+
 ## Examples
 
 ``` r

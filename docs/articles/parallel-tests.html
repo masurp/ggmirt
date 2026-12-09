@@ -11,11 +11,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
 <link rel="icon" sizes="any" href="../favicon.ico">
 <link rel="manifest" href="../site.webmanifest">
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.4.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Parallel tests">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Parallel tests">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -34,18 +36,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="../articles/getting-started.html">Getting started</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/ggmirt.html">Getting started</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
-    <li><a class="dropdown-item" href="../articles/getting-started.html">Getting started</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+<li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
+    <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -76,176 +81,148 @@
 
     
     
-<p>The Rasch model has a property that makes it ideal for building small
-and parallel tests: because all items share the same discrimination
-parameter, item and person parameters are invariant across samples
-(specific objectivity). In practice, that means a test built from a
-subset of the items behaves similarly to the full test — as long as the
-subset covers the same range of difficulties. This tutorial shows how to
-build two parallel tests from a Rasch model fitted to <code>SAT12</code>
-and compare them with <code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code>.</p>
+<p>Parallel tests are two test forms that measure the same trait with
+the same precision, but with different items. They are useful whenever
+people are tested twice, for example before and after an intervention,
+and should not see the same items again.</p>
+<p>In IRT, two forms can be regarded as parallel if their test
+information curves coincide: they then measure equally precisely at
+every level of theta. This tutorial fits a Rasch model to an item pool,
+splits the pool into two forms and compares them with
+<code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code>.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
-<p><code>SAT12</code> contains 32 polytomous items measuring three
-topics (chemistry, biology and physics). For a parallel-test comparison,
-a unidimensional Rasch model is a natural choice, so the items are
-dichotomized with <code><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary()</a></code> using the scoring key from
-the <code>SAT12</code> documentation:</p>
+<p>We use <code>SAT12</code>, the responses of 600 students to 32
+multiple-choice items of a science test. The data contain the chosen
+response options, so the items are first scored as correct or incorrect
+with <code><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary()</a></code>:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">SAT12</span><span class="op">)</span></span>
-<span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">5</span>,<span class="fl">2</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">2</span>,<span class="fl">4</span>,<span class="fl">2</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">4</span>,<span class="fl">3</span>,<span class="fl">3</span>,<span class="fl">4</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">5</span>,<span class="fl">1</span>,<span class="fl">3</span>,<span class="fl">1</span>,<span class="fl">5</span>,<span class="fl">4</span>,<span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary</a></span><span class="op">(</span><span class="va">SAT12</span>, key <span class="op">=</span> <span class="va">key</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span></span>
-<span><span class="co">#&gt;      Item.1 Item.2 Item.3 Item.4 Item.5 Item.6 Item.7 Item.8 Item.9 Item.10</span></span>
-<span><span class="co">#&gt; [1,]      1      1      1      1      1      1      1      1      1       1</span></span>
-<span><span class="co">#&gt; [2,]      0      1      0      0      1      0      1      0      1       1</span></span>
-<span><span class="co">#&gt; [3,]      1      1      1      0      1      0      1      0      1       0</span></span>
-<span><span class="co">#&gt; [4,]      0      1      0      1      1      0      1      0      1       0</span></span>
-<span><span class="co">#&gt; [5,]      0      1      1      1      1      0      1      1      0       0</span></span>
-<span><span class="co">#&gt; [6,]      1      1      0      0      1      0      1      0      1       1</span></span>
-<span><span class="co">#&gt;      Item.11 Item.12 Item.13 Item.14 Item.15 Item.16 Item.17 Item.18 Item.19</span></span>
-<span><span class="co">#&gt; [1,]       1       1       1       1       1       1       1       1       1</span></span>
-<span><span class="co">#&gt; [2,]       1       0       1       1       1       0       1       0       1</span></span>
-<span><span class="co">#&gt; [3,]       1       0       0       1       1       0       1       0       0</span></span>
-<span><span class="co">#&gt; [4,]       1       1       1       1       1       0       1       0       0</span></span>
-<span><span class="co">#&gt; [5,]       1       1       1       1       1       0       1       0       1</span></span>
-<span><span class="co">#&gt; [6,]       1       0       1       1       1       0       1       1       1</span></span>
-<span><span class="co">#&gt;      Item.20 Item.21 Item.22 Item.23 Item.24 Item.25 Item.26 Item.27 Item.28</span></span>
-<span><span class="co">#&gt; [1,]       1       1       1       1       1       1       1       1       1</span></span>
-<span><span class="co">#&gt; [2,]       1       1       1       0       1       0       0       1       0</span></span>
-<span><span class="co">#&gt; [3,]       1       1       1       0       1       1       0       1       1</span></span>
-<span><span class="co">#&gt; [4,]       1       1       0       0       0       0       0       1       1</span></span>
-<span><span class="co">#&gt; [5,]       1       1       1       0       1       0       1       1       1</span></span>
-<span><span class="co">#&gt; [6,]       1       1       1       1       1       0       0       1       0</span></span>
-<span><span class="co">#&gt;      Item.29 Item.30 Item.31 Item.32</span></span>
-<span><span class="co">#&gt; [1,]       1       1       1       1</span></span>
-<span><span class="co">#&gt; [2,]       0       0       1       0</span></span>
-<span><span class="co">#&gt; [3,]       0       0       1       0</span></span>
-<span><span class="co">#&gt; [4,]       0       0       1       0</span></span>
-<span><span class="co">#&gt; [5,]       1       0       1       0</span></span>
-<span><span class="co">#&gt; [6,]       0       0       1       0</span></span></code></pre></div>
+<span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">3</span>,</span>
+<span>         <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary</a></span><span class="op">(</span><span class="va">SAT12</span>, key <span class="op">=</span> <span class="va">key</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="fit-the-full-test">Fit the full test<a class="anchor" aria-label="anchor" href="#fit-the-full-test"></a>
+<h2 id="fitting-the-item-pool">Fitting the item pool<a class="anchor" aria-label="anchor" href="#fitting-the-item-pool"></a>
 </h2>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="st">"F1 = 1-32"</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p>The Rasch model estimates one difficulty per item (the shared
-discrimination parameter is fixed to 1). Inspect the difficulties:</p>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<p>In the Rasch model, all items have the same discrimination, so that
+an item is fully described by its difficulty. This makes it
+straightforward to build parallel forms: two forms with the same number
+of items and similar difficulties have similar information curves. With
+a 2PL model, the discriminations would have to be balanced as well.</p>
+<p>Formally, the information that a Rasch item provides at a given theta
+is <span class="math inline">P_i(\theta)(1 - P_i(\theta))</span>, where
+<span class="math inline">P_i(\theta)</span> is the probability of a
+correct response. It is largest where this probability is .5, that is,
+at the item’s difficulty. The test information is the sum over all
+items:</p>
+<p><span class="math display">I(\theta) = \sum_{i} P_i(\theta)\,(1 -
+P_i(\theta))</span></p>
+<p>Two forms whose items have the same difficulties therefore have the
+same information curve.</p>
+<p><code><a href="../reference/itemDist.html">itemDist()</a></code> shows that the difficulties are spread
+widely, from very easy items to rather difficult ones:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span></span>
-<span><span class="co">#&gt;         a          b g u</span></span>
-<span><span class="co">#&gt; Item.1  1  1.0771395 0 1</span></span>
-<span><span class="co">#&gt; Item.2  1 -0.3315262 0 1</span></span>
-<span><span class="co">#&gt; Item.3  1  1.0962524 0 1</span></span>
-<span><span class="co">#&gt; Item.4  1  0.5736787 0 1</span></span>
-<span><span class="co">#&gt; Item.5  1 -0.5813790 0 1</span></span>
-<span><span class="co">#&gt; Item.6  1  1.9123801 0 1</span></span>
-<span><span class="co">#&gt; Item.7  1 -1.3417614 0 1</span></span>
-<span><span class="co">#&gt; Item.8  1  1.5926114 0 1</span></span>
-<span><span class="co">#&gt; Item.9  1 -2.3237357 0 1</span></span>
-<span><span class="co">#&gt; Item.10 1  0.3616316 0 1</span></span>
-<span><span class="co">#&gt; Item.11 1 -4.4490644 0 1</span></span>
-<span><span class="co">#&gt; Item.12 1  0.3938052 0 1</span></span>
-<span><span class="co">#&gt; Item.13 1 -0.7911398 0 1</span></span>
-<span><span class="co">#&gt; Item.14 1 -1.1242284 0 1</span></span>
-<span><span class="co">#&gt; Item.15 1 -1.7242245 0 1</span></span>
-<span><span class="co">#&gt; Item.16 1  0.4018707 0 1</span></span>
-<span><span class="co">#&gt; Item.17 1 -3.6200655 0 1</span></span>
-<span><span class="co">#&gt; Item.18 1  0.7084832 0 1</span></span>
-<span><span class="co">#&gt; Item.19 1 -0.2366929 0 1</span></span>
-<span><span class="co">#&gt; Item.20 1 -2.2045001 0 1</span></span>
-<span><span class="co">#&gt; Item.21 1 -2.6842044 0 1</span></span>
-<span><span class="co">#&gt; Item.22 1 -2.9914909 0 1</span></span>
-<span><span class="co">#&gt; Item.23 1  0.9103599 0 1</span></span>
-<span><span class="co">#&gt; Item.24 1 -1.1528614 0 1</span></span>
-<span><span class="co">#&gt; Item.25 1  0.5903210 0 1</span></span>
-<span><span class="co">#&gt; Item.26 1  0.1788654 0 1</span></span>
-<span><span class="co">#&gt; Item.27 1 -2.0937589 0 1</span></span>
-<span><span class="co">#&gt; Item.28 1 -0.1502886 0 1</span></span>
-<span><span class="co">#&gt; Item.29 1  0.7687963 0 1</span></span>
-<span><span class="co">#&gt; Item.30 1  0.2738049 0 1</span></span>
-<span><span class="co">#&gt; Item.31 1 -1.8522330 0 1</span></span>
-<span><span class="co">#&gt; Item.32 1  1.8984835 0 1</span></span></code></pre></div>
-<p>The items span a wide range of difficulties — a good basis for
-parallel tests.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemDist.html">itemDist</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
+<p><img src="parallel-tests_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
-<h2 id="build-two-parallel-halves">Build two parallel halves<a class="anchor" aria-label="anchor" href="#build-two-parallel-halves"></a>
+<h2 id="building-two-forms">Building two forms<a class="anchor" aria-label="anchor" href="#building-two-forms"></a>
 </h2>
-<p>Sort the items by difficulty and assign every other item to each
-test. The two halves contain equally many items and — crucially — cover
-the same range of difficulties, which is what makes them parallel:</p>
+<p>We sort the items by difficulty and assign them alternately to the
+two forms. Both forms then contain 16 items that cover the same range of
+difficulties:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">loc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span></span>
-<span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">loc</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, IRTpars <span class="op">=</span> <span class="cn">TRUE</span>, simplify <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">items</span><span class="op">[</span>, <span class="st">"b"</span><span class="op">]</span></span>
+<span><span class="va">by_difficulty</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">test1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">h</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">32</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="st">"F1 = 1-16"</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
-<span><span class="va">test2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">h</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">32</span>, <span class="fl">2</span><span class="op">)</span><span class="op">]</span><span class="op">]</span>, <span class="st">"F1 = 1-16"</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">items_a</span> <span class="op">&lt;-</span> <span class="va">by_difficulty</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">32</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">items_b</span> <span class="op">&lt;-</span> <span class="va">by_difficulty</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">32</span>, by <span class="op">=</span> <span class="fl">2</span><span class="op">)</span><span class="op">]</span></span>
+<span></span>
+<span><span class="va">form_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">items_a</span><span class="op">]</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">form_b</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">items_b</span><span class="op">]</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="compare-the-tests">Compare the tests<a class="anchor" aria-label="anchor" href="#compare-the-tests"></a>
+<h2 id="comparing-the-forms">Comparing the forms<a class="anchor" aria-label="anchor" href="#comparing-the-forms"></a>
 </h2>
-<p><code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> plots the test information curves of
-both tests on top of each other:</p>
+<p><code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> draws both test information curves in
+one plot. The area under each curve is filled, so that regions in which
+the forms differ stand out:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">test1</span>, <span class="va">test2</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Test 1"</span>, <span class="st">"Test 2"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">form_a</span>, <span class="va">form_b</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Form A"</span>, <span class="st">"Form B"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="parallel-tests_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The two curves overlap almost completely — the tests are nearly
-parallel. A quick numerical check is to correlate the person ability
-estimates of each test with the full test:</p>
+<p>The two curves, and hence the two fills, are almost identical. Both
+forms thus measure with nearly the same precision across the whole range
+of theta. For comparison, a split that ignores difficulty, with the 16
+easiest items in one form and the 16 most difficult in the other,
+results in two forms that measure well in different regions:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test</a></span><span class="op">(</span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">test1</span><span class="op">)</span>, <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Pearson's product-moment correlation</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  fscores(test1) and fscores(fit)</span></span>
-<span><span class="co">#&gt; t = 51.33, df = 598, p-value &lt; 2.2e-16</span></span>
-<span><span class="co">#&gt; alternative hypothesis: true correlation is not equal to 0</span></span>
-<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
-<span><span class="co">#&gt;  0.8868236 0.9165925</span></span>
-<span><span class="co">#&gt; sample estimates:</span></span>
-<span><span class="co">#&gt;       cor </span></span>
-<span><span class="co">#&gt; 0.9027837</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="va">form_easy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">by_difficulty</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="va">form_hard</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="va">by_difficulty</span><span class="op">[</span><span class="fl">17</span><span class="op">:</span><span class="fl">32</span><span class="op">]</span><span class="op">]</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"Rasch"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">form_easy</span>, <span class="va">form_hard</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Easy items"</span>, <span class="st">"Difficult items"</span><span class="op">)</span>,</span>
+<span>                title <span class="op">=</span> <span class="st">"Non-parallel tests"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="parallel-tests_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level2">
+<h2 id="how-similar-are-the-scores">How similar are the scores?<a class="anchor" aria-label="anchor" href="#how-similar-are-the-scores"></a>
+</h2>
+<p>Equal information curves show that the forms are equally precise.
+Whether they rank people similarly can be checked by correlating the
+person estimates of the two forms:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.test.html" class="external-link">cor.test</a></span><span class="op">(</span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">test2</span><span class="op">)</span>, <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Pearson's product-moment correlation</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; data:  fscores(test2) and fscores(fit)</span></span>
-<span><span class="co">#&gt; t = 57.334, df = 598, p-value &lt; 2.2e-16</span></span>
-<span><span class="co">#&gt; alternative hypothesis: true correlation is not equal to 0</span></span>
-<span><span class="co">#&gt; 95 percent confidence interval:</span></span>
-<span><span class="co">#&gt;  0.9065283 0.9313030</span></span>
-<span><span class="co">#&gt; sample estimates:</span></span>
-<span><span class="co">#&gt;       cor </span></span>
-<span><span class="co">#&gt; 0.9198277</span></span></code></pre></div>
-<p>Both correlations are above .90 — as expected, the parallel tests
-track the full test closely.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">form_a</span><span class="op">)</span>, <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">form_b</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;           F1</span></span>
+<span><span class="co">#&gt; F1 0.6626867</span></span></code></pre></div>
+<p>The correlation is clearly below 1. This is not a sign that the forms
+measure different things. Each form has only 16 items, so that both sets
+of estimates contain measurement error, which attenuates their
+correlation. The conditional reliability of a single form shows how
+precise it is:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/conRelPlot.html">conRelPlot</a></span><span class="op">(</span><span class="va">form_a</span><span class="op">)</span></span></code></pre></div>
+<p><img src="parallel-tests_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p>If a higher correlation between the forms is needed, each form needs
+more items.</p>
+</div>
+<div class="section level2">
+<h2 id="limitations">Limitations<a class="anchor" aria-label="anchor" href="#limitations"></a>
+</h2>
+<p>The procedure rests on the assumption that the Rasch model holds. For
+these data, a 2PL model fits better (compare the models with
+<code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code>, as shown in the <a href="dichotomous-models.html">dichotomous models</a> tutorial), which
+means that the items do differ in their discrimination. The comparison
+above nevertheless remains informative, because both forms were fitted
+separately and their information curves still coincide. In an
+application, we recommend to verify the result with the better-fitting
+model.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
 </h2>
 <ul>
-<li>The <a href="dichotomous-models.html">dichotomous models</a>
-tutorial covers the 3PL, 2PL and Rasch models in more detail.</li>
-<li>The <a href="https://masurp.github.io/ggmirt/reference/index.html">reference</a>
-lists all functions with their arguments.</li>
+<li>
+<a href="dichotomous-models.html">Dichotomous models</a> covers the
+Rasch, 2PL and 3PL model in more detail.</li>
+<li>The <a href="../reference/index.html">reference</a> lists all
+functions with their arguments.</li>
 </ul>
 </div>
 <div class="section level2">
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
-<li>Rasch, G. (1960). <em>Probabilistic Models for Some Intelligence and
-Attainment Tests</em>. Copenhagen: Danmarks Paedogogiske Institut.</li>
-<li>Bock, R. D., &amp; Lieberman, M. (1970). Fitting a response model
-for <em>n</em> dichotomously scored items. <em>Psychometrika,
-35</em>(2), 179–197.</li>
+<li>Rasch, G. (1960). <em>Probabilistic models for some intelligence and
+attainment tests</em>. Danmarks Paedagogiske Institut.</li>
+<li>Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki,
+E., &amp; Bock, R. D. (2003). <em>TESTFACT 4 for Windows: Test scoring,
+item statistics, and full-information item factor analysis</em>
+[Computer software]. Scientific Software International.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

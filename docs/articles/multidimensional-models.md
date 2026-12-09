@@ -1,201 +1,249 @@
 # Multidimensional models
 
-`mirt` fits multidimensional models — e.g., tests with several
-underlying topics — and three `ggmirt` functions support such models:
+A multidimensional model assumes that the responses depend on more than
+one latent trait, for example because a test covers several topics.
+`mirt` was built for such models. `ggmirt`, in contrast, supports them
+only partly: most of its plots are drawn along a single theta axis,
+which does not exist when there are several traits.
+
+Three functions work with multidimensional models:
 [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md),
 [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
 and
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md).
-The other functions
-([`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md),
-[`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
-[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
-[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md),
-…) plot along a single theta axis and stop with an explanatory error.
-This tutorial fits a 3-factor model to `SAT12`, a real data set from a
-grade 12 science assessment.
+All others stop with an error. This tutorial shows what is possible and
+how to work around the limitation.
 
 ## Data
 
-`SAT12` contains 600 respondents × 32 items measuring three topics —
-chemistry, biology and physics — with a 5-point scoring key:
+`SAT12` contains the responses of 600 students to 32 multiple-choice
+items of a grade 12 science test that covers chemistry, biology and
+physics. The data hold the chosen response option (1 to 5), not whether
+the response was correct. We therefore first score the items with
+[`key2binary()`](https://philchalmers.github.io/mirt/reference/key2binary.html),
+using the answer key from the `mirt` documentation:
 
 ``` r
 
 library(mirt)
 library(ggmirt)
 
-data(SAT12)
-head(SAT12)
-#>   Item.1 Item.2 Item.3 Item.4 Item.5 Item.6 Item.7 Item.8 Item.9 Item.10
-#> 1      1      4      5      2      3      1      2      1      3       1
-#> 2      3      4      2      8      3      3      2      8      3       1
-#> 3      1      4      5      4      3      2      2      3      3       2
-#> 4      2      4      4      2      3      3      2      4      3       2
-#> 5      2      4      5      2      3      2      2      1      1       2
-#> 6      1      4      3      1      3      2      2      3      3       1
-#>   Item.11 Item.12 Item.13 Item.14 Item.15 Item.16 Item.17 Item.18 Item.19
-#> 1       2       4       2       1       5       3       4       4       1
-#> 2       2       8       2       1       5       2       4       1       1
-#> 3       2       1       3       1       5       5       4       1       3
-#> 4       2       4       2       1       5       2       4       1       3
-#> 5       2       4       2       1       5       4       4       5       1
-#> 6       2       3       2       1       5       5       4       4       1
-#>   Item.20 Item.21 Item.22 Item.23 Item.24 Item.25 Item.26 Item.27 Item.28
-#> 1       4       3       3       4       1       3       5       1       3
-#> 2       4       3       3       8       1       8       4       1       4
-#> 3       4       3       3       1       1       3       4       1       3
-#> 4       4       3       1       5       2       5       4       1       3
-#> 5       4       3       3       3       1       1       5       1       3
-#> 6       4       3       3       4       1       1       4       1       4
-#>   Item.29 Item.30 Item.31 Item.32
-#> 1       1       5       4       5
-#> 2       5       8       4       8
-#> 3       4       4       4       1
-#> 4       4       2       4       2
-#> 5       1       2       4       1
-#> 6       2       3       4       3
+key <- c(1, 4, 5, 2, 3, 1, 2, 1, 3, 1, 2, 4, 2, 1, 5, 3,
+         4, 4, 1, 4, 3, 3, 4, 1, 3, 5, 1, 3, 1, 5, 4, 5)
+data <- key2binary(SAT12, key = key)
+data[1:5, 1:8]
+#>      Item.1 Item.2 Item.3 Item.4 Item.5 Item.6 Item.7 Item.8
+#> [1,]      1      1      1      1      1      1      1      1
+#> [2,]      0      1      0      0      1      0      1      0
+#> [3,]      1      1      1      0      1      0      1      0
+#> [4,]      0      1      0      1      1      0      1      0
+#> [5,]      0      1      1      1      1      0      1      1
 ```
 
-## Fitting a 3-factor model
+## Fitting the models
 
-The model argument can be a single number indicating the number of
-factors to extract. All items load on all factors, so this is an
-exploratory model; the resulting factor correlations show whether the
-factors are distinct:
+The multidimensional 2PL model extends the unidimensional one by giving
+each item one slope per latent trait. With two traits:
+
+P(X\_{ij} = 1 \mid \theta\_{j1}, \theta\_{j2}) =
+\frac{\exp(a\_{i1}\theta\_{j1} + a\_{i2}\theta\_{j2} + d_i)}{1 +
+\exp(a\_{i1}\theta\_{j1} + a\_{i2}\theta\_{j2} + d_i)}
+
+The slopes a\_{i1} and a\_{i2} express how strongly the item depends on
+each trait, and the intercept d_i its easiness. The model is called
+*compensatory*: a low value on one trait can be offset by a high value
+on the other.
+
+We fit a model with one factor and a model with two factors. Passing a
+number as the model fits an *exploratory* model, in which every item may
+load on every factor:
 
 ``` r
 
-fit <- mirt(SAT12, 3, itemtype = "graded", verbose = FALSE,
-            max_EM = 500, technical = list(message = FALSE))
+fit_1f <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+fit_2f <- mirt(data, 2, itemtype = "2PL", verbose = FALSE)
+
+anova(fit_1f, fit_2f)
+#>             AIC    SABIC       HQ      BIC    logLik     X2 df p
+#> fit_1f 19105.91 19184.13 19215.46 19387.31 -9488.955            
+#> fit_2f 19073.96 19190.07 19236.56 19491.67 -9441.980 93.951 31 0
 ```
 
-The output shows convergence and the log-likelihood. The factor
-correlations (from [`summary()`](https://rdrr.io/r/base/summary.html))
-are low — F1–F2 = 0.20, F1–F3 = 0.03, F2–F3 = 0.03 — consistent with
-three largely distinct topics:
+The likelihood-ratio test and the AIC favor the two-factor model,
+whereas the BIC favors the one-factor model. The evidence for a second
+dimension is thus mixed. We use the two-factor model here to illustrate
+the plots.
+
+[`summary()`](https://rdrr.io/r/base/summary.html) returns the rotated
+factor loadings and the correlation between the factors:
 
 ``` r
 
-summary(fit)$fcor
+summary(fit_2f, suppress = .25)
 #> 
 #> Rotation:  oblimin 
 #> 
 #> Rotated factor loadings: 
 #> 
-#>              F1       F2       F3      h2
-#> Item.1   0.4314 -0.15144  0.20267 0.22640
-#> Item.2  -0.2108  0.11912 -0.29550 0.13682
-#> Item.3  -0.3103 -0.04939  0.13027 0.11928
-#> Item.4   0.0748 -0.02647  0.06756 0.01021
-#> Item.5  -0.0962  0.25680  0.45177 0.27467
-#> Item.6   0.3960  0.02366 -0.00364 0.16112
-#> Item.7   0.2753  0.07537 -0.09773 0.09749
-#> Item.8   0.2310 -0.16516  0.13358 0.08326
-#> Item.9   0.1113 -0.07841  0.30306 0.10711
-#> Item.10  0.3896  0.10957 -0.05929 0.18286
-#> Item.11  0.0616  0.82555  0.02161 0.70758
-#> Item.12 -0.0241 -0.02993 -0.00698 0.00184
-#> Item.13  0.2396 -0.14645 -0.16252 0.09058
-#> Item.14  0.4156  0.10211  0.24063 0.26524
-#> Item.15 -0.4931 -0.19430  0.14055 0.33375
-#> Item.16 -0.0158  0.09007  0.02512 0.00855
-#> Item.17 -0.2431  0.07395  0.21620 0.10230
-#> Item.18 -0.2395 -0.03909  0.04128 0.06373
-#> Item.19  0.4290  0.22116 -0.04508 0.27159
-#> Item.20 -0.4616  0.14322  0.09977 0.21528
-#> Item.21 -0.1669 -0.29992  0.17069 0.16223
-#> Item.22  0.1472 -0.33339 -0.24012 0.17405
-#> Item.23 -0.1557  0.11373 -0.04758 0.03232
-#> Item.24  0.5219  0.01505 -0.01019 0.27557
-#> Item.25 -0.0411  0.18684  0.12613 0.05069
-#> Item.26 -0.5536  0.01915 -0.01679 0.30333
-#> Item.27  0.6622  0.08335 -0.00647 0.46749
-#> Item.28  0.2242  0.07250  0.21456 0.11175
-#> Item.29  0.4004 -0.20843  0.23969 0.22936
-#> Item.30 -0.1688 -0.07292  0.16213 0.06280
-#> Item.31 -0.2050  0.16585 -0.07594 0.06156
-#> Item.32 -0.0871  0.00275  0.00568 0.00750
+#>            F1    F2      h2
+#> Item.1        0.432 0.20158
+#> Item.2  0.280 0.455 0.44200
+#> Item.3  0.299 0.298 0.28729
+#> Item.4        0.462 0.16278
+#> Item.5        0.366 0.25733
+#> Item.6        0.488 0.32162
+#> Item.7  0.742       0.42488
+#> Item.8        0.296 0.14123
+#> Item.9  0.497       0.17244
+#> Item.10 0.435       0.28746
+#> Item.11 0.629       0.51484
+#> Item.12       0.273 0.04686
+#> Item.13 0.505       0.33094
+#> Item.14       0.591 0.34945
+#> Item.15 0.688       0.45408
+#> Item.16       0.428 0.18253
+#> Item.17 0.537       0.45653
+#> Item.18 0.410 0.378 0.50095
+#> Item.19       0.301 0.19611
+#> Item.20 0.310 0.440 0.45630
+#> Item.21 0.525       0.19662
+#> Item.22 0.504       0.44552
+#> Item.23       0.558 0.21977
+#> Item.24 0.523       0.36275
+#> Item.25       0.580 0.25822
+#> Item.26       0.592 0.47821
+#> Item.27 0.596       0.56758
+#> Item.28       0.349 0.28428
+#> Item.29       0.482 0.22915
+#> Item.30             0.05584
+#> Item.31 0.372 0.530 0.66059
+#> Item.32             0.00617
 #> 
-#> Rotated SS loadings:  3.165 1.332 0.883 
+#> Rotated SS loadings:  4.451 4.119 
 #> 
 #> Factor correlations: 
 #> 
-#>       F1    F2 F3
-#> F1 1.000         
-#> F2 0.202 1.000   
-#> F3 0.027 0.033  1
-#>           F1         F2         F3
-#> F1 1.0000000 0.20190426 0.02695810
-#> F2 0.2019043 1.00000000 0.03312183
-#> F3 0.0269581 0.03312183 1.00000000
+#>       F1 F2
+#> F1 1.000   
+#> F2 0.611  1
 ```
 
-## Person parameter distribution
+The two factors are substantially correlated. Whether they correspond to
+the topics of the test cannot be judged from the data alone, because the
+documentation does not say which item belongs to which topic.
+
+If you know which items belong to which factor, you can fit a
+*confirmatory* model with
+[`mirt.model()`](https://philchalmers.github.io/mirt/reference/mirt.model.html)
+syntax. Each factor needs its own line, and `COV` frees the correlation
+between the factors. For a test in which items 1 to 8 measure one trait
+and items 9 to 16 another, the specification looks as follows (not run,
+as `SAT12` has no such documented structure):
+
+``` r
+
+spec <- "F1 = 1-8
+         F2 = 9-16
+         COV = F1*F2"
+fit_conf <- mirt(my_data, spec, itemtype = "2PL")
+```
+
+## Person distributions
 
 [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md)
-shows the distribution of the estimated factor scores. For
-multidimensional models, each dimension gets its own panel:
+shows the distribution of the person estimates in a separate panel for
+each factor:
 
 ``` r
 
-personDist(fit)
-```
-
-![](multidimensional-models_files/figure-html/unnamed-chunk-5-1.png)
-
-## Item and person fit
-
-[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
-shows the item infit and outfit statistics for each item:
-
-``` r
-
-itemfitPlot(fit)
+personDist(fit_2f)
 ```
 
 ![](multidimensional-models_files/figure-html/unnamed-chunk-6-1.png)
 
+## Item and person fit
+
+[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+and
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
-shows the same statistics for each respondent:
+work as for unidimensional models, because infit and outfit are computed
+per item and per person, irrespective of the number of factors:
 
 ``` r
 
-personfitPlot(fit)
+itemfitPlot(fit_2f)
 ```
 
 ![](multidimensional-models_files/figure-html/unnamed-chunk-7-1.png)
 
+``` r
+
+personfitPlot(fit_2f)
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-8-1.png)
+
 ## What does not work
 
-Because the other functions plot along a single theta axis, they are not
-supported for multidimensional models.
-[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md),
-for example, stops with a message:
+All other functions describe an item or the test as a function of a
+single theta. With two factors, an item characteristic curve becomes a
+surface over both traits. `ggmirt` does not draw such surfaces, but
+[`mirt::itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.html)
+does. The following plot is therefore a `mirt` plot, not a `ggplot`:
 
 ``` r
 
-tracePlot(fit)
-#> Error:
-#> ! This function supports only unidimensional models, but `model` has 3 latent dimensions.
+itemplot(fit_2f, item = 7)
 ```
 
-If you need a single-factor view of a multidimensional test, fit a
-unidimensional model separately — or dichotomize the items with
-[`key2binary()`](https://philchalmers.github.io/mirt/reference/key2binary.html)
-and fit a dichotomous model.
+![](multidimensional-models_files/figure-html/unnamed-chunk-9-1.png)
+
+The probability of a correct response rises along both axes, but more
+steeply along the trait on which the item loads more strongly. The
+`ggmirt` functions stop with an error for such models:
+
+``` r
+
+tracePlot(fit_2f)
+#> Error:
+#> ! This function supports only unidimensional models, but `model` has 2 latent dimensions.
+```
+
+There are two ways to proceed:
+
+- **Fit each dimension separately.** If the factors are distinct
+  subscales, fit one unidimensional model per subscale and plot each of
+  them with the full set of functions. This ignores the correlation
+  between the factors but is often sufficient for describing the items.
+- **Use the plots of `mirt`.**
+  [`mirt::itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.html)
+  draws item surfaces for two-dimensional models, as shown above.
+
+Here, the one-factor model is a reasonable description of the data as
+well, so all plots can be drawn from it:
+
+``` r
+
+summaryPlot(fit_1f)
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-11-1.png)
 
 ## Where to go next
 
-- The [dichotomous
+- [Dichotomous
   models](https://masurp.github.io/ggmirt/articles/dichotomous-models.md)
-  tutorial covers unidimensional dichotomous models in more detail.
-- The [reference](https://masurp.github.io/ggmirt/reference/index.html)
-  lists all functions with their arguments.
+  explains the plots for unidimensional models in detail.
+- [Parallel
+  tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
+  uses the same data to build two comparable test forms.
 
 ## References
 
+- Chalmers, R. P. (2012). mirt: A multidimensional item response theory
+  package for the R environment. *Journal of Statistical Software,
+  48*(6), 1–29. <https://doi.org/10.18637/jss.v048.i06>
 - Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E.,
-  & Bock, R. D. (2003). *TESTFACT 4 for Windows: Test Scoring, Item
-  Statistics, and Full-information Item Factor Analysis* \[Computer
-  software\]. Lincolnwood, IL: Scientific Software International.
+  & Bock, R. D. (2003). *TESTFACT 4 for Windows: Test scoring, item
+  statistics, and full-information item factor analysis* \[Computer
+  software\]. Scientific Software International.

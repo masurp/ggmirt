@@ -14,76 +14,117 @@ knitr::opts_chunk$set(
   out.width = "100%",
   fig.retina = 2,
   fig.width = 6.5,
-  fig.height = 4.5
+  fig.height = 4.5,
+  message = FALSE,
+  warning = FALSE
 )
 ```
 
-`mirt` fits multidimensional models — e.g., tests with several underlying topics — and three `ggmirt` functions support such models: `personDist()`, `itemfitPlot()` and `personfitPlot()`. The other functions (`tracePlot()`, `itemDist()`, `itempersonMap()`, `summaryPlot()`, ...) plot along a single theta axis and stop with an explanatory error. This tutorial fits a 3-factor model to `SAT12`, a real data set from a grade 12 science assessment.
+A multidimensional model assumes that the responses depend on more than one latent trait, for example because a test covers several topics. `mirt` was built for such models. `ggmirt`, in contrast, supports them only partly: most of its plots are drawn along a single theta axis, which does not exist when there are several traits.
+
+Three functions work with multidimensional models: `personDist()`, `itemfitPlot()` and `personfitPlot()`. All others stop with an error. This tutorial shows what is possible and how to work around the limitation.
 
 ## Data
 
-`SAT12` contains 600 respondents × 32 items measuring three topics — chemistry, biology and physics — with a 5-point scoring key:
+`SAT12` contains the responses of 600 students to 32 multiple-choice items of a grade 12 science test that covers chemistry, biology and physics. The data hold the chosen response option (1 to 5), not whether the response was correct. We therefore first score the items with `key2binary()`, using the answer key from the `mirt` documentation:
 
-```{r, message=F, warning=F}
+```{r}
 library(mirt)
 library(ggmirt)
 
-data(SAT12)
-head(SAT12)
+key <- c(1, 4, 5, 2, 3, 1, 2, 1, 3, 1, 2, 4, 2, 1, 5, 3,
+         4, 4, 1, 4, 3, 3, 4, 1, 3, 5, 1, 3, 1, 5, 4, 5)
+data <- key2binary(SAT12, key = key)
+data[1:5, 1:8]
 ```
 
-## Fitting a 3-factor model
+## Fitting the models
 
-The model argument can be a single number indicating the number of factors to extract. All items load on all factors, so this is an exploratory model; the resulting factor correlations show whether the factors are distinct:
+The multidimensional 2PL model extends the unidimensional one by giving each item one slope per latent trait. With two traits:
 
-```{r, message=F, warning=F}
-fit <- mirt(SAT12, 3, itemtype = "graded", verbose = FALSE,
-            max_EM = 500, technical = list(message = FALSE))
+$$P(X_{ij} = 1 \mid \theta_{j1}, \theta_{j2}) = \frac{\exp(a_{i1}\theta_{j1} + a_{i2}\theta_{j2} + d_i)}{1 + \exp(a_{i1}\theta_{j1} + a_{i2}\theta_{j2} + d_i)}$$
+
+The slopes $a_{i1}$ and $a_{i2}$ express how strongly the item depends on each trait, and the intercept $d_i$ its easiness. The model is called *compensatory*: a low value on one trait can be offset by a high value on the other.
+
+We fit a model with one factor and a model with two factors. Passing a number as the model fits an *exploratory* model, in which every item may load on every factor:
+
+```{r}
+fit_1f <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+fit_2f <- mirt(data, 2, itemtype = "2PL", verbose = FALSE)
+
+anova(fit_1f, fit_2f)
 ```
 
-The output shows convergence and the log-likelihood. The factor correlations (from `summary()`) are low — F1–F2 = 0.20, F1–F3 = 0.03, F2–F3 = 0.03 — consistent with three largely distinct topics:
+The likelihood-ratio test and the AIC favor the two-factor model, whereas the BIC favors the one-factor model. The evidence for a second dimension is thus mixed. We use the two-factor model here to illustrate the plots.
 
-```{r, message=F, warning=F}
-summary(fit)$fcor
+`summary()` returns the rotated factor loadings and the correlation between the factors:
+
+```{r}
+summary(fit_2f, suppress = .25)
 ```
 
-## Person parameter distribution
+The two factors are substantially correlated. Whether they correspond to the topics of the test cannot be judged from the data alone, because the documentation does not say which item belongs to which topic.
 
-`personDist()` shows the distribution of the estimated factor scores. For multidimensional models, each dimension gets its own panel:
+If you know which items belong to which factor, you can fit a *confirmatory* model with `mirt.model()` syntax. Each factor needs its own line, and `COV` frees the correlation between the factors. For a test in which items 1 to 8 measure one trait and items 9 to 16 another, the specification looks as follows (not run, as `SAT12` has no such documented structure):
 
-```{r, message=F, warning=F, fig.height=8}
-personDist(fit)
+```{r, eval=FALSE}
+spec <- "F1 = 1-8
+         F2 = 9-16
+         COV = F1*F2"
+fit_conf <- mirt(my_data, spec, itemtype = "2PL")
+```
+
+## Person distributions
+
+`personDist()` shows the distribution of the person estimates in a separate panel for each factor:
+
+```{r, fig.height=6}
+personDist(fit_2f)
 ```
 
 ## Item and person fit
 
-`itemfitPlot()` shows the item infit and outfit statistics for each item:
+`itemfitPlot()` and `personfitPlot()` work as for unidimensional models, because infit and outfit are computed per item and per person, irrespective of the number of factors:
 
-```{r, message=F, warning=F}
-itemfitPlot(fit)
+```{r, fig.height=7}
+itemfitPlot(fit_2f)
 ```
 
-`personfitPlot()` shows the same statistics for each respondent:
-
-```{r, message=F, warning=F}
-personfitPlot(fit)
+```{r}
+personfitPlot(fit_2f)
 ```
 
 ## What does not work
 
-Because the other functions plot along a single theta axis, they are not supported for multidimensional models. `tracePlot()`, for example, stops with a message:
+All other functions describe an item or the test as a function of a single theta. With two factors, an item characteristic curve becomes a surface over both traits. `ggmirt` does not draw such surfaces, but `mirt::itemplot()` does. The following plot is therefore a `mirt` plot, not a `ggplot`:
 
-```{r, message=F, warning=F, error=TRUE}
-tracePlot(fit)
+```{r, fig.height=5}
+itemplot(fit_2f, item = 7)
 ```
 
-If you need a single-factor view of a multidimensional test, fit a unidimensional model separately — or dichotomize the items with `key2binary()` and fit a dichotomous model.
+The probability of a correct response rises along both axes, but more steeply along the trait on which the item loads more strongly. The `ggmirt` functions stop with an error for such models:
+
+```{r, error=TRUE}
+tracePlot(fit_2f)
+```
+
+There are two ways to proceed:
+
+- **Fit each dimension separately.** If the factors are distinct subscales, fit one unidimensional model per subscale and plot each of them with the full set of functions. This ignores the correlation between the factors but is often sufficient for describing the items.
+- **Use the plots of `mirt`.** `mirt::itemplot()` draws item surfaces for two-dimensional models, as shown above.
+
+Here, the one-factor model is a reasonable description of the data as well, so all plots can be drawn from it:
+
+```{r, fig.width=7, fig.height=9}
+summaryPlot(fit_1f)
+```
 
 ## Where to go next
 
-- The [dichotomous models](dichotomous-models.html) tutorial covers unidimensional dichotomous models in more detail.
-- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
+- [Dichotomous models](dichotomous-models.html) explains the plots for unidimensional models in detail.
+- [Parallel tests](parallel-tests.html) uses the same data to build two comparable test forms.
 
 ## References
 
-- Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E., & Bock, R. D. (2003). *TESTFACT 4 for Windows: Test Scoring, Item Statistics, and Full-information Item Factor Analysis* [Computer software]. Lincolnwood, IL: Scientific Software International.
+- Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. *Journal of Statistical Software, 48*(6), 1–29. https://doi.org/10.18637/jss.v048.i06
+- Wood, R., Wilson, D. T., Gibbons, R. D., Schilling, S. G., Muraki, E., & Bock, R. D. (2003). *TESTFACT 4 for Windows: Test scoring, item statistics, and full-information item factor analysis* [Computer software]. Scientific Software International.

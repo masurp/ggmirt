@@ -28,10 +28,107 @@ test_model <- function(name) {
       },
       many = fit_quiet(sim_irt(500, 14, seed = 4), 1),
       `2dim` = fit_quiet(sim_irt(500, 8, seed = 3), 2),
+      known_flat = known_flat(),
+      known_dich = known_dich(),
+      known_poly = known_poly(),
+      known_extreme = known_extreme(),
       stop("Unknown test model: ", name)
     )
   }
   .model_cache[[name]]
+}
+
+# Models with known parameters --------------------------------------------------
+#
+# Nothing is estimated in these models: every parameter is set by hand (in
+# mirt's slope-intercept form, a * theta + d) and the data only define the
+# response categories. Expected values in the tests can therefore be derived
+# by hand from the parameters below, independently of mirt and of ggmirt.
+
+fixed_model <- function(data, itemtype, pars, latent_var = 1) {
+  values <- mirt::mirt(data, 1, itemtype = itemtype, pars = "values")
+  for (item in names(pars)) {
+    for (par in names(pars[[item]])) {
+      row <- values$item == item & values$name == par
+      stopifnot(sum(row) == 1)
+      values$value[row] <- pars[[item]][[par]]
+    }
+  }
+  values$value[values$name == "COV_11"] <- latent_var
+  values$est <- FALSE
+  fit_quiet(data, 1, itemtype = itemtype, pars = values)
+}
+
+# Four identical 2PL items with a = 2 and b = 0, latent variance 0.25.
+# At theta = 0: P = .5 for each item, so
+#   item information  = a^2 * P * (1 - P) = 4 * .25 = 1
+#   test information  = 4 * 1 = 4
+#   standard error    = 1 / sqrt(4) = .5
+#   expected score    = 4 * .5 = 2
+#   reliability       = 4 / (4 + 1 / .25) = .5
+known_flat <- function() {
+  data <- expand.grid(I1 = 0:1, I2 = 0:1, I3 = 0:1, I4 = 0:1)
+  pars <- list(a1 = 2, d = 0)
+  fixed_model(data, "2PL", list(I1 = pars, I2 = pars, I3 = pars, I4 = pars),
+              latent_var = .25)
+}
+
+# Three 2PL items and one 3PL item; b = -d / a.
+#   item   a    d      b     g
+#   easy   1    1     -1     0
+#   mid    2    0      0     0
+#   hard   0.5 -0.75   1.5   0
+#   guess  1.5 -0.75   0.5   0.2
+# The data are all 16 response patterns, one person each.
+known_dich_pars <- data.frame(
+  item = c("easy", "mid", "hard", "guess"),
+  a = c(1, 2, .5, 1.5),
+  b = c(-1, 0, 1.5, .5),
+  g = c(0, 0, 0, .2)
+)
+
+known_dich <- function() {
+  data <- expand.grid(easy = 0:1, mid = 0:1, hard = 0:1, guess = 0:1)
+  fixed_model(
+    data, c("2PL", "2PL", "2PL", "3PL"),
+    list(easy = list(a1 = 1, d = 1), mid = list(a1 = 2, d = 0),
+         hard = list(a1 = .5, d = -.75),
+         guess = list(a1 = 1.5, d = -.75, g = .2))
+  )
+}
+
+# A graded, a generalized partial credit and a 2PL item.
+#   G1 (graded, scored 1-4): a = 2, d = 2, 0, -2      -> b_k = -d_k / a = -1, 0, 1
+#   G2 (gpcm, scored 1-4):   a = 1, d = 0, 1, 1.5, 0  -> b_k = -(d_k - d_(k-1)) / a
+#                                                         = -1, -0.5, 1.5
+#   B  (2PL, scored 0/1):    a = 1, d = -0.5          -> b = 0.5
+known_poly <- function() {
+  data <- data.frame(G1 = rep(1:4, 4), G2 = rep(1:4, each = 4), B = rep(0:1, 8))
+  fixed_model(
+    data, c("graded", "gpcm", "2PL"),
+    list(G1 = list(a1 = 2, d1 = 2, d2 = 0, d3 = -2),
+         G2 = list(a1 = 1, d1 = 1, d2 = 1.5, d3 = 0),
+         B = list(a1 = 1, d = -.5))
+  )
+}
+
+# Locations far outside the plotted range (all a = 1, so b = -d exactly).
+#   low  (graded): b = -20, -7.3, 5   mean -7.43; drawn at -6, -6, 5 (mean -2.33)
+#   mid  (2PL):    b = -3
+#   high (2PL):    b = 13.2
+known_extreme <- function() {
+  data <- data.frame(low = rep(1:4, 2), mid = rep(0:1, 4), high = rep(0:1, each = 4))
+  fixed_model(
+    data, c("graded", "2PL", "2PL"),
+    list(low = list(a1 = 1, d1 = 20, d2 = 7.3, d3 = -5),
+         mid = list(a1 = 1, d = 3), high = list(a1 = 1, d = -13.2))
+  )
+}
+
+# A 2PL model with `n` items (V1, V2, ...) at mirt's starting values, for
+# tests that depend only on the number of items.
+model_with_items <- function(n) {
+  fixed_model(sim_irt(60, n, seed = 5), "2PL", list())
 }
 
 # Unidimensional models with ordered categories: every plot must work.
@@ -57,3 +154,50 @@ find_layer <- function(p, geom) {
   }
   NULL
 }
+
+# Tick labels of the axes on one side ("b" bottom, "l" left) of every panel,
+# one character vector per panel. Works for single ggplots and for the grids
+# returned by itempersonMap() and summaryPlot(), whose panels are only
+# reachable as drawn grobs. Axes without labels are left out.
+axis_labels <- function(p, side = "b") {
+  found <- list()
+  first_label <- function(grob) {
+    if (!is.null(grob$label)) return(as.character(grob$label))
+    for (child in c(grob$grobs, grob$children)) {
+      label <- first_label(child)
+      if (!is.null(label)) return(label)
+    }
+    NULL
+  }
+  walk <- function(grob) {
+    if (inherits(grob, "gtable")) {
+      for (i in seq_along(grob$grobs)) {
+        if (grepl(paste0("^axis-", side), grob$layout$name[i])) {
+          label <- first_label(grob$grobs[[i]])
+          if (!is.null(label)) found[[length(found) + 1]] <<- label
+        } else {
+          walk(grob$grobs[[i]])
+        }
+      }
+    } else if (inherits(grob, "gTree")) {
+      for (child in grob$children) walk(child)
+    }
+  }
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  drawn <- Filter(Negate(is.null), lapply(p$layers, function(l) l$geom_params$grob))
+  if (length(drawn) > 0) {
+    for (grob in drawn) walk(grob)
+  } else {
+    walk(suppressWarnings(ggplot2::ggplotGrob(p)))
+  }
+  found
+}
+
+# The theta axis is the bottom axis. Used to check that composite plots
+# really share one axis.
+theta_axis_labels <- function(p) axis_labels(p, "b")
+
+# Rows of a plot's data at one value of theta (the grid is built with seq(),
+# so values are only equal up to floating-point error).
+at_theta <- function(theta, value) abs(theta - value) < 1e-8

@@ -56,8 +56,9 @@ tracePlot(
 - legend:
 
   logical; whether to show the color legend. Defaults to showing it when
-  the colors encode response categories and hiding it when they encode
-  items.
+  the colors encode response categories, or when they encode up to eight
+  items (`facet = FALSE`), that is, as long as the items have distinct
+  colors.
 
 ## Value
 
@@ -72,6 +73,18 @@ item scored 1, 2, 4 with no 3), mirt recodes the item to consecutive
 values when fitting (it prints a message saying so) and does not keep
 the original values, so the labels show the recoded values (1, 2, 3).
 
+## How to read this plot
+
+For dichotomous items, the curve shows the probability of a correct
+response as a function of theta. Its position reflects the difficulty of
+the item (further right means more difficult) and its steepness the
+discrimination. Flat curves indicate items that hardly distinguish
+between people with low and high values of theta. For polytomous items,
+there is one curve per response category. Ideally, each category is the
+most likely response in some range of theta. A category whose curve is
+never the highest is rarely the best description of a person and may be
+merged with a neighboring category.
+
 ## Examples
 
 ``` r
@@ -84,7 +97,7 @@ mod <- mirt(data, 1, verbose = FALSE)
 tracePlot(mod)
 
 tracePlot(mod, items = c(1, 2, 3), theta_range = c(-5, 5),
-          facet = FALSE, legend = TRUE)
+          facet = FALSE)
 
 
 # Polytomous items (graded response model)

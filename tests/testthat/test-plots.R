@@ -1,6 +1,7 @@
 # Smoke tests: every plot function renders for every supported model type, and
-# fails with a clear message for unsupported ones. Function-specific behavior
-# is tested in the test-<function>.R files.
+# fails with a clear message for unsupported ones. Rendering without an error
+# says nothing about whether the plot is right: what each function shows is
+# tested against known values in the test-<function>.R files.
 
 plot_functions <- list(
   tracePlot = function(m) tracePlot(m),

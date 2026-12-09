@@ -11,11 +11,13 @@
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <link rel="icon" sizes="any" href="favicon.ico">
 <link rel="manifest" href="site.webmanifest">
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="katex-auto.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.4.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Plotting functions to extend " mirt for irt analyses>
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Plotting functions to extend " mirt for irt analyses>
 <meta name="description" content='Provides ggplot2-based plotting functions for item response theory models fitted with the "mirt" package, covering dichotomous, polytomous and mixed item types, as well as some summary functions.'>
 <meta property="og:description" content='Provides ggplot2-based plotting functions for item response theory models fitted with the "mirt" package, covering dichotomous, polytomous and mixed item types, as well as some summary functions.'>
 <meta property="og:image" content="https://masurp.github.io/ggmirt/logo.png">
@@ -37,18 +39,21 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
-<li class="nav-item"><a class="nav-link" href="articles/getting-started.html">Getting started</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/ggmirt.html">Getting started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><h6 class="dropdown-header" data-toc-skip>Basics</h6></li>
-    <li><a class="dropdown-item" href="articles/getting-started.html">Getting started</a></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+<li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
     <li><a class="dropdown-item" href="articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="articles/multidimensional-models.html">Multidimensional models</a></li>
     <li><a class="dropdown-item" href="articles/parallel-tests.html">Parallel tests</a></li>
+    <li><hr class="dropdown-divider"></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
+    <li><a class="dropdown-item" href="articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="articles/faq.html">FAQ</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -65,17 +70,14 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div style="padding-top:1em; padding-bottom: 0.5em;">
-<p><img src="reference/figures/logo.png" width="135" align="right" alt="ggmirt logo"></p>
-</div>
-<div class="section level1">
+  <main id="main" class="col-md-9"><div class="section level1">
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="ggmirt">ggmirt<a class="anchor" aria-label="anchor" href="#ggmirt"></a>
+<img src="logo.png" class="logo" alt=""><h1 id="ggmirt-">ggmirt <a class="anchor" aria-label="anchor" href="#ggmirt-"></a>
 </h1>
 </div>
 <!-- badges: start -->
 
-<p><code>ggmirt</code> extends the <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a> package (Multidimensional item response theory; Chalmers, 2021) with publication-ready plots for item response theory analyses. The <code>mirt</code> package already offers several plots (e.g., item plots, trace plots), but it does not employ <code>ggplot2</code>, which provides more flexibility and customizability. The functions in <code>ggmirt</code> recreate these plots with <code>ggplot2</code>, so they can be combined, extended and styled with the usual <code>ggplot2</code> grammar.</p>
+<p><code>ggmirt</code> extends the <a href="https://github.com/philchalmers/mirt" class="external-link"><code>mirt</code></a> package (Multidimensional item response theory; Chalmers, 2012) with publication-ready plots for item response theory analyses. The <code>mirt</code> package already offers several plots (e.g., item plots, trace plots), but it does not employ <code>ggplot2</code>, which provides more flexibility and customizability. The functions in <code>ggmirt</code> recreate these plots with <code>ggplot2</code>, so they can be combined, extended and styled with the usual <code>ggplot2</code> grammar.</p>
 <div class="section level3">
 <h3 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h3>
@@ -108,13 +110,14 @@
 </h3>
 <ul>
 <li>
-<a href="https://masurp.github.io/ggmirt/articles/getting-started.html">Getting started</a>: a guided tour of the fitting workflow and all plotting functions</li>
+<a href="https://masurp.github.io/ggmirt/articles/ggmirt.html">Getting started</a>: the workflow from fitting a model to every plot in the package</li>
 <li>
-<a href="https://masurp.github.io/ggmirt/articles/index.html">Articles</a>: tutorials for fitting and visualizing dichotomous, polytomous and multidimensional models, and for building parallel tests</li>
+<a href="https://masurp.github.io/ggmirt/articles/index.html">Articles</a>: tutorials for dichotomous, polytomous and multidimensional models and for building parallel tests, guides on reading and customizing the plots, and an <a href="https://masurp.github.io/ggmirt/articles/faq.html">FAQ</a>
+</li>
 <li>
 <a href="https://masurp.github.io/ggmirt/reference/index.html">Reference</a>: all functions with their arguments</li>
 <li>
-<a href="https://masurp.github.io/ggmirt/news/index.html">Changelog</a>: version history</li>
+<a href="https://masurp.github.io/ggmirt/news/index.html">Changelog</a>: what changed between versions</li>
 </ul>
 </div>
 <div class="section level3">
@@ -122,21 +125,31 @@
 </h3>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"ggmirt"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; To cite package 'ggmirt' in publications use:</span></span>
+<span><span class="co">#&gt; To cite ggmirt in publications use:</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;   Masur P (????). _ggmirt: Plotting functions to extend "mirt" for IRT</span></span>
-<span><span class="co">#&gt;   analyses_. R package version 0.2.0.</span></span>
+<span><span class="co">#&gt;   Masur P (2026). _ggmirt: Plotting functions to extend 'mirt' for IRT</span></span>
+<span><span class="co">#&gt;   analyses_. R package version 0.2.0,</span></span>
+<span><span class="co">#&gt;   &lt;https://masurp.github.io/ggmirt/&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; A BibTeX entry for LaTeX users is</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   @Manual{,</span></span>
-<span><span class="co">#&gt;     title = {ggmirt: Plotting functions to extend "mirt" for IRT analyses},</span></span>
+<span><span class="co">#&gt;     title = {ggmirt: Plotting functions to extend 'mirt' for IRT analyses},</span></span>
 <span><span class="co">#&gt;     author = {Philipp K. Masur},</span></span>
+<span><span class="co">#&gt;     year = {2026},</span></span>
 <span><span class="co">#&gt;     note = {R package version 0.2.0},</span></span>
-<span><span class="co">#&gt;   }</span></span></code></pre></div>
+<span><span class="co">#&gt;     url = {https://masurp.github.io/ggmirt/},</span></span>
+<span><span class="co">#&gt;   }</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; ggmirt only plots models that were fitted with mirt. Please also cite</span></span>
+<span><span class="co">#&gt; mirt, see citation("mirt").</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
+</h3>
+<p>Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. <em>Journal of Statistical Software, 48</em>(6), 1–29. <a href="https://doi.org/10.18637/jss.v048.i06" class="external-link uri">https://doi.org/10.18637/jss.v048.i06</a></p>
 </div>
 </div>
-
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>
 <ul class="list-unstyled">

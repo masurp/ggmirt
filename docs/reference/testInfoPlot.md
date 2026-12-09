@@ -41,6 +41,17 @@ testInfoPlot(
 
 a ggplot object.
 
+## How to read this plot
+
+The upper panel shows how much information the test provides at each
+level of theta, the lower panel the resulting standard error of
+measurement. The test measures most precisely where information peaks
+and the standard error is lowest. A narrow peak means that the test is
+precise only for a small range of theta. Compare the peak with the
+person distribution (see
+[`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md))
+to judge whether the test is precise where the people are.
+
 ## Examples
 
 ``` r

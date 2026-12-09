@@ -4,6 +4,7 @@ url: https://masurp.github.io/ggmirt/
 template:
   bootstrap: 5
   bootswatch: lumen
+  math-rendering: katex
 
 reference:
   - title: "Item and person distributions"
@@ -40,6 +41,24 @@ reference:
       - sim_irt
       - theme_ggmirt
 
+articles:
+  - title: "Tutorials"
+    desc: >
+      Worked examples on real data: fit a model with mirt, check its fit and
+      visualize it with ggmirt.
+    contents:
+      - dichotomous-models
+      - polytomous-models
+      - multidimensional-models
+      - parallel-tests
+  - title: "Guides"
+    desc: >
+      How to read the plots, how to adapt them, and answers to common questions.
+    contents:
+      - interpreting-plots
+      - customizing-plots
+      - faq
+
 navbar:
   structure:
     left:  [intro, reference, articles, news]
@@ -47,13 +66,10 @@ navbar:
   components:
     intro:
       text: Getting started
-      href: articles/getting-started.html
+      href: articles/ggmirt.html
     articles:
       text: Articles
       menu:
-      - text: Basics
-      - text: Getting started
-        href: articles/getting-started.html
       - text: Tutorials
       - text: Dichotomous models
         href: articles/dichotomous-models.html
@@ -63,6 +79,14 @@ navbar:
         href: articles/multidimensional-models.html
       - text: Parallel tests
         href: articles/parallel-tests.html
+      - text: -------
+      - text: Guides
+      - text: Reading the plots
+        href: articles/interpreting-plots.html
+      - text: Customizing plots
+        href: articles/customizing-plots.html
+      - text: FAQ
+        href: articles/faq.html
     github:
       icon: fab fa-github fa-lg
       href: https://github.com/masurp/ggmirt

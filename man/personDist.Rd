@@ -16,12 +16,14 @@ personDist(
 \item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
 
 \item{theta_range}{numeric vector of length 2 specifying the x-axis range
-(default: \code{c(-4, 4)}).}
+(default: \code{c(-4, 4)}). Persons with estimates outside this range are not
+shown; ggplot2 then gives a warning that states how many were removed.}
 
 \item{density}{logical; if \code{TRUE}, a smoothed density curve is plotted
 instead of a histogram (default: \code{FALSE}).}
 
-\item{bins}{integer; number of histogram bins (default: \code{35}). Ignored when
+\item{bins}{integer; number of histogram bins (default: \code{35}). The bins
+are of equal width and span \code{theta_range} exactly. Ignored when
 \code{density = TRUE}.}
 
 \item{title}{character string for the plot title.}
@@ -34,6 +36,14 @@ Visualizes the distribution of estimated person ability (theta) parameters
 from a fitted mirt model. Works with both unidimensional and multidimensional
 models. For multidimensional models, each dimension gets its own panel.
 }
+\section{How to read this plot}{
+
+The plot shows how the estimated person parameters are distributed. Theta
+is scaled like a z-score, so most people are expected between -3 and 3. A
+distribution that piles up at one end indicates a floor or ceiling effect:
+the test is too difficult or too easy to distinguish between these people.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)

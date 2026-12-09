@@ -15,19 +15,14 @@ knitr::opts_chunk$set(
 ```
 
 
-<div style = "padding-top:1em; padding-bottom: 0.5em;">
-<img src="man/figures/logo.png" width = 135 align="right" alt="ggmirt logo" />
-</div>
-
-
-# ggmirt
+# ggmirt <img src="man/figures/logo.png" align="right" width="135" alt="ggmirt logo" />
 
 <!-- badges: start -->
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://www.tidyverse.org/lifecycle/#experimental)
 [![CRAN status](https://www.r-pkg.org/badges/version/ggmirt)](https://CRAN.R-project.org/package=ggmirt)
 <!-- badges: end -->
 
-`ggmirt` extends the [`mirt`](https://github.com/philchalmers/mirt) package (Multidimensional item response theory; Chalmers, 2021) with publication-ready plots for item response theory analyses. The `mirt` package already offers several plots (e.g., item plots, trace plots), but it does not employ `ggplot2`, which provides more flexibility and customizability. The functions in `ggmirt` recreate these plots with `ggplot2`, so they can be combined, extended and styled with the usual `ggplot2` grammar.
+`ggmirt` extends the [`mirt`](https://github.com/philchalmers/mirt) package (Multidimensional item response theory; Chalmers, 2012) with publication-ready plots for item response theory analyses. The `mirt` package already offers several plots (e.g., item plots, trace plots), but it does not employ `ggplot2`, which provides more flexibility and customizability. The functions in `ggmirt` recreate these plots with `ggplot2`, so they can be combined, extended and styled with the usual `ggplot2` grammar.
 
 ### Installation
 
@@ -59,13 +54,17 @@ All plots are `ggplot` objects, so they can be modified with the usual `ggplot2`
 
 ### Where to go next
 
-- [Getting started](https://masurp.github.io/ggmirt/articles/getting-started.html): a guided tour of the fitting workflow and all plotting functions
-- [Articles](https://masurp.github.io/ggmirt/articles/index.html): tutorials for fitting and visualizing dichotomous, polytomous and multidimensional models, and for building parallel tests
+- [Getting started](https://masurp.github.io/ggmirt/articles/ggmirt.html): the workflow from fitting a model to every plot in the package
+- [Articles](https://masurp.github.io/ggmirt/articles/index.html): tutorials for dichotomous, polytomous and multidimensional models and for building parallel tests, guides on reading and customizing the plots, and an [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
 - [Reference](https://masurp.github.io/ggmirt/reference/index.html): all functions with their arguments
-- [Changelog](https://masurp.github.io/ggmirt/news/index.html): version history
+- [Changelog](https://masurp.github.io/ggmirt/news/index.html): what changed between versions
 
 ### How to cite this package
 
 ```{r, message=F, warning = F}
 citation("ggmirt")
 ```
+
+### References
+
+Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. *Journal of Statistical Software, 48*(6), 1–29. https://doi.org/10.18637/jss.v048.i06

@@ -28,6 +28,14 @@
 #'   items, passed to `scale_color_manual()`. Ignored when all items are
 #'   dichotomous.
 #'
+#' @section How to read this plot:
+#' Each point is the location of an item (or of one of its thresholds) on the
+#' theta scale. Points further to the right belong to items that are more
+#' difficult, or to categories that require more of the trait. A good test has
+#' locations that are spread over the range in which it is supposed to
+#' measure. Gaps indicate regions without informative items, and several items
+#' at the same location are partly redundant.
+#'
 #' @return a ggplot object.
 #' @export
 #'

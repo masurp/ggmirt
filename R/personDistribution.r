@@ -13,6 +13,12 @@
 #'   `density = TRUE`.
 #' @param title character string for the plot title.
 #'
+#' @section How to read this plot:
+#' The plot shows how the estimated person parameters are distributed. Theta
+#' is scaled like a z-score, so most people are expected between -3 and 3. A
+#' distribution that piles up at one end indicates a floor or ceiling effect:
+#' the test is too difficult or too easy to distinguish between these people.
+#'
 #' @return a ggplot object.
 #' @export
 #'
@@ -62,8 +68,13 @@ personDist <- function(model,
       ggplot2::labs(y = "Density")
   } else {
     p <- p +
-      ggplot2::geom_histogram(bins = bins, fill = ggmirt_colors$fill,
-                              color = "white", linewidth = .3) +
+      # Bins span exactly `theta_range`. With ggplot2's default bins, the two
+      # outermost bars extend beyond the axis limits and are dropped (with a
+      # warning), along with any persons in them.
+      ggplot2::geom_histogram(
+        breaks = seq(theta_range[1], theta_range[2], length.out = bins + 1),
+        fill = ggmirt_colors$fill, color = "white", linewidth = .3
+      ) +
       ggplot2::labs(y = "Persons")
   }
 

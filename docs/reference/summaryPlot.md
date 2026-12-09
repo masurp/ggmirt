@@ -34,6 +34,20 @@ summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
 a plot grid as returned by
 [`ggpubr::ggarrange()`](https://rpkgs.datanovia.com/ggpubr/reference/ggarrange.html).
 
+## How to read this plot
+
+The left column is an item-person map: it shows whether the items are
+located where the persons are (see
+[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md)).
+The right column shows, from top to bottom, where the test measures
+precisely
+([`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md)),
+how theta translates into the expected sum score
+([`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md))
+and how reliable the test is at each level of theta
+([`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md)).
+All panels that have theta on the x-axis share the same range.
+
 ## Examples
 
 ``` r
@@ -47,7 +61,5 @@ data <- sim_irt(500, 10, seed = 123)
 mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
 
 summaryPlot(mod, theta_range = c(-4.5, 3.5))
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_bar()`).
 
 ```

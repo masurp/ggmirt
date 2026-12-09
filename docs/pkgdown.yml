@@ -2,12 +2,15 @@ pandoc: '3.9'
 pkgdown: 2.2.0
 pkgdown_sha: ~
 articles:
+  customizing-plots: customizing-plots.html
   dichotomous-models: dichotomous-models.html
-  getting-started: getting-started.html
+  faq: faq.html
+  ggmirt: ggmirt.html
+  interpreting-plots: interpreting-plots.html
   multidimensional-models: multidimensional-models.html
   parallel-tests: parallel-tests.html
   polytomous-models: polytomous-models.html
-last_built: 2026-12-09T10:21Z
+last_built: 2026-12-09T11:06Z
 urls:
   reference: https://masurp.github.io/ggmirt/reference
   article: https://masurp.github.io/ggmirt/articles

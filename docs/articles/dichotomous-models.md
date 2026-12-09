@@ -1,31 +1,31 @@
 # Dichotomous models
 
-The 3PL, 2PL and 1PL/Rasch models are the workhorses for dichotomous
-(correct/incorrect) items. They differ in how many parameters they
-estimate per item:
+Dichotomous items have two outcomes, typically correct and incorrect.
+The three standard models for such items differ in how many parameters
+they estimate per item:
 
-- **3PL**: discrimination (`a`), difficulty (`b`) and guessing
-  probability (`g`)
-- **2PL**: discrimination and difficulty (guessing fixed to 0)
-- **1PL / Rasch**: difficulty only, with discrimination shared across
-  all items
+- **Rasch (1PL)**: only a difficulty (`b`). All items are assumed to
+  discriminate equally well.
+- **2PL**: a difficulty and a discrimination (`a`).
+- **3PL**: additionally a guessing parameter (`g`), the probability that
+  a person with very low ability still answers correctly.
 
-All three are unidimensional models, so they are supported by every
-function in `ggmirt`. This tutorial fits them to `LSAT7`, a real data
-set with 5 binary items from the Law School Admissions Test (Bock &
-Lieberman, 1970).
+This tutorial fits all three to the same data, chooses one of them,
+checks its fit and then visualizes it. All plots in `ggmirt` work for
+these models.
 
 ## Data
 
-`LSAT7` is stored as tabulated response patterns with a frequency
-column, so it needs to be expanded first:
+`LSAT7` contains the responses of 1000 people to 5 items of the Law
+School Admission Test (Bock & Lieberman, 1970). It ships with `mirt` as
+a table of response patterns and their frequencies, so we first expand
+it to one row per person:
 
 ``` r
 
 library(mirt)
 library(ggmirt)
 
-data(LSAT7)
 data <- expand.table(LSAT7)
 head(data)
 #>   Item.1 Item.2 Item.3 Item.4 Item.5
@@ -37,26 +37,77 @@ head(data)
 #> 6      0      0      0      0      0
 ```
 
-The expanded data set contains 1000 respondents with 5 items each.
-
-## Fitting the 3PL model
-
-Specify the model with a string (`"F1 = 1-5"` for one factor over the 5
-items) and fit it with
-[`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html):
+## Fitting the models
 
 ``` r
 
-fit3 <- mirt(data, "F1 = 1-5", itemtype = "3PL", verbose = FALSE)
+fit_rasch <- mirt(data, 1, itemtype = "Rasch", verbose = FALSE)
+fit_2pl   <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+fit_3pl   <- mirt(data, 1, itemtype = "3PL", verbose = FALSE)
 ```
 
-The output shows that the model converged and reports the log-likelihood
-and the number of estimated parameters. Extract the IRT parameters with
-[`coef()`](https://rdrr.io/r/stats/coef.html):
+## What the models assume
+
+All three models describe the probability that person j answers item i
+correctly as a function of the person’s ability \theta_j. They differ in
+the item parameters that shape this function. Plotting the fitted curves
+of each model makes the differences visible.
+
+### Rasch model
+
+P(X\_{ij} = 1 \mid \theta_j) = \frac{\exp(\theta_j - b_i)}{1 +
+\exp(\theta_j - b_i)}
+
+The probability depends only on the distance between the person’s
+ability and the item’s difficulty b_i. If both are equal, the
+probability is .5. As this is the only item parameter, all curves have
+the same shape and are merely shifted along the theta axis:
 
 ``` r
 
-coef(fit3, IRTpars = TRUE, simplify = TRUE)$items
+tracePlot(fit_rasch, facet = FALSE, title = "Rasch model")
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-4-1.png)
+
+### 2PL model
+
+P(X\_{ij} = 1 \mid \theta_j) = \frac{\exp(a_i(\theta_j - b_i))}{1 +
+\exp(a_i(\theta_j - b_i))}
+
+The discrimination a_i multiplies the distance between ability and
+difficulty. The larger it is, the steeper the curve. As the slopes now
+differ between items, the curves can cross:
+
+``` r
+
+tracePlot(fit_2pl, facet = FALSE, title = "2PL model")
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-5-1.png)
+
+### 3PL model
+
+P(X\_{ij} = 1 \mid \theta_j) = g_i + (1 -
+g_i)\\\frac{\exp(a_i(\theta_j - b_i))}{1 + \exp(a_i(\theta_j - b_i))}
+
+The guessing parameter g_i is a lower asymptote: even people with very
+low ability solve the item with a probability of g_i. The curve of such
+an item does not approach 0 on the left:
+
+``` r
+
+tracePlot(fit_3pl, facet = FALSE, title = "3PL model")
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-6-1.png)
+
+Here, only the curve of the second item levels off above 0. The
+estimated parameters confirm this:
+
+``` r
+
+coef(fit_3pl, IRTpars = TRUE, simplify = TRUE)$items
 #>                a           b            g u
 #> Item.1 1.0068549 -1.85291884 7.034151e-05 1
 #> Item.2 1.9282417 -0.04877025 2.950546e-01 1
@@ -65,166 +116,194 @@ coef(fit3, IRTpars = TRUE, simplify = TRUE)$items
 #> Item.5 0.7671688 -2.43551721 1.552195e-04 1
 ```
 
-- **Discrimination (`a`)**: how strongly an item differentiates between
-  respondents with different ability levels. Larger values give steeper
-  curves.
-- **Difficulty (`b`)**: the ability level at which the item is answered
-  correctly with probability .5.
-- **Guessing (`g`)**: the probability of a correct response at very low
-  ability.
+The guessing parameter is estimated at zero for four of the five items.
+Only the second item has a sizeable lower asymptote. Guessing parameters
+are difficult to estimate with few items, so this single value should
+not be over-interpreted.
 
-## Comparing models
+## Choosing a model
 
-The 2PL and Rasch models are special cases of the 3PL model, so they can
-be compared with [`anova()`](https://rdrr.io/r/stats/anova.html):
-
-``` r
-
-fit2 <- mirt(data, "F1 = 1-5", itemtype = "2PL", verbose = FALSE)
-fitR <- mirt(data, "F1 = 1-5", itemtype = "Rasch", verbose = FALSE)
-
-anova(fit2, fit3)
-#>          AIC    SABIC       HQ      BIC    logLik  X2 df     p
-#> fit2 5337.61 5354.927 5356.263 5386.688 -2658.805             
-#> fit3 5346.11 5372.085 5374.089 5419.726 -2658.055 1.5  5 0.913
-```
-
-The 2PL fits the data about as well as the 3PL (the likelihood-ratio
-test is not significant), so the extra guessing parameter is not
-justified — and indeed the 3PL’s guessing parameters are near zero. The
-Rasch model (shared discrimination) fits noticeably worse:
+The three models are nested: the Rasch model is a 2PL model with equal
+discriminations, and the 2PL model is a 3PL model without guessing.
+Nested models can be compared with a likelihood-ratio test via
+[`anova()`](https://rdrr.io/r/stats/anova.html):
 
 ``` r
 
-anova(fitR, fit2)
-#>           AIC    SABIC       HQ      BIC    logLik     X2 df     p
-#> fitR 5341.802 5352.192 5352.994 5371.248 -2664.901                
-#> fit2 5337.610 5354.927 5356.263 5386.688 -2658.805 12.192  4 0.016
+anova(fit_2pl, fit_3pl)
+#>             AIC    SABIC       HQ      BIC    logLik  X2 df     p
+#> fit_2pl 5337.61 5354.927 5356.263 5386.688 -2658.805             
+#> fit_3pl 5346.11 5372.085 5374.089 5419.726 -2658.055 1.5  5 0.913
 ```
 
-The Rasch parameters show the shared discrimination (`a = 1`) and the
-difficulty per item.
+The 3PL model does not fit better than the 2PL model, and both AIC and
+BIC prefer the simpler model. The guessing parameters are therefore not
+needed.
+
+``` r
+
+anova(fit_rasch, fit_2pl)
+#>                AIC    SABIC       HQ      BIC    logLik     X2 df     p
+#> fit_rasch 5341.802 5352.192 5352.994 5371.248 -2664.901                
+#> fit_2pl   5337.610 5354.927 5356.263 5386.688 -2658.805 12.192  4 0.016
+```
+
+This comparison is less clear-cut. The likelihood-ratio test and the AIC
+favor the 2PL model, which suggests that the items do differ in their
+discrimination. The BIC, which penalizes additional parameters more
+strongly, favors the Rasch model. We continue with the 2PL model here,
+but the Rasch model would be a defensible choice as well, in particular
+if its measurement properties are wanted (see the [parallel
+tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
+tutorial).
 
 ## Assessing fit
 
-[`M2()`](https://philchalmers.github.io/mirt/reference/M2.html) is the
-standard model-fit statistic for IRT models. A non-significant M2
-statistic indicates no concerning differences between the model and the
-data. Note that M2 is not calculable for the 3PL model on this small
-test (too few degrees of freedom), so it is shown for the 2PL model:
+[`M2()`](https://philchalmers.github.io/mirt/reference/M2.html) tests
+the overall fit of the model and reports the usual approximate fit
+indices:
 
 ``` r
 
-M2(fit2)
+M2(fit_2pl)
 #>             M2 df          p     RMSEA     RMSEA_5   RMSEA_95      SRMSR
 #> stats 11.93769  5 0.03565165 0.0372683 0.008950922 0.06496573 0.03195919
 #>             TLI       CFI
 #> stats 0.9369332 0.9684666
 ```
 
-Item fit can be inspected with
-[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
-(infit/outfit statistics; values outside the acceptable range are
-highlighted) and person fit with
-[`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md):
+The M2 statistic is significant, which indicates that the model does not
+fit exactly. With 1000 respondents, however, the test also detects small
+deviations. RMSEA and SRMSR are both low and the CFI is high, so the
+approximate fit can be regarded as good.
+
+Item fit is shown by
+[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md).
+Infit and outfit values around 1 are expected under the model, and
+values between 0.5 and 1.5 (the dashed lines) are commonly regarded as
+productive for measurement (Linacre, 2002):
 
 ``` r
 
-itemfitPlot(fit2)
-```
-
-![](dichotomous-models_files/figure-html/unnamed-chunk-8-1.png)
-
-``` r
-
-personfitPlot(fit2)
-```
-
-![](dichotomous-models_files/figure-html/unnamed-chunk-9-1.png)
-
-## Visualizing
-
-The item-person map shows how well the items cover the ability range in
-the sample:
-
-``` r
-
-itempersonMap(fit2)
-```
-
-![](dichotomous-models_files/figure-html/unnamed-chunk-10-1.png)
-
-Item characteristic curves show the shape of every item — slope
-(discrimination) and location (difficulty):
-
-``` r
-
-tracePlot(fit2)
+itemfitPlot(fit_2pl)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-11-1.png)
 
-Item information curves show how informative each item is at different
-ability levels:
+The infit values of all items are within these bounds. The outfit of the
+third item is just below 0.5. Values below 1 mean that the responses are
+more predictable than the model expects (overfit), which makes an item
+somewhat redundant but does not distort the measurement.
+
+[`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
+shows the same statistics for persons, in standardized form, and
+highlights those whose response patterns the model does not describe
+well:
 
 ``` r
 
-itemInfoPlot(fit2)
+personfitPlot(fit_2pl)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-12-1.png)
 
-The test information curve shows the precision of the whole test, and
-the conditional reliability curve shows the reliability at different
-ability levels:
+Fewer than 1% of the respondents lie outside the cut-offs, which is less
+than the 5% we would expect by chance alone.
+
+## Visualizing the model
+
+The item-person map shows a typical problem of short and easy tests. All
+five items are located below the average person, so that the test
+contains no item that is difficult for respondents with above-average
+ability:
 
 ``` r
 
-testInfoPlot(fit2)
+itempersonMap(fit_2pl)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-13-1.png)
 
+The item characteristic curves were already shown above in one panel. By
+default,
+[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
+draws each item in its own panel, which is easier to read for tests with
+many items:
+
 ``` r
 
-conRelPlot(fit2)
+tracePlot(fit_2pl)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-14-1.png)
 
-Finally, the scale characteristic curve shows how well the
-number-correct score approximates ability:
+The item information curves follow from these parameters. An item is
+most informative around its difficulty, and the more it discriminates,
+the higher the peak:
 
 ``` r
 
-scaleCharPlot(fit2)
+itemInfoPlot(fit_2pl, facet = FALSE)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-15-1.png)
 
-[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
-combines the item-person map, scale characteristic curve, test
-information curve and conditional reliability curve into a single
-figure:
+The test information curve adds the items up. In line with the
+item-person map, the test measures most precisely below the average, and
+the standard error rises quickly for higher values of theta:
 
 ``` r
 
-summaryPlot(fit2)
+testInfoPlot(fit_2pl)
 ```
 
 ![](dichotomous-models_files/figure-html/unnamed-chunk-16-1.png)
 
+The conditional reliability curve shows the same pattern on a metric
+from 0 to 1. With only five items, reliability remains modest across the
+whole scale:
+
+``` r
+
+conRelPlot(fit_2pl)
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-17-1.png)
+
+Finally, the scale characteristic curve relates theta to the expected
+number of correct responses. An average person (theta = 0) is expected
+to solve almost four of the five items, again showing that the test is
+easy:
+
+``` r
+
+scaleCharPlot(fit_2pl)
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-18-1.png)
+
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
+collects the most important of these plots in one figure:
+
+``` r
+
+summaryPlot(fit_2pl)
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-19-1.png)
+
 ## Where to go next
 
-- The [parallel
+- [Polytomous
+  models](https://masurp.github.io/ggmirt/articles/polytomous-models.md)
+  covers items with more than two response categories.
+- [Parallel
   tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
-  tutorial shows how to build and compare parallel tests from a Rasch
-  model.
-- The [reference](https://masurp.github.io/ggmirt/reference/index.html)
-  lists all functions with their arguments.
+  uses a Rasch model to build two comparable test forms.
 
 ## References
 
 - Bock, R. D., & Lieberman, M. (1970). Fitting a response model for *n*
   dichotomously scored items. *Psychometrika, 35*(2), 179–197.
-- DeMars, C. (2010). *Item Response Theory*. Oxford University Press.
+- Linacre, J. M. (2002). What do infit and outfit, mean-square and
+  standardized mean? *Rasch Measurement Transactions, 16*(2), 878.

@@ -23,6 +23,13 @@
 #'   [theme_ggmirt()].
 #' @param ... further arguments passed to [itemDist()], e.g. `colors`.
 #'
+#' @section How to read this plot:
+#' The map shows whether the items are located where the people are. Ideally,
+#' the item locations in the lower panel cover the range in which most persons
+#' in the upper panel fall. If the items lie mostly below the persons, the test
+#' is too easy for this sample; if they lie above, it is too difficult. People
+#' in regions without items are measured with little precision.
+#'
 #' @return a plot grid as returned by `cowplot::plot_grid()`.
 #' @export
 #'

@@ -24,6 +24,17 @@ most important aspects of a unidimensional IRT model in one figure: an
 item-person map, the test information curve, the scale characteristic
 curve, and the conditional reliability curve.
 }
+\section{How to read this plot}{
+
+The left column is an item-person map: it shows whether the items are
+located where the persons are (see \code{\link[=itempersonMap]{itempersonMap()}}). The right column
+shows, from top to bottom, where the test measures precisely
+(\code{\link[=testInfoPlot]{testInfoPlot()}}), how theta translates into the expected sum score
+(\code{\link[=scaleCharPlot]{scaleCharPlot()}}) and how reliable the test is at each level of theta
+(\code{\link[=conRelPlot]{conRelPlot()}}). All panels
+that have theta on the x-axis share the same range.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)

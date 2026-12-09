@@ -13,6 +13,14 @@
 #' @param color color of the line.
 #' @param title title for the plot.
 #'
+#' @section How to read this plot:
+#' The curve translates theta into the expected sum score. It shows which sum
+#' score a person with a given theta is expected to obtain. Where the curve is
+#' steep, a small difference in theta leads to a large difference in the sum
+#' score, so the sum score distinguishes well between people. Where it is flat
+#' (typically at the extremes), people with different values of theta obtain
+#' nearly the same sum score.
+#'
 #' @return a ggplot object.
 #' @export
 #'

@@ -1,6 +1,6 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
-^CLAUDE\.md$
+^\.claude$
 ^README\.rmd$
 ^LICENSE$
 ^docs$

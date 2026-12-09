@@ -80,6 +80,15 @@ itempersonMap(
 a plot grid as returned by
 [`cowplot::plot_grid()`](https://wilkelab.org/cowplot/reference/plot_grid.html).
 
+## How to read this plot
+
+The map shows whether the items are located where the people are.
+Ideally, the item locations in the lower panel cover the range in which
+most persons in the upper panel fall. If the items lie mostly below the
+persons, the test is too easy for this sample; if they lie above, it is
+too difficult. People in regions without items are measured with little
+precision.
+
 ## Examples
 
 ``` r
@@ -89,13 +98,9 @@ library(ggmirt)
 data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 itempersonMap(mod)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_bar()`).
 
 
 mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 itempersonMap(mod_grm)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_bar()`).
 
 ```

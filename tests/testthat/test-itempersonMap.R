@@ -17,11 +17,36 @@ test_that("arguments are passed to the panels", {
 })
 
 test_that("both panels share the widened theta range", {
-  received <- list()
-  local_mocked_bindings(personDist = function(model, theta_range, ...) {
-    received$person <<- theta_range
-    ggplot2::ggplot()
-  })
-  p <- itempersonMap(test_model("graded"))
-  expect_equal(received$person, c(-5, 4))
+  # The lowest graded threshold of "Comfort" lies at about -4.67, so the item
+  # panel needs -5 to 4. The person panel must get the same axis; before the
+  # fix it kept -4 to 4 and the two panels were misaligned. Observed on the
+  # drawn plot: the theta axes of both panels carry the same tick labels as
+  # a plot whose range is -5 to 4.
+  m <- test_model("graded")
+  axes <- theta_axis_labels(suppressWarnings(itempersonMap(m)))
+  expected <- theta_axis_labels(scaleCharPlot(m, theta_range = c(-5, 4)))[[1]]
+  expect_length(axes, 2)
+  expect_equal(axes[[1]], expected)
+  expect_equal(axes[[2]], expected)
+  # The comparison can tell the ranges apart.
+  expect_false(identical(
+    expected, theta_axis_labels(scaleCharPlot(m, theta_range = c(-4, 4)))[[1]]
+  ))
+})
+
+test_that("a theta_range set by the user is used by both panels", {
+  m <- test_model("2PL")
+  axes <- theta_axis_labels(suppressWarnings(itempersonMap(m, theta_range = c(-3, 1))))
+  expected <- theta_axis_labels(scaleCharPlot(m, theta_range = c(-3, 1)))[[1]]
+  expect_equal(axes, list(expected, expected))
+})
+
+test_that("the title is shown on the map", {
+  p <- suppressWarnings(itempersonMap(test_model("2PL"), title = "My map"))
+  grobs <- lapply(p$layers, function(l) l$geom_params$grob)
+  titles <- unlist(lapply(grobs, function(g) {
+    title <- g$grobs[[which(g$layout$name == "title")]]
+    title$children[[1]]$label
+  }))
+  expect_true("My map" %in% titles)
 })

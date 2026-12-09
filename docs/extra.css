@@ -1,0 +1,4 @@
+/* Show the package logo on the homepage only. */
+div.container:not(.template-home) img.logo {
+  display: none;
+}

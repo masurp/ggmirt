@@ -25,8 +25,20 @@
 #'   than eight items, colors can no longer be told apart and all lines are
 #'   drawn in grey; select items with `items` or use `facet = TRUE` instead.
 #' @param legend logical; whether to show the color legend. Defaults to
-#'   showing it when the colors encode response categories and hiding it when
-#'   they encode items.
+#'   showing it when the colors encode response categories, or when they
+#'   encode up to eight items (`facet = FALSE`), that is, as long as the items
+#'   have distinct colors.
+#'
+#' @section How to read this plot:
+#' For dichotomous items, the curve shows the probability of a correct
+#' response as a function of theta. Its position reflects the difficulty of
+#' the item (further right means more difficult) and its steepness the
+#' discrimination. Flat curves indicate items that hardly distinguish between
+#' people with low and high values of theta. For polytomous items, there is
+#' one curve per response category. Ideally, each category is the most likely
+#' response in some range of theta. A category whose curve is never the
+#' highest is rarely the best description of a person and may be merged with
+#' a neighboring category.
 #'
 #' @return a ggplot object.
 #' @export
@@ -40,7 +52,7 @@
 #' mod <- mirt(data, 1, verbose = FALSE)
 #' tracePlot(mod)
 #' tracePlot(mod, items = c(1, 2, 3), theta_range = c(-5, 5),
-#'           facet = FALSE, legend = TRUE)
+#'           facet = FALSE)
 #'
 #' # Polytomous items (graded response model)
 #' mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
@@ -104,7 +116,10 @@ tracePlot <- function(model,
     color_is_category <- FALSE
   }
 
-  if (is.null(legend)) legend <- color_is_category
+  if (is.null(legend)) {
+    legend <- color_is_category ||
+      (!isTRUE(facet) && nlevels(d$item) <= length(ggmirt_categorical))
+  }
   if (isFALSE(legend)) {
     p <- p + ggplot2::guides(color = "none")
   }

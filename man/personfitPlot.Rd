@@ -25,6 +25,17 @@ how many individuals have a response pattern that does not align with the
 model. Ideally the share of misfitting response patterns is low (e.g.
 < 5\%). Misfitting persons are highlighted in red.
 }
+\section{How to read this plot}{
+
+The histograms show the distribution of infit and outfit across persons.
+Persons outside the cut-offs (dashed lines) have response patterns that the
+model does not describe well, for example because they guessed, responded
+carelessly, or understood the items differently. A small share of such
+persons (around 5\% with the standardized statistics) is to be expected by
+chance. A considerably larger share suggests that the model does not hold
+for a part of the sample.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)

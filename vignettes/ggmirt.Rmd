@@ -1,0 +1,219 @@
+---
+title: "Getting started"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 2,
+  fig.width = 6.5,
+  fig.height = 4.2,
+  message = FALSE,
+  warning = FALSE
+)
+```
+
+`ggmirt` does not fit models itself. It takes a model that was fitted with [`mirt`](https://github.com/philchalmers/mirt) and draws the plots that are typically needed in an item response theory (IRT) analysis. This article walks through that workflow once, from the data to every plot the package offers. The [tutorials](index.html) then go deeper into specific model families.
+
+## Installation
+
+`ggmirt` is not yet on CRAN, but can be installed from GitHub:
+
+```r
+# install.packages("devtools")
+devtools::install_github("masurp/ggmirt")
+```
+
+## Some terms first
+
+IRT models describe how the probability of a response depends on a person's standing on a latent trait and on properties of the item. A few terms recur throughout this documentation:
+
+- **Theta** (θ) is the latent trait, often called *ability*. It is scaled like a z-score: 0 is the average person, and most people fall between -3 and 3.
+- **Difficulty** (`b`) is the location of an item on the theta scale. In a 2PL model, a person whose theta equals `b` solves the item with a probability of .5.
+- **Discrimination** (`a`) describes how sharply an item separates people below and above its difficulty. Larger values mean steeper curves.
+- **Information** describes how precisely an item (or the whole test) measures at a given theta. More information means a smaller standard error.
+
+In the 2PL model, these parameters are combined as follows. The probability that person $j$ answers item $i$ correctly is
+
+$$P(X_{ij} = 1 \mid \theta_j) = \frac{\exp(a_i(\theta_j - b_i))}{1 + \exp(a_i(\theta_j - b_i))}$$
+
+The [tutorials](index.html) give the formula of each model along with its curves.
+
+## Fitting a model
+
+The data need to have one row per respondent and one column per item. Here we simulate responses of 500 people to 8 dichotomous (correct/incorrect) items with `sim_irt()`:
+
+```{r}
+library(mirt)
+library(ggmirt)
+
+data <- sim_irt(500, 8, seed = 123)
+head(data)
+```
+
+`mirt()` takes the data, a model specification and an item type. The simplest specification is a number: `1` means one latent trait on which all items load.
+
+```{r}
+mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+mod
+```
+
+Printing the model shows whether the estimation converged, the log-likelihood and the number of estimated parameters. If the model did not converge, do not interpret the plots.
+
+Two arguments are worth knowing from the start:
+
+- `itemtype` sets the item model. For dichotomous items, the common choices are `"Rasch"` (difficulty only), `"2PL"` (difficulty and discrimination) and `"3PL"` (additionally a guessing parameter). For items with more than two ordered categories, `"graded"` and `"gpcm"` are typical. See `?mirt` for the full list.
+- The model can also be written out with `mirt.model()` syntax, for example `"F1 = 1-8"` for a factor `F1` measured by items 1 to 8. This is mainly needed for models with several factors, where each factor goes on its own line (see the [multidimensional tutorial](multidimensional-models.html)).
+
+### Inspecting the parameters
+
+`coef()` with `IRTpars = TRUE` returns the parameters in the familiar IRT metric:
+
+```{r}
+coef(mod, IRTpars = TRUE, simplify = TRUE)$items
+```
+
+The columns `a` and `b` are the discrimination and difficulty described above. `g` is the lower asymptote (guessing) and `u` the upper asymptote. In a 2PL model they are fixed to 0 and 1.
+
+## Visualizing the model
+
+All functions take the fitted model as their first argument.
+
+### Item and person distributions
+
+The **item-person map** (also known as a Wright map) shows the distribution of the person estimates on top and the item difficulties below, on the same theta axis. It answers whether the items are located where the people are. Items far away from most people tell us little about them.
+
+```{r}
+itempersonMap(mod)
+```
+
+The two panels are also available on their own, as `personDist()` and `itemDist()`:
+
+```{r, fig.height=3}
+itemDist(mod)
+```
+
+### Item curves
+
+**Item characteristic curves** show how the probability of a correct response rises with theta. The position of a curve reflects the item's difficulty, its steepness the discrimination.
+
+```{r}
+tracePlot(mod)
+```
+
+**Item information curves** show where on the theta scale each item measures precisely. An item is most informative around its difficulty, and items with a higher discrimination are more informative overall.
+
+```{r}
+itemInfoPlot(mod)
+```
+
+Both functions accept `items` to select items and `facet = FALSE` to draw them in one panel, which makes comparisons easier:
+
+```{r}
+tracePlot(mod, items = c(1, 4, 7), facet = FALSE)
+```
+
+### Test curves
+
+The **test information curve** is the sum of all item information curves. The second panel shows the standard error of measurement, which is small where information is high. Together they show for which range of theta the test is suited.
+
+```{r, fig.height=5}
+testInfoPlot(mod)
+```
+
+**Conditional reliability** expresses the same idea on the familiar reliability metric from 0 to 1. Unlike a single coefficient such as Cronbach's alpha, it shows that reliability differs across the theta scale.
+
+```{r}
+conRelPlot(mod)
+```
+
+The **scale characteristic curve** translates theta into the expected sum score, here the expected number of correct responses out of 8.
+
+```{r}
+scaleCharPlot(mod)
+```
+
+### Fit
+
+`itemfitPlot()` shows the infit and outfit mean-square statistics of each item. Values around 1 are expected under the model, and values between 0.5 and 1.5 (the dashed lines) are commonly regarded as productive for measurement (Linacre, 2002).
+
+```{r}
+itemfitPlot(mod)
+```
+
+`personfitPlot()` shows the distribution of the corresponding statistics across persons and highlights response patterns that do not align with the model. A small share of misfitting persons (around 5%) is to be expected.
+
+```{r}
+personfitPlot(mod)
+```
+
+### Everything at once
+
+`summaryPlot()` combines the item-person map, the scale characteristic curve, the test information curve and the conditional reliability curve in one figure:
+
+```{r, fig.width=7, fig.height=9}
+summaryPlot(mod)
+```
+
+### Comparing two models
+
+`testInfoCompare()` draws the test information curves of two models on top of each other. Here, we compare the full test with a short form that contains only the first four items:
+
+```{r}
+mod_short <- mirt(data[, 1:4], 1, itemtype = "2PL", verbose = FALSE)
+testInfoCompare(mod, mod_short, labels = c("8 items", "4 items"))
+```
+
+## Customizing plots
+
+Every function returns a `ggplot` object (`itempersonMap()` and `summaryPlot()` return a grid of several plots). You can therefore change them with the usual `ggplot2` functions:
+
+```{r}
+library(ggplot2)
+
+itemInfoPlot(mod, facet = FALSE) +
+  labs(title = "Where do the items measure best?", color = "Item") +
+  theme(legend.position = "right")
+```
+
+The package style is available as `theme_ggmirt()`, so that your own plots can match:
+
+```{r, fig.height=3.5}
+ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
+  geom_density() +
+  theme_ggmirt()
+```
+
+## Which function works for which model?
+
+| Function | Dichotomous | Ordered polytomous | Nominal | Multidimensional |
+|:--|:-:|:-:|:-:|:-:|
+| `tracePlot()`, `itemInfoPlot()` | yes | yes | yes | no |
+| `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()`, `testInfoCompare()` | yes | yes | yes | no |
+| `itemDist()`, `itempersonMap()`, `summaryPlot()` | yes | yes | no | no |
+| `personDist()`, `itemfitPlot()`, `personfitPlot()` | yes | yes | yes | yes |
+
+Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based plots in the third row need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. In all unsupported cases, the function stops with an error that explains why.
+
+## Where to go next
+
+- [Dichotomous models](dichotomous-models.html): choosing between the Rasch, 2PL and 3PL model on real data
+- [Polytomous models](polytomous-models.html): graded response, partial credit, nominal and mixed models
+- [Multidimensional models](multidimensional-models.html): what `ggmirt` supports for models with several factors
+- [Parallel tests](parallel-tests.html): splitting an item pool into two comparable test forms
+- [Reading the plots](interpreting-plots.html): what a good and a problematic pattern looks like in each plot
+- [Customizing plots](customizing-plots.html): labels, colors, themes, combining and exporting plots
+- [FAQ](faq.html): non-converged models, missing data, unsupported item types and other common questions
+- The [reference](../reference/index.html) lists all functions with their arguments.
+
+## References
+
+- Chalmers, R. P. (2012). mirt: A multidimensional item response theory package for the R environment. *Journal of Statistical Software, 48*(6), 1–29. https://doi.org/10.18637/jss.v048.i06
+- Linacre, J. M. (2002). What do infit and outfit, mean-square and standardized mean? *Rasch Measurement Transactions, 16*(2), 878.

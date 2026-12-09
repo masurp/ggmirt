@@ -11,6 +11,15 @@
 #'   (see [itemDist()]).
 #' @param adj_factor deprecated and ignored, see [testInfoPlot()].
 #'
+#' @section How to read this plot:
+#' The left column is an item-person map: it shows whether the items are
+#' located where the persons are (see [itempersonMap()]). The right column
+#' shows, from top to bottom, where the test measures precisely
+#' ([testInfoPlot()]), how theta translates into the expected sum score
+#' ([scaleCharPlot()]) and how reliable the test is at each level of theta
+#' ([conRelPlot()]). All panels
+#' that have theta on the x-axis share the same range.
+#'
 #' @return a plot grid as returned by `ggpubr::ggarrange()`.
 #' @export
 #'

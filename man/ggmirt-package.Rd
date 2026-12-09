@@ -6,7 +6,18 @@
 \alias{ggmirt-package}
 \title{ggmirt: Plotting functions to extend "mirt" for IRT analyses}
 \description{
+\if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
+
 Provides ggplot2-based plotting functions for item response theory models fitted with the "mirt" package, covering dichotomous, polytomous and mixed item types, as well as some summary functions.
+}
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://masurp.github.io/ggmirt/}
+  \item \url{https://github.com/masurp/ggmirt}
+  \item Report bugs at \url{https://github.com/masurp/ggmirt/issues}
+}
+
 }
 \author{
 \strong{Maintainer}: Philipp K. Masur \email{phil.masur@gmail.com} (\href{https://orcid.org/0000-0003-3065-7305}{ORCID})

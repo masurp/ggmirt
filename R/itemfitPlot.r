@@ -12,6 +12,16 @@
 #' @param title title for the plot.
 #' @param ... further arguments passed to `mirt::itemfit()`.
 #'
+#' @section How to read this plot:
+#' Infit and outfit mean-squares compare the observed responses with those
+#' expected under the model. A value of 1 means that they match. Values above
+#' 1 indicate responses that are more erratic than expected (underfit), which
+#' is the more serious problem, as it degrades the measurement. Values below 1
+#' indicate responses that are more predictable than expected (overfit), which
+#' makes an item somewhat redundant. Outfit is sensitive to unexpected
+#' responses of persons far from the item's location, infit to those of
+#' persons close to it.
+#'
 #' @return a ggplot object.
 #'
 #' @references \itemize{

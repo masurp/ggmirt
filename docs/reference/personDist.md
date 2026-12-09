@@ -27,7 +27,8 @@ personDist(
 - theta_range:
 
   numeric vector of length 2 specifying the x-axis range (default:
-  `c(-4, 4)`).
+  `c(-4, 4)`). Persons with estimates outside this range are not shown;
+  ggplot2 then gives a warning that states how many were removed.
 
 - density:
 
@@ -36,7 +37,8 @@ personDist(
 
 - bins:
 
-  integer; number of histogram bins (default: `35`). Ignored when
+  integer; number of histogram bins (default: `35`). The bins are of
+  equal width and span `theta_range` exactly. Ignored when
   `density = TRUE`.
 
 - title:
@@ -46,6 +48,14 @@ personDist(
 ## Value
 
 a ggplot object.
+
+## How to read this plot
+
+The plot shows how the estimated person parameters are distributed.
+Theta is scaled like a z-score, so most people are expected between -3
+and 3. A distribution that piles up at one end indicates a floor or
+ceiling effect: the test is too difficult or too easy to distinguish
+between these people.
 
 ## Examples
 
@@ -58,14 +68,10 @@ mod <- mirt(data, 1)
 #> 
 
 personDist(mod)
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_bar()`).
 
 personDist(mod, density = TRUE)
 
 personDist(mod, theta_range = c(-3, 3), bins = 10) +
   ggplot2::theme_classic()
-#> Warning: Removed 2 rows containing missing values or values outside the scale range
-#> (`geom_bar()`).
 
 ```

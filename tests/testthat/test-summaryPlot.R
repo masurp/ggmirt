@@ -16,33 +16,40 @@ test_that("theta_range is accepted and adj_factor is deprecated", {
 })
 
 test_that("a badly estimated item does not stretch the shared axis past +/-6", {
-  # The mixed test model has an item with b of about 16.8.
-  received <- list()
-  local_mocked_bindings(personDist = function(model, theta_range, ...) {
-    received$person <<- theta_range
-    ggplot2::ggplot()
-  })
-  summaryPlot(test_model("mixed"))
-  expect_equal(received$person, c(-6, 6))
+  # The mixed test model has an item with b of about 16.8. Observed on the
+  # drawn plot: every theta axis carries the tick labels of a -6 to 6 range.
+  m <- test_model("mixed")
+  axes <- theta_axis_labels(suppressWarnings(summaryPlot(m)))
+  expected <- theta_axis_labels(scaleCharPlot(m, theta_range = c(-6, 6)))[[1]]
+  expect_length(axes, 5)
+  for (axis in axes) expect_equal(axis, expected)
+  expect_false(identical(
+    expected, theta_axis_labels(scaleCharPlot(m, theta_range = c(-4, 4)))[[1]]
+  ))
 })
 
 test_that("all panels share the widened theta range", {
-  received <- list()
-  record <- function(name) {
-    function(model, theta_range, ...) {
-      received[[name]] <<- theta_range
-      ggplot2::ggplot()
-    }
-  }
-  local_mocked_bindings(
-    personDist = record("person"),
-    scaleCharPlot = record("scale"),
-    testInfoPlot = record("info"),
-    conRelPlot = record("rel")
-  )
-  summaryPlot(test_model("graded"))
-  expect_equal(received, list(person = c(-5, 4), scale = c(-5, 4),
-                              info = c(-5, 4), rel = c(-5, 4)))
+  # The lowest graded threshold lies at about -4.67, so all five theta axes
+  # (persons, items, information, expected score, reliability) must span
+  # -5 to 4, as a plot with that range does.
+  m <- test_model("graded")
+  axes <- theta_axis_labels(suppressWarnings(summaryPlot(m)))
+  expected <- theta_axis_labels(scaleCharPlot(m, theta_range = c(-5, 4)))[[1]]
+  expect_length(axes, 5)
+  for (axis in axes) expect_equal(axis, expected)
+})
+
+test_that("a theta_range set by the user is used by all panels", {
+  m <- test_model("2PL")
+  axes <- theta_axis_labels(suppressWarnings(summaryPlot(m, theta_range = c(-3, 1))))
+  expected <- theta_axis_labels(scaleCharPlot(m, theta_range = c(-3, 1)))[[1]]
+  expect_length(axes, 5)
+  for (axis in axes) expect_equal(axis, expected)
+})
+
+test_that("adj_factor does not warn unless it is used", {
+  warnings <- capture_warnings(summaryPlot(test_model("2PL")))
+  expect_false(any(grepl("deprecated", warnings)))
 })
 
 test_that("summaryPlot does not drop thresholds", {
@@ -58,4 +65,17 @@ test_that("summaryPlot does not drop thresholds", {
     }
   )
   expect_false(any(grepl("geom_point", warnings)))
+})
+
+test_that("item names move from the axis into the panel above ten items", {
+  # Spec: with more than ten items the names on the y-axis would overlap, so
+  # they are drawn next to the points instead. Observed on the drawn plot:
+  # the names are the tick labels of a left axis for ten items, but not for
+  # eleven.
+  on_left_axis <- function(n) {
+    p <- suppressWarnings(summaryPlot(model_with_items(n)))
+    "V1" %in% unlist(axis_labels(p, "l"))
+  }
+  expect_true(on_left_axis(10))
+  expect_false(on_left_axis(11))
 })

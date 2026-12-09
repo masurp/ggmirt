@@ -54,6 +54,15 @@ locations on the same theta scale below. Works for dichotomous models and
 for polytomous models with ordered categories, where each threshold is
 shown (see \code{\link[=itemDist]{itemDist()}}).
 }
+\section{How to read this plot}{
+
+The map shows whether the items are located where the people are. Ideally,
+the item locations in the lower panel cover the range in which most persons
+in the upper panel fall. If the items lie mostly below the persons, the test
+is too easy for this sample; if they lie above, it is too difficult. People
+in regions without items are measured with little precision.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)
