@@ -32,6 +32,8 @@ test_model <- function(name) {
       known_dich = known_dich(),
       known_poly = known_poly(),
       known_extreme = known_extreme(),
+      known_2dim = known_2dim(),
+      known_3dim = known_3dim(),
       stop("Unknown test model: ", name)
     )
   }
@@ -45,8 +47,8 @@ test_model <- function(name) {
 # response categories. Expected values in the tests can therefore be derived
 # by hand from the parameters below, independently of mirt and of ggmirt.
 
-fixed_model <- function(data, itemtype, pars, latent_var = 1) {
-  values <- mirt::mirt(data, 1, itemtype = itemtype, pars = "values")
+fixed_model <- function(data, itemtype, pars, latent_var = 1, nfact = 1) {
+  values <- mirt::mirt(data, nfact, itemtype = itemtype, pars = "values")
   for (item in names(pars)) {
     for (par in names(pars[[item]])) {
       row <- values$item == item & values$name == par
@@ -56,7 +58,7 @@ fixed_model <- function(data, itemtype, pars, latent_var = 1) {
   }
   values$value[values$name == "COV_11"] <- latent_var
   values$est <- FALSE
-  fit_quiet(data, 1, itemtype = itemtype, pars = values)
+  fit_quiet(data, nfact, itemtype = itemtype, pars = values)
 }
 
 # Four identical 2PL items with a = 2 and b = 0, latent variance 0.25.
@@ -125,6 +127,41 @@ known_extreme <- function() {
   )
 }
 
+# Two latent dimensions. P = logistic(a1 * theta1 + a2 * theta2 + d); for the
+# graded item, P(X >= k) = logistic(a1 * theta1 + a2 * theta2 + d_k).
+#   item    a1    a2    d
+#   first   1     0     0          depends on theta1 only
+#   both    1     1     0          P = .5 wherever theta1 = -theta2
+#   neg     0.5  -1     1          falls along theta2
+#   G       1     2     2, 0, -2   graded, scored 1-4
+known_2dim <- function() {
+  data <- expand.grid(first = 0:1, both = 0:1, neg = 0:1, G = 1:4)
+  fixed_model(
+    data, c("2PL", "2PL", "2PL", "graded"),
+    list(first = list(a1 = 1, a2 = 0, d = 0),
+         both = list(a1 = 1, a2 = 1, d = 0),
+         neg = list(a1 = .5, a2 = -1, d = 1),
+         G = list(a1 = 1, a2 = 2, d1 = 2, d2 = 0, d3 = -2)),
+    nfact = 2
+  )
+}
+
+# Three latent dimensions, 2PL items with d = 0.
+#   item   a1   a2   a3
+#   u      1    0    2
+#   v      0    1    0
+#   w      1    1    1
+known_3dim <- function() {
+  data <- expand.grid(u = 0:1, v = 0:1, w = 0:1)
+  fixed_model(
+    data, "2PL",
+    list(u = list(a1 = 1, a2 = 0, a3 = 2, d = 0),
+         v = list(a1 = 0, a2 = 1, a3 = 0, d = 0),
+         w = list(a1 = 1, a2 = 1, a3 = 1, d = 0)),
+    nfact = 3
+  )
+}
+
 # A 2PL model with `n` items (V1, V2, ...) at mirt's starting values, for
 # tests that depend only on the number of items.
 model_with_items <- function(n) {
@@ -153,6 +190,11 @@ find_layer <- function(p, geom) {
     if (inherits(layer$geom, geom)) return(layer)
   }
   NULL
+}
+
+# The n-th layer of a ggplot whose geom has the given class.
+find_layer_n <- function(p, geom, n) {
+  Filter(function(layer) inherits(layer$geom, geom), p$layers)[[n]]
 }
 
 # Tick labels of the axes on one side ("b" bottom, "l" left) of every panel,

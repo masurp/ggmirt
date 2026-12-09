@@ -133,6 +133,45 @@ trace_data <- function(model, theta, items = NULL) {
   out
 }
 
+# Category response probabilities over two latent dimensions, for models with
+# at least two of them: item, category, panel, theta1, theta2, prob. `nodes`
+# are the values of both plotted dimensions (`dims`); all other dimensions are
+# held at `fixed`. As on a trace line, dichotomous items are reduced to their
+# higher (correct) category; polytomous items keep all categories. `panel`
+# identifies one surface: the item name, plus the category for polytomous
+# items. Rows are ordered with theta1 varying fastest within theta2.
+surface_data <- function(model, nodes, items = NULL, dims = c(1, 2), fixed = 0) {
+  idx <- resolve_items(model, items)
+  meta <- item_meta(model)
+  grid <- expand.grid(theta1 = nodes, theta2 = nodes)
+  Theta <- matrix(fixed, nrow(grid), mirt::extract.mirt(model, "nfact"))
+  Theta[, dims[1]] <- grid$theta1
+  Theta[, dims[2]] <- grid$theta2
+
+  out <- lapply(idx, function(i) {
+    P <- mirt::probtrace(mirt::extract.item(model, i), Theta)
+    categories <- meta$min[i] + seq_len(ncol(P)) - 1
+    keep <- if (meta$K[i] == 2) ncol(P) else seq_len(ncol(P))
+    data.frame(
+      item = meta$item[i],
+      category = rep(as.character(categories[keep]), each = nrow(grid)),
+      panel = rep(
+        if (meta$K[i] == 2) meta$item[i] else
+          paste0(meta$item[i], ": ", categories[keep]),
+        each = nrow(grid)
+      ),
+      theta1 = grid$theta1,
+      theta2 = grid$theta2,
+      prob = as.vector(P[, keep]),
+      stringsAsFactors = FALSE
+    )
+  })
+  out <- do.call(rbind, out)
+  out$item <- factor(out$item, levels = meta$item[idx])
+  out$panel <- factor(out$panel, levels = unique(out$panel))
+  out
+}
+
 # Long data frame of item information: item, theta, info.
 info_data <- function(model, theta, items = NULL) {
   idx <- resolve_items(model, items)

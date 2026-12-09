@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 
 A multidimensional model assumes that the responses depend on more than one latent trait, for example because a test covers several topics. `mirt` was built for such models. `ggmirt`, in contrast, supports them only partly: most of its plots are drawn along a single theta axis, which does not exist when there are several traits.
 
-Three functions work with multidimensional models: `personDist()`, `itemfitPlot()` and `personfitPlot()`. All others stop with an error. This tutorial shows what is possible and how to work around the limitation.
+Four functions work with multidimensional models: `itemSurfacePlot()`, `personDist()`, `itemfitPlot()` and `personfitPlot()`. All others stop with an error. This tutorial shows what is possible and how to work around the limitation.
 
 ## Data
 
@@ -94,24 +94,39 @@ itemfitPlot(fit_2f)
 personfitPlot(fit_2f)
 ```
 
-## What does not work
+## Item characteristic surfaces
 
-All other functions describe an item or the test as a function of a single theta. With two factors, an item characteristic curve becomes a surface over both traits. `ggmirt` does not draw such surfaces, but `mirt::itemplot()` does. The following plot is therefore a `mirt` plot, not a `ggplot`:
+With two factors, an item characteristic curve becomes a surface over both traits. `itemSurfacePlot()` draws it, with the probability of a correct response as the height and the color of the surface:
 
 ```{r, fig.height=5}
-itemplot(fit_2f, item = 7)
+itemSurfacePlot(fit_2f, items = 7)
 ```
 
-The probability of a correct response rises along both axes, but more steeply along the trait on which the item loads more strongly. The `ggmirt` functions stop with an error for such models:
+For this item, the probability rises with the second trait and falls with the first. A low value on one trait can thus be offset by the other, which is what makes the model compensatory. Note that the surface is drawn from the unrotated parameters of the model (`coef(fit_2f)`), not from the rotated loadings that `summary()` reports, so the directions of the two axes need not match the factors as interpreted above.
+
+Several items can be compared in one figure. Items whose surface rises along one axis only depend on that trait alone:
+
+```{r, fig.width=7, fig.height=5.5}
+itemSurfacePlot(fit_2f, items = c(7, 12, 20, 31))
+```
+
+A surface that falls towards the viewer hides part of itself. `azimuth` turns the surface and `elevation` changes the height of the viewpoint:
+
+```{r, fig.height=5}
+itemSurfacePlot(fit_2f, items = 20, azimuth = 215, elevation = 35)
+```
+
+For polytomous items, `itemSurfacePlot()` draws one surface per response category. For models with more than two factors, `dims` selects the two factors to show, and the others are held at the value given by `fixed`.
+
+## What does not work
+
+All other functions describe an item or the test as a function of a single theta and stop with an error for such models:
 
 ```{r, error=TRUE}
 tracePlot(fit_2f)
 ```
 
-There are two ways to proceed:
-
-- **Fit each dimension separately.** If the factors are distinct subscales, fit one unidimensional model per subscale and plot each of them with the full set of functions. This ignores the correlation between the factors but is often sufficient for describing the items.
-- **Use the plots of `mirt`.** `mirt::itemplot()` draws item surfaces for two-dimensional models, as shown above.
+If you need these plots and the factors are distinct subscales, fit one unidimensional model per subscale and plot each of them with the full set of functions. This ignores the correlation between the factors but is often sufficient for describing the items.
 
 Here, the one-factor model is a reasonable description of the data as well, so all plots can be drawn from it:
 

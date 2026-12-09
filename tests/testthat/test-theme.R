@@ -82,3 +82,19 @@ test_that("plots draw on pdf() without font-encoding warnings (regression)", {
   grDevices::dev.off()
   expect_false(any(grepl("conversion failure", warnings)))
 })
+
+test_that("the sequential ramp gets darker with every step", {
+  # Low probabilities must recede: lightness falls monotonically, from a
+  # near-white start to the dark end of the ordinal ramp.
+  lightness <- colSums(grDevices::col2rgb(ggmirt_sequential))
+  expect_true(all(diff(lightness) < 0))
+  expect_gt(lightness[1], 700)   # of 765 (white)
+  expect_equal(ggmirt_sequential[length(ggmirt_sequential)], "#4E0A10")
+})
+
+test_that("itemSurfacePlot fills the surface with the sequential ramp", {
+  p <- itemSurfacePlot(test_model("known_2dim"), items = "first")
+  built <- ggplot2::ggplot_build(p)
+  fill <- built$plot$scales$get_scales("fill")
+  expect_equal(fill$map(c(0, 1)), c("#FBEDEB", "#4E0A10"))
+})

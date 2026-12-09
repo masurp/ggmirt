@@ -27,6 +27,11 @@ reference:
       - testInfoPlot
       - conRelPlot
       - testInfoCompare
+  - title: "Surfaces"
+    desc: >
+      Item characteristic surfaces for multidimensional models.
+    contents:
+      - itemSurfacePlot
   - title: "Fit statistics"
     desc: >
       Item and person infit/outfit statistics.

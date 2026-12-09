@@ -199,8 +199,9 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 | `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()`, `testInfoCompare()` | yes | yes | yes | no |
 | `itemDist()`, `itempersonMap()`, `summaryPlot()` | yes | yes | no | no |
 | `personDist()`, `itemfitPlot()`, `personfitPlot()` | yes | yes | yes | yes |
+| `itemSurfacePlot()` | no | no | no | yes |
 
-Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based plots in the third row need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. In all unsupported cases, the function stops with an error that explains why.
+Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based plots in the third row need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. `itemSurfacePlot()` is the counterpart of `tracePlot()` for multidimensional models and works for all of their item types. In all unsupported cases, the function stops with an error that explains why.
 
 ## Where to go next
 

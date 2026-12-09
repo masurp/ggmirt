@@ -31,6 +31,13 @@ test information curves of two models.
 - [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
   : Comparing test information curves of parallel tests
 
+## Surfaces
+
+Item characteristic surfaces for multidimensional models.
+
+- [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
+  : Plotting item characteristic surfaces
+
 ## Fit statistics
 
 Item and person infit/outfit statistics.

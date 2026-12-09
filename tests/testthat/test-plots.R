@@ -66,6 +66,14 @@ test_that("multidimensional models get a clear error where unsupported", {
   for (fn in c("personDist", "itemfitPlot", "personfitPlot")) {
     expect_renders(plot_functions[[fn]](m))
   }
+  expect_renders(itemSurfacePlot(m))
+})
+
+test_that("itemSurfacePlot explains why unidimensional models are unsupported", {
+  for (name in c(ordered_models, no_location_models)) {
+    expect_error(itemSurfacePlot(test_model(name)),
+                 "at least two latent dimensions", label = name)
+  }
 })
 
 test_that("every plot function rejects objects that are not mirt models", {
@@ -73,6 +81,7 @@ test_that("every plot function rejects objects that are not mirt models", {
     expect_error(plot_functions[[fn]](data.frame(x = 1)), "SingleGroupClass",
                  label = fn)
   }
+  expect_error(itemSurfacePlot(data.frame(x = 1)), "SingleGroupClass")
 })
 
 test_that("functions with a theta axis validate theta_range", {

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -87,11 +87,11 @@ than one latent trait, for example because a test covers several topics.
 contrast, supports them only partly: most of its plots are drawn along a
 single theta axis, which does not exist when there are several
 traits.</p>
-<p>Three functions work with multidimensional models:
-<code><a href="../reference/personDist.html">personDist()</a></code>, <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and
-<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>. All others stop with an error. This
-tutorial shows what is possible and how to work around the
-limitation.</p>
+<p>Four functions work with multidimensional models:
+<code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code>, <code><a href="../reference/personDist.html">personDist()</a></code>,
+<code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>. All others
+stop with an error. This tutorial shows what is possible and how to work
+around the limitation.</p>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
@@ -231,41 +231,56 @@ item and per person, irrespective of the number of factors:</p>
 <p><img src="multidimensional-models_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
+<h2 id="item-characteristic-surfaces">Item characteristic surfaces<a class="anchor" aria-label="anchor" href="#item-characteristic-surfaces"></a>
+</h2>
+<p>With two factors, an item characteristic curve becomes a surface over
+both traits. <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws it, with the
+probability of a correct response as the height and the color of the
+surface:</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p>For this item, the probability rises with the second trait and falls
+with the first. A low value on one trait can thus be offset by the
+other, which is what makes the model compensatory. Note that the surface
+is drawn from the unrotated parameters of the model
+(<code>coef(fit_2f)</code>), not from the rotated loadings that
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports, so the directions of the two axes need
+not match the factors as interpreted above.</p>
+<p>Several items can be compared in one figure. Items whose surface
+rises along one axis only depend on that trait alone:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">31</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
+<p>A surface that falls towards the viewer hides part of itself.
+<code>azimuth</code> turns the surface and <code>elevation</code>
+changes the height of the viewpoint:</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fl">20</span>, azimuth <span class="op">=</span> <span class="fl">215</span>, elevation <span class="op">=</span> <span class="fl">35</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+<p>For polytomous items, <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws one
+surface per response category. For models with more than two factors,
+<code>dims</code> selects the two factors to show, and the others are
+held at the value given by <code>fixed</code>.</p>
+</div>
+<div class="section level2">
 <h2 id="what-does-not-work">What does not work<a class="anchor" aria-label="anchor" href="#what-does-not-work"></a>
 </h2>
 <p>All other functions describe an item or the test as a function of a
-single theta. With two factors, an item characteristic curve becomes a
-surface over both traits. <code>ggmirt</code> does not draw such
-surfaces, but <code><a href="https://philchalmers.github.io/mirt/reference/itemplot.html" class="external-link">mirt::itemplot()</a></code> does. The following plot is
-therefore a <code>mirt</code> plot, not a <code>ggplot</code>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/itemplot.html" class="external-link">itemplot</a></span><span class="op">(</span><span class="va">fit_2f</span>, item <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The probability of a correct response rises along both axes, but more
-steeply along the trait on which the item loads more strongly. The
-<code>ggmirt</code> functions stop with an error for such models:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+single theta and stop with an error for such models:</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_2f</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> This function supports only unidimensional models, but `model` has 2 latent dimensions.</span></span></code></pre></div>
-<p>There are two ways to proceed:</p>
-<ul>
-<li>
-<strong>Fit each dimension separately.</strong> If the factors are
-distinct subscales, fit one unidimensional model per subscale and plot
-each of them with the full set of functions. This ignores the
-correlation between the factors but is often sufficient for describing
-the items.</li>
-<li>
-<strong>Use the plots of <code>mirt</code>.</strong>
-<code><a href="https://philchalmers.github.io/mirt/reference/itemplot.html" class="external-link">mirt::itemplot()</a></code> draws item surfaces for two-dimensional
-models, as shown above.</li>
-</ul>
+<p>If you need these plots and the factors are distinct subscales, fit
+one unidimensional model per subscale and plot each of them with the
+full set of functions. This ignores the correlation between the factors
+but is often sufficient for describing the items.</p>
 <p>Here, the one-factor model is a reasonable description of the data as
 well, so all plots can be drawn from it:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">fit_1f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

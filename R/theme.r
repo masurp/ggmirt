@@ -57,6 +57,7 @@ theme_ggmirt <- function(base_size = 11, base_family = "") {
 # - fill: large areas (histograms), light so they stay in the background
 # - ordinal ramp: ordered categories (response categories, thresholds)
 # - categorical: unordered identity (items, models), at most 8
+# - sequential: a continuous magnitude (the probability on a surface)
 # - critical vs neutral: status (misfit vs fit)
 # The ordinal ramp and the categorical palette were checked for color-vision
 # deficiency separation and contrast against a white background.
@@ -83,6 +84,10 @@ ggmirt_categorical <- c("#257de0", "#f47230", "#00b894", "#f2a600",
 ordinal_colors <- function(n) {
   grDevices::colorRampPalette(c("#E08A84", "#A3302F", "#4E0A10"))(n)
 }
+
+# Continuous magnitudes: the ordinal ramp with a near-white low end, so that
+# low values recede. Lightness falls monotonically.
+ggmirt_sequential <- c("#FBEDEB", "#E08A84", "#A3302F", "#4E0A10")
 
 # Ordered categories (response categories, thresholds): one hue, light to
 # dark, with the lightest step still visible on white.

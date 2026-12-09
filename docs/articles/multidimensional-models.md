@@ -6,7 +6,8 @@ one latent trait, for example because a test covers several topics.
 only partly: most of its plots are drawn along a single theta axis,
 which does not exist when there are several traits.
 
-Three functions work with multidimensional models:
+Four functions work with multidimensional models:
+[`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md),
 [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md),
 [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
 and
@@ -183,24 +184,60 @@ personfitPlot(fit_2f)
 
 ![](multidimensional-models_files/figure-html/unnamed-chunk-8-1.png)
 
-## What does not work
+## Item characteristic surfaces
 
-All other functions describe an item or the test as a function of a
-single theta. With two factors, an item characteristic curve becomes a
-surface over both traits. `ggmirt` does not draw such surfaces, but
-[`mirt::itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.html)
-does. The following plot is therefore a `mirt` plot, not a `ggplot`:
+With two factors, an item characteristic curve becomes a surface over
+both traits.
+[`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
+draws it, with the probability of a correct response as the height and
+the color of the surface:
 
 ``` r
 
-itemplot(fit_2f, item = 7)
+itemSurfacePlot(fit_2f, items = 7)
 ```
 
 ![](multidimensional-models_files/figure-html/unnamed-chunk-9-1.png)
 
-The probability of a correct response rises along both axes, but more
-steeply along the trait on which the item loads more strongly. The
-`ggmirt` functions stop with an error for such models:
+For this item, the probability rises with the second trait and falls
+with the first. A low value on one trait can thus be offset by the
+other, which is what makes the model compensatory. Note that the surface
+is drawn from the unrotated parameters of the model (`coef(fit_2f)`),
+not from the rotated loadings that
+[`summary()`](https://rdrr.io/r/base/summary.html) reports, so the
+directions of the two axes need not match the factors as interpreted
+above.
+
+Several items can be compared in one figure. Items whose surface rises
+along one axis only depend on that trait alone:
+
+``` r
+
+itemSurfacePlot(fit_2f, items = c(7, 12, 20, 31))
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-10-1.png)
+
+A surface that falls towards the viewer hides part of itself. `azimuth`
+turns the surface and `elevation` changes the height of the viewpoint:
+
+``` r
+
+itemSurfacePlot(fit_2f, items = 20, azimuth = 215, elevation = 35)
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-11-1.png)
+
+For polytomous items,
+[`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
+draws one surface per response category. For models with more than two
+factors, `dims` selects the two factors to show, and the others are held
+at the value given by `fixed`.
+
+## What does not work
+
+All other functions describe an item or the test as a function of a
+single theta and stop with an error for such models:
 
 ``` r
 
@@ -209,15 +246,10 @@ tracePlot(fit_2f)
 #> ! This function supports only unidimensional models, but `model` has 2 latent dimensions.
 ```
 
-There are two ways to proceed:
-
-- **Fit each dimension separately.** If the factors are distinct
-  subscales, fit one unidimensional model per subscale and plot each of
-  them with the full set of functions. This ignores the correlation
-  between the factors but is often sufficient for describing the items.
-- **Use the plots of `mirt`.**
-  [`mirt::itemplot()`](https://philchalmers.github.io/mirt/reference/itemplot.html)
-  draws item surfaces for two-dimensional models, as shown above.
+If you need these plots and the factors are distinct subscales, fit one
+unidimensional model per subscale and plot each of them with the full
+set of functions. This ignores the correlation between the factors but
+is often sufficient for describing the items.
 
 Here, the one-factor model is a reasonable description of the data as
 well, so all plots can be drawn from it:
@@ -227,7 +259,7 @@ well, so all plots can be drawn from it:
 summaryPlot(fit_1f)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-11-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-13-1.png)
 
 ## Where to go next
 

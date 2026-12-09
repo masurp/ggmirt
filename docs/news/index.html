@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -45,6 +45,10 @@
       <small>Source: <a href="https://github.com/masurp/ggmirt/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="ggmirt-development-version">ggmirt (development version)<a class="anchor" aria-label="anchor" href="#ggmirt-development-version"></a></h2>
+<ul><li>New function <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws item characteristic surfaces for multidimensional models: the probability of a response over two latent dimensions, in perspective. It replaces <code><a href="https://philchalmers.github.io/mirt/reference/itemplot.html" class="external-link">mirt::itemplot()</a></code> for such models and returns an ordinary ggplot. Polytomous items get one surface per response category. For models with more than two dimensions, <code>dims</code> chooses the two to show and <code>fixed</code> the value of the others. <code>azimuth</code> and <code>elevation</code> set the viewing angle.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="ggmirt-020">ggmirt 0.2.0<a class="anchor" aria-label="anchor" href="#ggmirt-020"></a></h2>
 <p>This release makes the package work for all unidimensional <code>mirt</code> models, gives the plots a common design and fixes a number of bugs.</p>

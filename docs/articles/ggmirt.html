@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -403,15 +403,24 @@ that your own plots can match:</p>
 <td align="center">yes</td>
 <td align="center">yes</td>
 </tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code></td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">yes</td>
+</tr>
 </tbody>
 </table>
 <p>Tests that mix dichotomous and polytomous items are supported
 wherever both item types are. The location-based plots in the third row
 need items with ordered categories. They also do not work for the item
 types <code>"grsm"</code> and <code>"sequential"</code>, because
-<code>mirt</code> cannot convert their parameters to the IRT metric. In
-all unsupported cases, the function stops with an error that explains
-why.</p>
+<code>mirt</code> cannot convert their parameters to the IRT metric.
+<code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> is the counterpart of
+<code><a href="../reference/tracePlot.html">tracePlot()</a></code> for multidimensional models and works for all
+of their item types. In all unsupported cases, the function stops with
+an error that explains why.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

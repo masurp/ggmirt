@@ -340,13 +340,19 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 | [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md), [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md) | yes | yes | yes | no |
 | [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md), [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md), [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md) | yes | yes | no | no |
 | [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md), [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md), [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md) | yes | yes | yes | yes |
+| [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md) | no | no | no | yes |
 
 Tests that mix dichotomous and polytomous items are supported wherever
 both item types are. The location-based plots in the third row need
 items with ordered categories. They also do not work for the item types
 `"grsm"` and `"sequential"`, because `mirt` cannot convert their
-parameters to the IRT metric. In all unsupported cases, the function
-stops with an error that explains why.
+parameters to the IRT metric.
+[`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
+is the counterpart of
+[`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
+for multidimensional models and works for all of their item types. In
+all unsupported cases, the function stops with an error that explains
+why.
 
 ## Where to go next
 

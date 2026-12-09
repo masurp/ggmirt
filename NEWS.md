@@ -1,3 +1,13 @@
+# ggmirt (development version)
+
+* New function `itemSurfacePlot()` draws item characteristic surfaces for
+  multidimensional models: the probability of a response over two latent
+  dimensions, in perspective. It replaces `mirt::itemplot()` for such models
+  and returns an ordinary ggplot. Polytomous items get one surface per
+  response category. For models with more than two dimensions, `dims` chooses
+  the two to show and `fixed` the value of the others. `azimuth` and
+  `elevation` set the viewing angle.
+
 # ggmirt 0.2.0
 
 This release makes the package work for all unidimensional `mirt` models,
