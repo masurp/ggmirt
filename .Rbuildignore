@@ -6,6 +6,5 @@
 ^docs$
 ^_pkgdown\.yml$
 ^pkgdown$
-^ROADMAP\.md$
 ^dev$
 ^vignettes/articles$
