@@ -7,13 +7,23 @@
 
 # Validate the model object -------------------------------------------------
 
-check_model <- function(model, unidimensional = TRUE,
+# `groups`: whether the calling function supports multiple-group models.
+check_model <- function(model, unidimensional = TRUE, groups = FALSE,
                         arg = deparse(substitute(model))) {
-  if (!inherits(model, "SingleGroupClass")) {
+  if (is_multigroup(model)) {
+    if (!groups) {
+      stop(
+        "This function does not support multiple-group models. Use ",
+        "`mirt::extract.group()` to plot one group at a time.",
+        call. = FALSE
+      )
+    }
+  } else if (!inherits(model, "SingleGroupClass")) {
     stop(
       "`", arg, "` must be a model fitted with `mirt::mirt()` ",
-      "(class `SingleGroupClass`), not an object of class `",
-      class(model)[1], "`.",
+      "(class `SingleGroupClass`)",
+      if (groups) " or `mirt::multipleGroup()` (class `MultipleGroupClass`)",
+      ", not an object of class `", class(model)[1], "`.",
       call. = FALSE
     )
   }
@@ -26,6 +36,66 @@ check_model <- function(model, unidimensional = TRUE,
     )
   }
   invisible(model)
+}
+
+is_multigroup <- function(model) inherits(model, "MultipleGroupClass")
+
+# mirt::extract.group() rebuilds the model of one group with a single quadrature
+# point and, if the lowest response category of an item is not 0, with a
+# miscoded response table. Curves, person estimates, S-X2 and Q3 are not
+# affected, but (as of mirt 1.45) these are wrong, without any message:
+# - LD residuals, which need the quadrature (any model)
+# - infit, outfit, X2, G2, PV-Q1 and person fit (lowest category not 0)
+# All of them are correct for the full multiple-group model.
+is_extracted_group <- function(model) {
+  !is_multigroup(model) && nrow(model@Model$Theta) == 1
+}
+
+check_extracted_group <- function(model, needs = c("responses", "quadrature")) {
+  needs <- match.arg(needs)
+  affected <- is_extracted_group(model) &&
+    (needs == "quadrature" || any(mirt::extract.mirt(model, "mins") != 0))
+  if (affected) {
+    stop(
+      "mirt computes wrong values of this statistic for groups taken from a ",
+      "multiple-group model with `mirt::extract.group()`. Pass the full ",
+      "multiple-group model instead; all groups are then shown.",
+      call. = FALSE
+    )
+  }
+  invisible(model)
+}
+
+# Groups ----------------------------------------------------------------------
+
+# Group names in the order of the model; "all" for single-group models. All
+# data helpers return a factor column `group` with these levels.
+group_names <- function(model) {
+  if (is_multigroup(model)) mirt::extract.mirt(model, "groupNames") else "all"
+}
+
+# Item `i` of the group with index `g`.
+get_item <- function(model, i, g = 1) {
+  if (is_multigroup(model)) {
+    mirt::extract.item(model, i, group = g)
+  } else {
+    mirt::extract.item(model, i)
+  }
+}
+
+# One call of `f(g)` per group; the resulting data frames are stacked and
+# labelled with the group.
+by_group <- function(model, f) {
+  groups <- group_names(model)
+  out <- lapply(seq_along(groups), function(g) {
+    d <- f(g)
+    d$group <- rep(groups[g], nrow(d))
+    d
+  })
+  out <- do.call(rbind, out)
+  out$group <- factor(out$group, levels = groups)
+  rownames(out) <- NULL
+  out
 }
 
 # Theta grid ------------------------------------------------------------------
@@ -104,27 +174,37 @@ resolve_items <- function(model, items) {
 # (the response value as mirt scores it, e.g. "0"/"1" or "1".."5"; mirt recodes
 # items with unused response options to consecutive values and does not keep
 # the originals, so neither can we), prob, whether the item is
-# dichotomous, and whether the row is the item's highest category (`top`).
-# Item is a factor in the order the items were requested.
-trace_data <- function(model, theta, items = NULL) {
+# dichotomous, whether the row is the item's highest category (`top`), and
+# group. With `ci_level`, also the pointwise confidence limits `lower` and
+# `upper`. Item is a factor in the order the items were requested.
+trace_data <- function(model, theta, items = NULL, ci_level = NULL) {
   idx <- resolve_items(model, items)
   meta <- item_meta(model)
   Theta <- matrix(theta)
+  uncertainty <- parameter_uncertainty(model, ci_level)
 
-  out <- lapply(idx, function(i) {
-    P <- mirt::probtrace(mirt::extract.item(model, i), Theta)
-    categories <- meta$min[i] + seq_len(ncol(P)) - 1
-    data.frame(
-      item = meta$item[i],
-      theta = rep(theta, times = ncol(P)),
-      category = rep(as.character(categories), each = length(theta)),
-      prob = as.vector(P),
-      dichotomous = meta$K[i] == 2,
-      top = rep(categories == max(categories), each = length(theta)),
-      stringsAsFactors = FALSE
-    )
+  out <- by_group(model, function(g) {
+    do.call(rbind, lapply(idx, function(i) {
+      item <- get_item(model, i, g)
+      f <- function(item) as.vector(mirt::probtrace(item, Theta))
+      prob <- f(item)
+      categories <- meta$min[i] + seq_len(meta$K[i]) - 1
+      d <- data.frame(
+        item = meta$item[i],
+        theta = rep(theta, times = meta$K[i]),
+        category = rep(as.character(categories), each = length(theta)),
+        prob = prob,
+        dichotomous = meta$K[i] == 2,
+        top = rep(categories == max(categories), each = length(theta)),
+        stringsAsFactors = FALSE
+      )
+      if (!is.null(ci_level)) {
+        se <- gradient_se(item_gradient(item, f, uncertainty, i, g), uncertainty)
+        d <- cbind(d, limits_bounded(prob, se, ci_level, 0, 1))
+      }
+      d
+    }))
   })
-  out <- do.call(rbind, out)
   out$item <- factor(out$item, levels = meta$item[idx])
   out$category <- factor(
     out$category,
@@ -172,22 +252,243 @@ surface_data <- function(model, nodes, items = NULL, dims = c(1, 2), fixed = 0) 
   out
 }
 
-# Long data frame of item information: item, theta, info.
-info_data <- function(model, theta, items = NULL) {
+# Long data frame of item information: item, theta, info, group, and with
+# `ci_level` the pointwise confidence limits `lower` and `upper`.
+info_data <- function(model, theta, items = NULL, ci_level = NULL) {
+  item_curve_data(
+    model, items, ci_level, name = "info", theta = theta,
+    value = function(item, i) {
+      as.vector(mirt::iteminfo(item, matrix(theta)))
+    },
+    limits = function(info, se, i) limits_positive(info, se, ci_level)
+  )
+}
+
+# Long data frame of expected item scores: item, theta, score, group, and with
+# `ci_level` the pointwise confidence limits `lower` and `upper`.
+score_data <- function(model, theta, items = NULL, ci_level = NULL) {
+  meta <- item_meta(model)
+  item_curve_data(
+    model, items, ci_level, name = "score", theta = theta,
+    value = function(item, i) expected_score(item, theta, meta$min[i]),
+    limits = function(score, se, i) {
+      limits_bounded(score, se, ci_level, meta$min[i], meta$min[i] + meta$K[i] - 1)
+    }
+  )
+}
+
+# Expected response to an item whose categories are scored min, min + 1, ...
+expected_score <- function(item, theta, min) {
+  P <- mirt::probtrace(item, matrix(theta))
+  as.vector(P %*% (min + seq_len(ncol(P)) - 1))
+}
+
+# Shared by info_data() and score_data(): one curve per item and group.
+# `value(item, i)` computes the curve, `limits(value, se, i)` its interval.
+item_curve_data <- function(model, items, ci_level, name, theta, value, limits) {
   idx <- resolve_items(model, items)
   meta <- item_meta(model)
-  Theta <- matrix(theta)
+  uncertainty <- parameter_uncertainty(model, ci_level)
 
-  out <- lapply(idx, function(i) {
-    data.frame(
-      item = meta$item[i],
-      theta = theta,
-      info = as.vector(mirt::iteminfo(mirt::extract.item(model, i), Theta)),
-      stringsAsFactors = FALSE
-    )
+  out <- by_group(model, function(g) {
+    do.call(rbind, lapply(idx, function(i) {
+      item <- get_item(model, i, g)
+      d <- data.frame(item = meta$item[i], theta = theta,
+                      stringsAsFactors = FALSE)
+      d[[name]] <- value(item, i)
+      if (!is.null(ci_level)) {
+        gradient <- item_gradient(item, function(x) value(x, i), uncertainty, i, g)
+        d <- cbind(d, limits(d[[name]], gradient_se(gradient, uncertainty), i))
+      }
+      d
+    }))
   })
-  out <- do.call(rbind, out)
   out$item <- factor(out$item, levels = meta$item[idx])
+  out
+}
+
+# Test-level curves: theta, value, group, and with `ci_level` the pointwise
+# limits `lower` and `upper`. `what` is one of
+#   "info"        test information (sum of the item information)
+#   "se"          standard error of measurement, 1 / sqrt(information)
+#   "reliability" information / (information + 1 / latent variance)
+#   "score"       expected sum score (sum of the expected item scores)
+test_data <- function(model, theta, what, ci_level = NULL) {
+  meta <- item_meta(model)
+  uncertainty <- parameter_uncertainty(model, ci_level)
+
+  by_group(model, function(g) {
+    curve <- if (what == "score") {
+      function(item, i) expected_score(item, theta, meta$min[i])
+    } else {
+      function(item, i) as.vector(mirt::iteminfo(item, matrix(theta)))
+    }
+    total <- numeric(length(theta))
+    gradient <- 0
+    for (i in seq_len(nrow(meta))) {
+      item <- get_item(model, i, g)
+      total <- total + curve(item, i)
+      if (!is.null(ci_level)) {
+        gradient <- gradient +
+          item_gradient(item, function(x) curve(x, i), uncertainty, i, g)
+      }
+    }
+    variance <- latent_variance(model, g)
+    d <- data.frame(theta = theta, value = switch(
+      what,
+      info = total,
+      se = 1 / sqrt(total),
+      reliability = total / (total + 1 / variance),
+      score = total
+    ))
+    if (is.null(ci_level)) return(d)
+
+    if (what == "score") {
+      limits <- limits_bounded(total, gradient_se(gradient, uncertainty), ci_level,
+                               sum(meta$min), sum(meta$min + meta$K - 1))
+    } else if (what == "reliability") {
+      # The odds of the reliability are information * variance, so the
+      # (estimated) latent variance contributes to the uncertainty as well.
+      gradient <- gradient * variance
+      column <- group_parameter_column(uncertainty, "COV_11", g)
+      if (!is.na(column)) {
+        gradient[, column] <- gradient[, column] + total
+      }
+      odds <- limits_positive(total * variance,
+                              gradient_se(gradient, uncertainty), ci_level)
+      limits <- odds / (1 + odds)
+    } else {
+      limits <- limits_positive(total, gradient_se(gradient, uncertainty), ci_level)
+      if (what == "se") {
+        limits <- data.frame(lower = 1 / sqrt(limits$upper),
+                             upper = 1 / sqrt(limits$lower))
+      }
+    }
+    cbind(d, limits)
+  })
+}
+
+latent_variance <- function(model, g = 1) latent_distribution(model, g)$cov[1, 1]
+
+latent_mean <- function(model, g = 1) latent_distribution(model, g)$means[[1]]
+
+latent_distribution <- function(model, g) {
+  pars <- mirt::coef(model, simplify = TRUE)
+  if (is_multigroup(model)) pars[[g]] else pars
+}
+
+# Persons -----------------------------------------------------------------------
+
+# Person estimates and responses: list of `theta` (persons x dimensions), `data`
+# (persons x items) and `group` (factor). mirt drops respondents without any
+# response from the data but returns NA scores for them; they are removed here
+# so that the rows of all three belong to the same persons.
+person_data <- function(model) {
+  data <- mirt::extract.mirt(model, "data")
+  # Quasi-Monte Carlo integration is only needed with many dimensions. With one
+  # or two it is less exact than the default quadrature, and for multiple-group
+  # models its estimates are clearly off.
+  qmc <- mirt::extract.mirt(model, "nfact") > 2 && !is_multigroup(model)
+  theta <- mirt::fscores(model, QMC = qmc)
+  if (nrow(theta) > nrow(data)) {
+    theta <- theta[rowSums(!is.na(theta)) > 0, , drop = FALSE]
+  }
+  if (nrow(theta) != nrow(data)) {
+    stop("The person estimates cannot be matched to the responses.",
+         call. = FALSE)
+  }
+  groups <- group_names(model)
+  group <- if (is_multigroup(model)) {
+    as.character(mirt::extract.mirt(model, "group"))
+  } else {
+    rep(groups, nrow(data))
+  }
+  list(theta = theta, data = data, group = factor(group, levels = groups))
+}
+
+# Observed response proportions at `points` values of theta, to compare with
+# the model's curves (Stone, 2000). The values are spread evenly over the
+# latent mean +/- 2 standard deviations of each group.
+#
+# Theta is not observed, so every person contributes to every value t with the
+# posterior density of their theta at t:
+#   prob = sum_p w_p(t) [x_p = k] / sum_p w_p(t),   w_p(t) = p(t | responses of p).
+# If the model is correct, the expected value of this proportion is exactly the
+# curve. Grouping persons by their theta estimates instead looks simpler, but
+# gives points that are steeper than the curve even for a correct model,
+# because the estimates are pulled toward the mean and depend on the item.
+#
+# One row per group, item, value of theta and category: prob, and lower and
+# upper from the standard error of a ratio of sums over persons.
+empirical_data <- function(model, items = NULL, points = 10, ci_level = .95) {
+  if (!is.numeric(points) || length(points) != 1 || is.na(points) ||
+      points < 2 || points %% 1 != 0) {
+    stop("`points` must be a whole number of at least 2.", call. = FALSE)
+  }
+  if (!identical(model@Options$dentype, "Gaussian") ||
+      length(model@Model$lrPars) > 0) {
+    stop("`empirical = TRUE` supports only models with a normal latent ",
+         "distribution and without predictors of theta.", call. = FALSE)
+  }
+  idx <- resolve_items(model, items)
+  meta <- item_meta(model)
+  responses <- mirt::extract.mirt(model, "data")
+  group <- if (is_multigroup(model)) {
+    match(mirt::extract.mirt(model, "group"), group_names(model))
+  } else {
+    rep(1L, nrow(responses))
+  }
+
+  out <- by_group(model, function(g) {
+    x <- responses[group == g, , drop = FALSE]
+    sd <- sqrt(latent_variance(model, g))
+    mean <- latent_mean(model, g)
+    at <- mean + sd * seq(-2, 2, length.out = points)
+    grid <- mean + sd * seq(-6, 6, length.out = 121)
+
+    # Log-likelihood of every person's responses (rows) at `theta` (columns).
+    loglik <- function(theta) {
+      total <- matrix(0, nrow(x), length(theta))
+      for (i in seq_len(nrow(meta))) {
+        P <- mirt::probtrace(get_item(model, i, g), matrix(theta))
+        answered <- !is.na(x[, i])
+        total[answered, ] <- total[answered, ] +
+          t(log(P))[x[answered, i] - meta$min[i] + 1, , drop = FALSE]
+      }
+      total
+    }
+    # Posterior density at `at`, up to a factor that is the same for all
+    # persons. Scaled by the maximum of each row against underflow.
+    on_grid <- loglik(grid)
+    scale <- apply(on_grid, 1, max)
+    marginal <- as.vector(exp(on_grid - scale) %*% stats::dnorm(grid, mean, sd))
+    weight <- exp(loglik(at) - scale) / marginal
+
+    do.call(rbind, lapply(idx, function(i) {
+      answered <- !is.na(x[, i])
+      w <- weight[answered, , drop = FALSE]
+      do.call(rbind, lapply(seq_len(meta$K[i]), function(k) {
+        chosen <- x[answered, i] == meta$min[i] + k - 1
+        prob <- colSums(w * chosen) / colSums(w)
+        residual <- w * outer(chosen, prob, "-")
+        se <- sqrt(colSums(residual^2)) / colSums(w)
+        cbind(
+          data.frame(
+            item = meta$item[i], theta = at,
+            category = as.character(meta$min[i] + k - 1), prob = prob,
+            dichotomous = meta$K[i] == 2, top = k == meta$K[i],
+            stringsAsFactors = FALSE
+          ),
+          limits_bounded(prob, se, ci_level, 0, 1)
+        )
+      }))
+    }))
+  })
+  out$item <- factor(out$item, levels = meta$item[idx])
+  out$category <- factor(
+    out$category,
+    levels = unique(out$category[order(as.numeric(out$category))])
+  )
   out
 }
 
@@ -195,10 +496,11 @@ info_data <- function(model, theta, items = NULL) {
 
 # Long data frame of item location (difficulty / threshold) parameters in the
 # IRT parameterization: item, parameter ("b" for dichotomous items, "b1", "b2",
-# ... for thresholds of polytomous items), and value.
-location_data <- function(model) {
+# ... for thresholds of polytomous items), value and group. With `ci_level`,
+# also the confidence limits `lower` and `upper` (NA for fixed parameters).
+location_data <- function(model, ci_level = NULL) {
   pars <- tryCatch(
-    mirt::coef(model, IRTpars = TRUE, simplify = TRUE)$items,
+    mirt::coef(model, IRTpars = TRUE, simplify = TRUE),
     error = function(e) NULL
   )
   types <- unique(mirt::extract.mirt(model, "itemtype"))
@@ -211,8 +513,9 @@ location_data <- function(model) {
       call. = FALSE
     )
   }
+  if (!is_multigroup(model)) pars <- list(pars)
 
-  b_cols <- grep("^b[0-9]*$", colnames(pars), value = TRUE)
+  b_cols <- grep("^b[0-9]*$", colnames(pars[[1]]$items), value = TRUE)
   if (length(b_cols) == 0) {
     stop(
       "This model has no item location (difficulty or threshold) ",
@@ -223,13 +526,31 @@ location_data <- function(model) {
     )
   }
 
-  out <- data.frame(
-    item = rep(rownames(pars), times = length(b_cols)),
-    parameter = rep(b_cols, each = nrow(pars)),
-    value = as.vector(pars[, b_cols, drop = FALSE]),
-    stringsAsFactors = FALSE
-  )
-  out <- out[!is.na(out$value), , drop = FALSE]
-  rownames(out) <- NULL
-  out
+  if (!is.null(ci_level)) {
+    parameter_uncertainty(model, ci_level)  # checks for standard errors
+    intervals <- mirt::coef(model, IRTpars = TRUE, CI = ci_level)
+    if (!is_multigroup(model)) intervals <- list(intervals)
+  }
+
+  by_group(model, function(g) {
+    items <- pars[[g]]$items
+    out <- data.frame(
+      item = rep(rownames(items), times = length(b_cols)),
+      parameter = rep(b_cols, each = nrow(items)),
+      value = as.vector(items[, b_cols, drop = FALSE]),
+      stringsAsFactors = FALSE
+    )
+    out <- out[!is.na(out$value), , drop = FALSE]
+    if (!is.null(ci_level)) {
+      # One matrix per item: rows estimate, lower limit, upper limit.
+      limit <- function(row) {
+        mapply(function(item, parameter) {
+          intervals[[g]][[item]][row, parameter]
+        }, out$item, out$parameter, USE.NAMES = FALSE)
+      }
+      out$lower <- as.numeric(limit(2))
+      out$upper <- as.numeric(limit(3))
+    }
+    out
+  })
 }

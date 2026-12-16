@@ -120,3 +120,28 @@ ref_eap <- function(X, a, d, g = rep(0, length(a)), sd = 1) {
     sum(grid * likelihood * prior) / sum(likelihood * prior)
   })
 }
+
+# Observed proportions at theta = t, weighted by every person's posterior density
+# at t (Stone, 2000), for dichotomous items and a N(mean, sd^2) prior. Written
+# person by person, with the marginal likelihood from stats::integrate().
+# `se` is the linearized standard error of the ratio sum(w x) / sum(w).
+ref_empirical <- function(X, item, t, a, d, g = rep(0, length(a)), mean = 0, sd = 1) {
+  X <- as.matrix(X)
+  joint <- function(x, theta) {
+    density <- stats::dnorm(theta, mean, sd)
+    for (j in which(!is.na(x))) {
+      p <- g[j] + (1 - g[j]) * ref_logistic(a[j] * theta + d[j])
+      density <- density * (if (x[j] == 1) p else 1 - p)
+    }
+    density
+  }
+  w <- apply(X, 1, function(x) {
+    joint(x, t) / stats::integrate(function(th) joint(x, th), mean - 10 * sd,
+                                   mean + 10 * sd, rel.tol = 1e-10)$value
+  })
+  keep <- !is.na(X[, item])
+  w <- w[keep]
+  x <- X[keep, item]
+  prob <- sum(w * x) / sum(w)
+  list(prob = prob, se = sqrt(sum((w * (x - prob))^2)) / sum(w))
+}

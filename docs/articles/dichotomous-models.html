@@ -42,14 +42,18 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul>
 </li>
@@ -245,12 +249,29 @@ measurement (Linacre, 2002):</p>
 the third item is just below 0.5. Values below 1 mean that the responses
 are more predictable than the model expects (overfit), which makes an
 item somewhat redundant but does not distort the measurement.</p>
-<p><code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> shows the same statistics for persons,
-in standardized form, and highlights those whose response patterns the
-model does not describe well:</p>
+<p>Infit and outfit stem from the Rasch tradition. For the 2PL model,
+the S-X2 statistic is the more common choice. The plot shows the size of
+the misfit and highlights items with a significant deviation:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span>, fit_stats <span class="op">=</span> <span class="st">"S_X2"</span>, p.adjust <span class="op">=</span> <span class="st">"fdr"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="dichotomous-models_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The second item deviates significantly from the 2PL model. This is in
+line with the 3PL model above, which suggested a lower asymptote for
+this item only. <code>tracePlot(fit_2pl, empirical = TRUE)</code> can be
+used to look at the deviation in detail.</p>
+<p><code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> checks whether pairs of items have more
+in common than the latent trait explains. No pair is outlined, so there
+is no sign of local dependence. Note that with only five items, such
+residuals carry little information:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/localDepPlot.html">localDepPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> shows infit and outfit for persons, in
+standardized form, and highlights those whose response patterns the
+model does not describe well:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Fewer than 1% of the respondents lie outside the cut-offs, which is
 less than the 5% we would expect by chance alone.</p>
 </div>
@@ -261,45 +282,45 @@ less than the 5% we would expect by chance alone.</p>
 All five items are located below the average person, so that the test
 contains no item that is difficult for respondents with above-average
 ability:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The item characteristic curves were already shown above in one panel.
 By default, <code><a href="../reference/tracePlot.html">tracePlot()</a></code> draws each item in its own panel,
 which is easier to read for tests with many items:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The item information curves follow from these parameters. An item is
 most informative around its difficulty, and the more it discriminates,
 the higher the peak:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemInfoPlot.html">itemInfoPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span>, facet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The test information curve adds the items up. In line with the
 item-person map, the test measures most precisely below the average, and
 the standard error rises quickly for higher values of theta:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/testInfoPlot.html">testInfoPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The conditional reliability curve shows the same pattern on a metric
 from 0 to 1. With only five items, reliability remains modest across the
 whole scale:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/conRelPlot.html">conRelPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="100%"></p>
 <p>Finally, the scale characteristic curve relates theta to the expected
 number of correct responses. An average person (theta = 0) is expected
 to solve almost four of the five items, again showing that the test is
 easy:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/scaleCharPlot.html">scaleCharPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="100%"></p>
 <p><code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> collects the most important of these plots
 in one figure:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">fit_2pl</span><span class="op">)</span></span></code></pre></div>
-<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="dichotomous-models_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

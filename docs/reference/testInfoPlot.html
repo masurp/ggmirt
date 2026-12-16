@@ -26,14 +26,18 @@ curves are read off their true scale."><meta property="og:image" content="https:
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -65,7 +69,9 @@ curves are read off their true scale.</p>
 <span>  <span class="va">model</span>,</span>
 <span>  theta_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  adj_factor <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  title <span class="op">=</span> <span class="st">"Test Information Curve"</span></span>
+<span>  title <span class="op">=</span> <span class="st">"Test Information Curve"</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci_level <span class="op">=</span> <span class="fl">0.95</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -74,7 +80,8 @@ curves are read off their true scale.</p>
 
 
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>.</p></dd>
+<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>, or
+of class <code>MultipleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code>.</p></dd>
 
 
 <dt id="arg-theta-range">theta_range<a class="anchor" aria-label="anchor" href="#arg-theta-range"></a></dt>
@@ -90,6 +97,16 @@ curves are now shown in separate panels.</p></dd>
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>title for the plot.</p></dd>
 
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>logical; if <code>TRUE</code>, draw pointwise confidence bands that show how
+uncertain the curves are, given the standard errors of the item
+parameters (delta method). Needs a model fitted with <code>SE = TRUE</code>.</p></dd>
+
+
+<dt id="arg-ci-level">ci_level<a class="anchor" aria-label="anchor" href="#arg-ci-level"></a></dt>
+<dd><p>confidence level, <code>.95</code> by default.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -104,7 +121,13 @@ of theta, the lower panel the resulting standard error of measurement. The
 test measures most precisely where information peaks and the standard error
 is lowest. A narrow peak means that the test is precise only for a small
 range of theta. Compare the peak with the person distribution (see
-<code><a href="personDist.html">personDist()</a></code>) to judge whether the test is precise where the people are.</p>
+<code><a href="personDist.html">personDist()</a></code>) to judge whether the test is precise where the people are.
+For multiple-group models, there is one curve per group.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><a href="https://masurp.github.io/ggmirt/articles/uncertainty.html">Understanding the uncertainty</a>
+explains what the confidence intervals include and what they leave out.</p></div>
     </div>
 
     <div class="section level2">
@@ -116,6 +139,11 @@ range of theta. Compare the peak with the person distribution (see
 <span class="r-in"><span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">testInfoPlot</span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="testInfoPlot-1.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Confidence band (needs standard errors)</span></span></span>
+<span class="r-in"><span><span class="va">mod_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">testInfoPlot</span><span class="op">(</span><span class="va">mod_se</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="testInfoPlot-2.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

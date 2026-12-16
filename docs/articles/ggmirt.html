@@ -42,14 +42,18 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul>
 </li>
@@ -292,13 +296,27 @@ as productive for measurement (Linacre, 2002).</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
 <p><img src="ggmirt_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p>For 2PL and polytomous models, the S-X2 statistic is the more common
+choice. It comes with a significance test:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">mod</span>, fit_stats <span class="op">=</span> <span class="st">"S_X2"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
+<p>To see where an item deviates from the model, add the observed
+proportions to the curves with
+<code>tracePlot(mod, empirical = TRUE)</code>.</p>
+<p><code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> checks the assumption that the items have
+nothing in common beyond the latent trait. Outlined pairs of items would
+be suspicious:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/localDepPlot.html">localDepPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
 <p><code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> shows the distribution of the
 corresponding statistics across persons and highlights response patterns
 that do not align with the model. A small share of misfitting persons
 (around 5%) is to be expected.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggmirt_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="everything-at-once">Everything at once<a class="anchor" aria-label="anchor" href="#everything-at-once"></a>
@@ -306,9 +324,19 @@ that do not align with the model. A small share of misfitting persons
 <p><code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> combines the item-person map, the scale
 characteristic curve, the test information curve and the conditional
 reliability curve in one figure:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggmirt_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
+</div>
+<div class="section level3">
+<h3 id="confidence-intervals">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals"></a>
+</h3>
+<p>If the model was fitted with <code>SE = TRUE</code>, all curves and
+item locations can be drawn with confidence intervals:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mod_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod_se</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level3">
 <h3 id="comparing-two-models">Comparing two models<a class="anchor" aria-label="anchor" href="#comparing-two-models"></a>
@@ -316,10 +344,10 @@ reliability curve in one figure:</p>
 <p><code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> draws the test information curves of
 two models on top of each other. Here, we compare the full test with a
 short form that contains only the first four items:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mod_short</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span><span class="op">[</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">mod</span>, <span class="va">mod_short</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"8 items"</span>, <span class="st">"4 items"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggmirt_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 </div>
 <div class="section level2">
@@ -329,31 +357,32 @@ short form that contains only the first four items:</p>
 (<code><a href="../reference/itempersonMap.html">itempersonMap()</a></code> and <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> return a
 grid of several plots). You can therefore change them with the usual
 <code>ggplot2</code> functions:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/itemInfoPlot.html">itemInfoPlot</a></span><span class="op">(</span><span class="va">mod</span>, facet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Where do the items measure best?"</span>, color <span class="op">=</span> <span class="st">"Item"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"right"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggmirt_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The package style is available as <code><a href="../reference/theme_ggmirt.html">theme_ggmirt()</a></code>, so
 that your own plots can match:</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>theta <span class="op">=</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html" class="external-link">geom_density</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="../reference/theme_ggmirt.html">theme_ggmirt</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p><img src="ggmirt_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="ggmirt_files/figure-html/unnamed-chunk-21-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="which-function-works-for-which-model">Which function works for which model?<a class="anchor" aria-label="anchor" href="#which-function-works-for-which-model"></a>
 </h2>
-<table class="table">
+<table style="width:100%;" class="table">
 <colgroup>
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
-<col width="20%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
+<col width="16%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Function</th>
@@ -361,43 +390,64 @@ that your own plots can match:</p>
 <th align="center">Ordered polytomous</th>
 <th align="center">Nominal</th>
 <th align="center">Multidimensional</th>
+<th align="center">Multiple groups</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">
-<code><a href="../reference/tracePlot.html">tracePlot()</a></code>,
-<code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>
+<code><a href="../reference/tracePlot.html">tracePlot()</a></code>, <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>,
+<code><a href="../reference/itemScorePlot.html">itemScorePlot()</a></code>
 </td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">no</td>
+<td align="center">yes</td>
 </tr>
 <tr class="even">
 <td align="left">
 <code><a href="../reference/testInfoPlot.html">testInfoPlot()</a></code>, <code><a href="../reference/conRelPlot.html">conRelPlot()</a></code>,
-<code><a href="../reference/scaleCharPlot.html">scaleCharPlot()</a></code>, <code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code>
+<code><a href="../reference/scaleCharPlot.html">scaleCharPlot()</a></code>
 </td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">no</td>
+<td align="center">yes</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code></td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">no</td>
+<td align="center">no</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/itemDist.html">itemDist()</a></code></td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">no</td>
+<td align="center">no</td>
+<td align="center">yes</td>
 </tr>
 <tr class="odd">
 <td align="left">
-<code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>,
+<code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>,
 <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>
 </td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">no</td>
 <td align="center">no</td>
+<td align="center">no</td>
 </tr>
 <tr class="even">
 <td align="left">
 <code><a href="../reference/personDist.html">personDist()</a></code>, <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code>,
-<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>
+<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>, <code><a href="../reference/localDepPlot.html">localDepPlot()</a></code>
 </td>
+<td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
@@ -409,18 +459,28 @@ that your own plots can match:</p>
 <td align="center">no</td>
 <td align="center">no</td>
 <td align="center">yes</td>
+<td align="center">no</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/difPlot.html">difPlot()</a></code></td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">yes</td>
+<td align="center">no</td>
+<td align="center">only</td>
 </tr>
 </tbody>
 </table>
 <p>Tests that mix dichotomous and polytomous items are supported
-wherever both item types are. The location-based plots in the third row
-need items with ordered categories. They also do not work for the item
-types <code>"grsm"</code> and <code>"sequential"</code>, because
-<code>mirt</code> cannot convert their parameters to the IRT metric.
-<code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> is the counterpart of
-<code><a href="../reference/tracePlot.html">tracePlot()</a></code> for multidimensional models and works for all
-of their item types. In all unsupported cases, the function stops with
-an error that explains why.</p>
+wherever both item types are. The location-based plots
+(<code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>,
+<code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>) need items with ordered categories. They
+also do not work for the item types <code>"grsm"</code> and
+<code>"sequential"</code>, because <code>mirt</code> cannot convert
+their parameters to the IRT metric. <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> is
+the counterpart of <code><a href="../reference/tracePlot.html">tracePlot()</a></code> for multidimensional models
+and works for all of their item types. In all unsupported cases, the
+function stops with an error that explains why.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -436,14 +496,27 @@ response, partial credit, nominal and mixed models</li>
 <a href="multidimensional-models.html">Multidimensional models</a>:
 what <code>ggmirt</code> supports for models with several factors</li>
 <li>
+<a href="multiple-groups.html">Multiple groups and DIF</a>: finding
+items that work differently between groups</li>
+<li>
 <a href="parallel-tests.html">Parallel tests</a>: splitting an item
 pool into two comparable test forms</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/articles/checking-models.html">Checking
+a model</a>: finding out whether and where a model misfits, and which
+item fit statistic to use</li>
 <li>
 <a href="interpreting-plots.html">Reading the plots</a>: what a good
 and a problematic pattern looks like in each plot</li>
 <li>
 <a href="customizing-plots.html">Customizing plots</a>: labels,
 colors, themes, combining and exporting plots</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/articles/uncertainty.html">Understanding
+the uncertainty</a>: what the confidence intervals mean</li>
+<li>
+<a href="https://masurp.github.io/ggmirt/articles/methods.html">Methods and
+formulas</a>: how everything is computed</li>
 <li>
 <a href="faq.html">FAQ</a>: non-converged models, missing data,
 unsupported item types and other common questions</li>

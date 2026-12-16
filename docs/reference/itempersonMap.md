@@ -20,7 +20,9 @@ itempersonMap(
   shape = 17,
   size = 2.5,
   theme = theme_ggmirt(),
-  ...
+  ...,
+  ci = FALSE,
+  ci_level = 0.95
 )
 ```
 
@@ -75,6 +77,12 @@ itempersonMap(
   [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
   e.g. `colors`.
 
+- ci, ci_level:
+
+  whether to draw confidence intervals around the item locations, and
+  their level; see
+  [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md).
+
 ## Value
 
 a plot grid as returned by
@@ -88,6 +96,12 @@ most persons in the upper panel fall. If the items lie mostly below the
 persons, the test is too easy for this sample; if they lie above, it is
 too difficult. People in regions without items are measured with little
 precision.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
 
 ## Examples
 

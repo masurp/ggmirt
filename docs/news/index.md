@@ -2,6 +2,83 @@
 
 ## ggmirt (development version)
 
+### Multiple groups
+
+- [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md),
+  [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md),
+  [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md),
+  [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md),
+  [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md),
+  [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+  [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md),
+  [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+  and
+  [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
+  accept models fitted with
+  [`mirt::multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html)
+  and show the groups in different colors, line types or panels.
+- New function
+  [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md)
+  shows how large differential item functioning is for each item, with
+  the effect sizes by Meade (2010).
+- New function
+  [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md)
+  draws the expected score on each item, for one or several groups.
+- [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+  and
+  [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
+  stop with an error for groups extracted with
+  [`mirt::extract.group()`](https://philchalmers.github.io/mirt/reference/extract.group.html)
+  if the lowest response category is not 0, as `mirt` returns wrong fit
+  statistics for them. Previously, these wrong values were plotted. Pass
+  the full multiple-group model instead.
+
+### Model diagnostics
+
+- [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
+  can add observed response proportions to the curves
+  (`empirical = TRUE`), which shows where an item misfits. Persons are
+  weighted by the posterior of their theta (Stone, 2000).
+- [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+  supports the fit statistics `"S_X2"`, `"X2"`, `"G2"` and `"PV_Q1"`. It
+  shows their RMSEA and highlights significantly misfitting items,
+  optionally with adjusted p-values (`alpha`, `p.adjust`).
+- New function
+  [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+  draws a heatmap of the residual associations between items (Q3 or LD)
+  to check for local dependence.
+
+### Confidence intervals
+
+- All plots of curves and item locations gain the arguments `ci` and
+  `ci_level` to show the uncertainty of the item parameters:
+  [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md),
+  [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md),
+  [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md),
+  [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md),
+  [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md),
+  [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md),
+  [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+  [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md)
+  and
+  [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md).
+  The model needs to be fitted with `SE = TRUE`.
+
+### Documentation
+
+- New articles on the website: *Checking a model*, which also explains
+  which item fit statistic suits which model, *Understanding the
+  uncertainty*, and *Methods and formulas*. New tutorial *Multiple
+  groups and DIF*.
+
+### Other changes
+
+- [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md)
+  computes person estimates with mirt’s default integration for models
+  with one or two dimensions, which is more exact than the quasi-Monte
+  Carlo integration used before. Estimates change slightly (by less than
+  .05 in our test models).
+
 - New function
   [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
   draws item characteristic surfaces for multidimensional models: the

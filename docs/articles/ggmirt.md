@@ -259,6 +259,30 @@ itemfitPlot(mod)
 
 ![](ggmirt_files/figure-html/unnamed-chunk-13-1.png)
 
+For 2PL and polytomous models, the S-X2 statistic is the more common
+choice. It comes with a significance test:
+
+``` r
+
+itemfitPlot(mod, fit_stats = "S_X2")
+```
+
+![](ggmirt_files/figure-html/unnamed-chunk-14-1.png)
+
+To see where an item deviates from the model, add the observed
+proportions to the curves with `tracePlot(mod, empirical = TRUE)`.
+
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+checks the assumption that the items have nothing in common beyond the
+latent trait. Outlined pairs of items would be suspicious:
+
+``` r
+
+localDepPlot(mod)
+```
+
+![](ggmirt_files/figure-html/unnamed-chunk-15-1.png)
+
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
 shows the distribution of the corresponding statistics across persons
 and highlights response patterns that do not align with the model. A
@@ -269,7 +293,7 @@ small share of misfitting persons (around 5%) is to be expected.
 personfitPlot(mod)
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-14-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-16-1.png)
 
 ### Everything at once
 
@@ -282,7 +306,20 @@ information curve and the conditional reliability curve in one figure:
 summaryPlot(mod)
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-15-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-17-1.png)
+
+### Confidence intervals
+
+If the model was fitted with `SE = TRUE`, all curves and item locations
+can be drawn with confidence intervals:
+
+``` r
+
+mod_se <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
+tracePlot(mod_se, ci = TRUE)
+```
+
+![](ggmirt_files/figure-html/unnamed-chunk-18-1.png)
 
 ### Comparing two models
 
@@ -297,7 +334,7 @@ mod_short <- mirt(data[, 1:4], 1, itemtype = "2PL", verbose = FALSE)
 testInfoCompare(mod, mod_short, labels = c("8 items", "4 items"))
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-16-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-19-1.png)
 
 ## Customizing plots
 
@@ -317,7 +354,7 @@ itemInfoPlot(mod, facet = FALSE) +
   theme(legend.position = "right")
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-17-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-20-1.png)
 
 The package style is available as
 [`theme_ggmirt()`](https://masurp.github.io/ggmirt/reference/theme_ggmirt.md),
@@ -330,22 +367,28 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
   theme_ggmirt()
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-18-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-21-1.png)
 
 ## Which function works for which model?
 
-| Function | Dichotomous | Ordered polytomous | Nominal | Multidimensional |
-|:---|:--:|:--:|:--:|:--:|
-| [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md), [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md) | yes | yes | yes | no |
-| [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md), [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md) | yes | yes | yes | no |
-| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md), [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md), [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md) | yes | yes | no | no |
-| [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md), [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md), [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md) | yes | yes | yes | yes |
-| [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md) | no | no | no | yes |
+| Function | Dichotomous | Ordered polytomous | Nominal | Multidimensional | Multiple groups |
+|:---|:--:|:--:|:--:|:--:|:--:|
+| [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md), [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md), [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md) | yes | yes | yes | no | yes |
+| [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md) | yes | yes | yes | no | yes |
+| [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md) | yes | yes | yes | no | no |
+| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md) | yes | yes | no | no | yes |
+| [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md), [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md) | yes | yes | no | no | no |
+| [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md), [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md), [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md), [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md) | yes | yes | yes | yes | yes |
+| [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md) | no | no | no | yes | no |
+| [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md) | yes | yes | yes | no | only |
 
 Tests that mix dichotomous and polytomous items are supported wherever
-both item types are. The location-based plots in the third row need
-items with ordered categories. They also do not work for the item types
-`"grsm"` and `"sequential"`, because `mirt` cannot convert their
+both item types are. The location-based plots
+([`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md))
+need items with ordered categories. They also do not work for the item
+types `"grsm"` and `"sequential"`, because `mirt` cannot convert their
 parameters to the IRT metric.
 [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
 is the counterpart of
@@ -365,15 +408,28 @@ why.
 - [Multidimensional
   models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md):
   what `ggmirt` supports for models with several factors
+- [Multiple groups and
+  DIF](https://masurp.github.io/ggmirt/articles/multiple-groups.md):
+  finding items that work differently between groups
 - [Parallel
   tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md):
   splitting an item pool into two comparable test forms
+- [Checking a
+  model](https://masurp.github.io/ggmirt/articles/checking-models.html):
+  finding out whether and where a model misfits, and which item fit
+  statistic to use
 - [Reading the
   plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.md):
   what a good and a problematic pattern looks like in each plot
 - [Customizing
   plots](https://masurp.github.io/ggmirt/articles/customizing-plots.md):
   labels, colors, themes, combining and exporting plots
+- [Understanding the
+  uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html):
+  what the confidence intervals mean
+- [Methods and
+  formulas](https://masurp.github.io/ggmirt/articles/methods.html): how
+  everything is computed
 - [FAQ](https://masurp.github.io/ggmirt/articles/faq.md): non-converged
   models, missing data, unsupported item types and other common
   questions

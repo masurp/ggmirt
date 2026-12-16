@@ -19,6 +19,12 @@ plot_functions <- list(
   conRelPlot = function(m) conRelPlot(m),
   itemfitPlot = function(m) itemfitPlot(m),
   personfitPlot = function(m) personfitPlot(m),
+  itemScorePlot = function(m) itemScorePlot(m),
+  itemScorePlot_single_panel = function(m) itemScorePlot(m, facet = FALSE),
+  tracePlot_empirical = function(m) tracePlot(m, empirical = TRUE),
+  localDepPlot = function(m) localDepPlot(m),
+  localDepPlot_LD = function(m) localDepPlot(m, type = "LD"),
+  itemfitPlot_X2 = function(m) itemfitPlot(m, fit_stats = "X2"),
   summaryPlot = function(m) summaryPlot(m)
 )
 
@@ -59,11 +65,13 @@ test_that("multidimensional models get a clear error where unsupported", {
   m <- test_model("2dim")
   unsupported <- c("tracePlot", "itemInfoPlot", "itemDist", "scaleCharPlot",
                    "testInfoPlot", "testInfoCompare", "conRelPlot",
+                   "itemScorePlot",
                    "summaryPlot", "itempersonMap")
   for (fn in unsupported) {
     expect_error(plot_functions[[fn]](m), "unidimensional", label = fn)
   }
-  for (fn in c("personDist", "itemfitPlot", "personfitPlot")) {
+  for (fn in c("personDist", "itemfitPlot", "personfitPlot", "localDepPlot",
+               "localDepPlot_LD")) {
     expect_renders(plot_functions[[fn]](m))
   }
   expect_renders(itemSurfacePlot(m))
@@ -73,6 +81,67 @@ test_that("itemSurfacePlot explains why unidimensional models are unsupported", 
   for (name in c(ordered_models, no_location_models)) {
     expect_error(itemSurfacePlot(test_model(name)),
                  "at least two latent dimensions", label = name)
+  }
+})
+
+# Multiple-group models --------------------------------------------------------
+
+no_group_plots <- c("itempersonMap", "summaryPlot", "testInfoCompare")
+
+for (name in c("groups", "groups_graded", "groups3")) {
+  test_that(paste("plots render for the multiple-group model", name), {
+    m <- test_model(name)
+    for (fn in setdiff(names(plot_functions), no_group_plots)) {
+      expect_renders(plot_functions[[fn]](m))
+    }
+    expect_renders(difPlot(m, effect_size = c("SIDS", "UIDS", "ESSD")))
+  })
+}
+
+test_that("plots without group support point to extract.group()", {
+  for (fn in no_group_plots) {
+    expect_error(plot_functions[[fn]](test_model("groups")),
+                 "does not support multiple-group models.*extract.group",
+                 label = fn)
+  }
+  expect_error(itemSurfacePlot(test_model("groups")), "extract.group")
+})
+
+# Confidence intervals -----------------------------------------------------------
+
+ci_functions <- list(
+  tracePlot = tracePlot, itemInfoPlot = itemInfoPlot, itemDist = itemDist,
+  itemScorePlot = itemScorePlot, testInfoPlot = testInfoPlot,
+  scaleCharPlot = scaleCharPlot, conRelPlot = conRelPlot,
+  itempersonMap = itempersonMap, summaryPlot = summaryPlot
+)
+
+for (name in c("2PL_se", "3PL_se", "graded_se", "gpcm_se", "mixed_se", "Rasch_se")) {
+  test_that(paste("confidence intervals render for", name), {
+    for (fn in names(ci_functions)) {
+      expect_renders(ci_functions[[fn]](test_model(name), ci = TRUE))
+    }
+  })
+}
+
+test_that("confidence intervals render for multiple groups", {
+  for (name in c("groups", "groups_graded")) {
+    for (fn in setdiff(names(ci_functions), no_group_plots)) {
+      expect_renders(ci_functions[[fn]](test_model(name), ci = TRUE))
+    }
+  }
+  expect_renders(tracePlot(test_model("groups_graded"), ci = TRUE,
+                           empirical = TRUE, facet = FALSE))
+})
+
+test_that("confidence intervals explain that they need SE = TRUE", {
+  for (fn in names(ci_functions)) {
+    expect_error(ci_functions[[fn]](test_model("2PL"), ci = TRUE), "SE = TRUE",
+                 fixed = TRUE, label = fn)
+    expect_error(ci_functions[[fn]](test_model("2PL_se"), ci = TRUE, ci_level = 95),
+                 "between 0 and 1", label = fn)
+    expect_error(ci_functions[[fn]](test_model("2PL_se"), ci = "yes"),
+                 "`ci` must be", label = fn)
   }
 })
 

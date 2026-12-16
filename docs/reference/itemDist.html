@@ -28,14 +28,18 @@ as a separately colored point, from light (lowest) to dark (highest). Items are 
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -69,7 +73,9 @@ as a separately colored point, from light (lowest) to dark (highest). Items are 
 <span>  theta_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span><span class="op">)</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Item Difficulty Distribution"</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  colors <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  colors <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci_level <span class="op">=</span> <span class="fl">0.95</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -78,7 +84,8 @@ as a separately colored point, from light (lowest) to dark (highest). Items are 
 
 
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>.</p></dd>
+<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>, or
+of class <code>MultipleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code>.</p></dd>
 
 
 <dt id="arg-theta-range">theta_range<a class="anchor" aria-label="anchor" href="#arg-theta-range"></a></dt>
@@ -107,6 +114,18 @@ when all items are dichotomous; it is ignored when thresholds are colored
 items, passed to <code>scale_color_manual()</code>. Ignored when all items are
 dichotomous.</p></dd>
 
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>logical; if <code>TRUE</code>, draw a confidence interval around each
+location. Intervals that extend beyond the axis are cut off at its edge.
+The thresholds of an item are then drawn slightly below each other, so
+that their intervals do not overlap. Needs a model fitted with
+<code>SE = TRUE</code>.</p></dd>
+
+
+<dt id="arg-ci-level">ci_level<a class="anchor" aria-label="anchor" href="#arg-ci-level"></a></dt>
+<dd><p>confidence level, <code>.95</code> by default.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -128,7 +147,17 @@ theta scale. Points further to the right belong to items that are more
 difficult, or to categories that require more of the trait. A good test has
 locations that are spread over the range in which it is supposed to
 measure. Gaps indicate regions without informative items, and several items
-at the same location are partly redundant.</p>
+at the same location are partly redundant. Wide confidence intervals
+(<code>ci = TRUE</code>) are typical of items that discriminate poorly or that are much
+too easy or too difficult for the sample.</p>
+<p>For multiple-group models, the locations in each group are shown in
+different colors if all items are dichotomous, and in separate panels
+otherwise.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><a href="https://masurp.github.io/ggmirt/articles/uncertainty.html">Understanding the uncertainty</a>
+explains what the confidence intervals include and what they leave out.</p></div>
     </div>
 
     <div class="section level2">
@@ -151,6 +180,11 @@ at the same location are partly redundant.</p>
 <span class="r-in"><span><span class="fu">itemDist</span><span class="op">(</span><span class="va">mod_grm</span>, colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span> <span class="op">=</span> <span class="st">"black"</span>, <span class="st">"b1"</span> <span class="op">=</span> <span class="st">"steelblue"</span>,</span></span>
 <span class="r-in"><span>                             <span class="st">"b2"</span> <span class="op">=</span> <span class="st">"orange"</span>, <span class="st">"b3"</span> <span class="op">=</span> <span class="st">"forestgreen"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="itemDist-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Confidence intervals (need standard errors)</span></span></span>
+<span class="r-in"><span><span class="va">mod_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">itemDist</span><span class="op">(</span><span class="va">mod_se</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="itemDist-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

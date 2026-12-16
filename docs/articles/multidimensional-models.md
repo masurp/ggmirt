@@ -6,14 +6,66 @@ one latent trait, for example because a test covers several topics.
 only partly: most of its plots are drawn along a single theta axis,
 which does not exist when there are several traits.
 
-Four functions work with multidimensional models:
+Five functions work with multidimensional models:
 [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md),
 [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md),
-[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md),
+[`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
 and
-[`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md).
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md).
 All others stop with an error. This tutorial shows what is possible and
 how to work around the limitation.
+
+## Is one dimension enough?
+
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+helps to answer this question before a multidimensional model is fitted.
+To show the pattern, we simulate a test with six reading and six math
+items that measure two correlated traits (r = .4), and fit a model with
+only one:
+
+``` r
+
+library(mirt)
+library(ggmirt)
+
+set.seed(11)
+slopes <- rep(c(1.2, 1.5, 1.8), 2)
+a <- cbind(c(slopes, rep(0, 6)), c(rep(0, 6), slopes))
+d <- rep(seq(-1.2, 1.2, length.out = 6), 2)
+two_traits <- simdata(a, matrix(d), 1000, itemtype = "2PL",
+                      sigma = matrix(c(1, .4, .4, 1), 2))
+colnames(two_traits) <- c(paste0("Read_", 1:6), paste0("Math_", 1:6))
+
+one_factor <- mirt(two_traits, 1, verbose = FALSE)
+localDepPlot(one_factor)
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-2-1.png)
+
+The items form two blocks. Within the reading items and within the math
+items, the residuals are more strongly related than on average (red),
+and between the two sets less strongly (blue). No single pair exceeds
+the threshold and is outlined. It is the pattern that gives the second
+dimension away. A model with one factor per set of items confirms it:
+
+``` r
+
+two_factors <- mirt(two_traits, mirt.model("Reading = 1-6
+                                            Math = 7-12
+                                            COV = Reading*Math"),
+                    verbose = FALSE)
+anova(one_factor, two_factors)
+#>                  AIC    SABIC       HQ      BIC    logLik      X2 df p
+#> one_factor  14795.16 14836.72 14839.93 14912.95 -7373.581             
+#> two_factors 14437.47 14480.76 14484.10 14560.16 -7193.735 359.693  1 0
+```
+
+Use the plot to judge the model with too few factors rather than the
+final one. If each factor is measured by only a few items, the residuals
+within a factor are negatively correlated even if the model is correct.
+
+Real data are rarely this clear, as the following example shows.
 
 ## Data
 
@@ -25,9 +77,6 @@ the response was correct. We therefore first score the items with
 using the answer key from the `mirt` documentation:
 
 ``` r
-
-library(mirt)
-library(ggmirt)
 
 key <- c(1, 4, 5, 2, 3, 1, 2, 1, 3, 1, 2, 4, 2, 1, 5, 3,
          4, 4, 1, 4, 3, 3, 4, 1, 3, 5, 1, 3, 1, 5, 4, 5)
@@ -72,8 +121,18 @@ anova(fit_1f, fit_2f)
 
 The likelihood-ratio test and the AIC favor the two-factor model,
 whereas the BIC favors the one-factor model. The evidence for a second
-dimension is thus mixed. We use the two-factor model here to illustrate
-the plots.
+dimension is thus mixed, and
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+shows no blocks of items either:
+
+``` r
+
+localDepPlot(fit_1f)
+```
+
+![](multidimensional-models_files/figure-html/unnamed-chunk-6-1.png)
+
+We use the two-factor model here to illustrate the plots.
 
 [`summary()`](https://rdrr.io/r/base/summary.html) returns the rotated
 factor loadings and the correlation between the factors:
@@ -160,7 +219,7 @@ each factor:
 personDist(fit_2f)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-6-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-9-1.png)
 
 ## Item and person fit
 
@@ -168,21 +227,23 @@ personDist(fit_2f)
 and
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
 work as for unidimensional models, because infit and outfit are computed
-per item and per person, irrespective of the number of factors:
+per item and per person, irrespective of the number of factors. For a
+test of item fit, use `fit_stats = "S_X2"`. The other statistics are
+available for unidimensional models only.
 
 ``` r
 
 itemfitPlot(fit_2f)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-7-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-10-1.png)
 
 ``` r
 
 personfitPlot(fit_2f)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-8-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-11-1.png)
 
 ## Item characteristic surfaces
 
@@ -197,7 +258,7 @@ the color of the surface:
 itemSurfacePlot(fit_2f, items = 7)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-9-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-12-1.png)
 
 For this item, the probability rises with the second trait and falls
 with the first. A low value on one trait can thus be offset by the
@@ -216,7 +277,7 @@ along one axis only depend on that trait alone:
 itemSurfacePlot(fit_2f, items = c(7, 12, 20, 31))
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-10-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-13-1.png)
 
 A surface that falls towards the viewer hides part of itself. `azimuth`
 turns the surface and `elevation` changes the height of the viewpoint:
@@ -226,7 +287,7 @@ turns the surface and `elevation` changes the height of the viewpoint:
 itemSurfacePlot(fit_2f, items = 20, azimuth = 215, elevation = 35)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-11-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-14-1.png)
 
 For polytomous items,
 [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
@@ -259,7 +320,7 @@ well, so all plots can be drawn from it:
 summaryPlot(fit_1f)
 ```
 
-![](multidimensional-models_files/figure-html/unnamed-chunk-13-1.png)
+![](multidimensional-models_files/figure-html/unnamed-chunk-16-1.png)
 
 ## Where to go next
 

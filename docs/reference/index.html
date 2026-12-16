@@ -20,14 +20,18 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -77,7 +81,7 @@
       </dl></div><div class="section level2">
       <h2 id="curves">Curves<a class="anchor" aria-label="anchor" href="#curves"></a></h2>
 
-      <div class="section-desc"><p>Item characteristic, item information, scale characteristic, test information and conditional reliability curves, plus a comparison of the test information curves of two models.</p></div>
+      <div class="section-desc"><p>Item characteristic, item information, expected item score, scale characteristic, test information and conditional reliability curves, plus a comparison of the test information curves of two models.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -97,6 +101,13 @@
 
         </dt>
         <dd>Plotting item information curves</dd>
+
+        <dt>
+
+          <code><a href="itemScorePlot.html">itemScorePlot()</a></code>
+
+        </dt>
+        <dd>Plotting expected item scores</dd>
 
         <dt>
 
@@ -142,9 +153,9 @@
         </dt>
         <dd>Plotting item characteristic surfaces</dd>
       </dl></div><div class="section level2">
-      <h2 id="fit-statistics">Fit statistics<a class="anchor" aria-label="anchor" href="#fit-statistics"></a></h2>
+      <h2 id="fit-and-local-dependence">Fit and local dependence<a class="anchor" aria-label="anchor" href="#fit-and-local-dependence"></a></h2>
 
-      <div class="section-desc"><p>Item and person infit/outfit statistics.</p></div>
+      <div class="section-desc"><p>Item and person fit statistics, and residual associations between items.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -164,6 +175,29 @@
 
         </dt>
         <dd>Plotting personfit estimates</dd>
+
+        <dt>
+
+          <code><a href="localDepPlot.html">localDepPlot()</a></code>
+
+        </dt>
+        <dd>Plotting local dependence between items</dd>
+      </dl></div><div class="section level2">
+      <h2 id="multiple-groups">Multiple groups<a class="anchor" aria-label="anchor" href="#multiple-groups"></a></h2>
+
+      <div class="section-desc"><p>Size of differential item functioning. Most other plots also accept multiple-group models.</p></div>
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="difPlot.html">difPlot()</a></code>
+
+        </dt>
+        <dd>Plotting the size of differential item functioning</dd>
       </dl></div><div class="section level2">
       <h2 id="summary">Summary<a class="anchor" aria-label="anchor" href="#summary"></a></h2>
 

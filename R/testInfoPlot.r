@@ -5,12 +5,17 @@
 #' panels sharing the theta axis. Each panel has its own y-axis, so both
 #' curves are read off their true scale.
 #'
-#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`, or
+#'   of class `MultipleGroupClass` returned by `multipleGroup()`.
 #' @param theta_range numeric vector of length 2 giving the x-axis range.
 #' @param adj_factor deprecated and ignored. It scaled the standard error to
 #'   overlay it on the information curve with a secondary axis; the two
 #'   curves are now shown in separate panels.
 #' @param title title for the plot.
+#' @param ci logical; if `TRUE`, draw pointwise confidence bands that show how
+#'   uncertain the curves are, given the standard errors of the item
+#'   parameters (delta method). Needs a model fitted with `SE = TRUE`.
+#' @param ci_level confidence level, `.95` by default.
 #'
 #' @section How to read this plot:
 #' The upper panel shows how much information the test provides at each level
@@ -19,8 +24,12 @@
 #' is lowest. A narrow peak means that the test is precise only for a small
 #' range of theta. Compare the peak with the person distribution (see
 #' [personDist()]) to judge whether the test is precise where the people are.
+#' For multiple-group models, there is one curve per group.
 #'
 #' @return a ggplot object.
+#' @seealso \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+#'   explains what the confidence intervals include and what they leave out.
+#'
 #' @export
 #'
 #' @examples
@@ -31,26 +40,31 @@
 #' mod <- mirt(data, 1, verbose = FALSE)
 #' testInfoPlot(mod)
 #'
+#' # Confidence band (needs standard errors)
+#' mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+#' testInfoPlot(mod_se, ci = TRUE)
+#'
 testInfoPlot <- function(model,
                          theta_range = c(-4, 4),
                          adj_factor = NULL,
-                         title = "Test Information Curve") {
+                         title = "Test Information Curve",
+                         ci = FALSE,
+                         ci_level = .95) {
 
-  check_model(model)
+  check_model(model, groups = TRUE)
   warn_adj_factor(adj_factor)
   theta <- theta_grid(theta_range)
-  information <- as.vector(mirt::testinfo(model, matrix(theta)))
+  ci_level <- requested_level(ci, ci_level)
 
-  d <- data.frame(
-    Theta = rep(theta, 2),
-    key = factor(rep(c("Information", "Standard error"), each = length(theta)),
-                 levels = c("Information", "Standard error")),
-    value = c(information, 1 / sqrt(information))
-  )
+  information <- test_data(model, theta, "info", ci_level)
+  standard_error <- test_data(model, theta, "se", ci_level)
+  d <- rbind(information, standard_error)
+  d$key <- factor(rep(c("Information", "Standard error"),
+                      c(nrow(information), nrow(standard_error))),
+                  levels = c("Information", "Standard error"))
+  names(d)[names(d) == "theta"] <- "Theta"
 
-  ggplot2::ggplot(d, ggplot2::aes(x = .data[["Theta"]], y = .data[["value"]])) +
-    ggplot2::geom_line(color = ggmirt_colors$accent,
-                       linewidth = ggmirt_linewidth) +
+  curve_plot(d, "Theta", "value") +
     ggplot2::facet_wrap(
       ~key, ncol = 1, scales = "free_y",
       # Plotmath, like the axis labels, so theta renders on every device

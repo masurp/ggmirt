@@ -8,17 +8,27 @@ scaleCharPlot(
   model,
   theta_range = c(-4, 4),
   color = "#A3302F",
-  title = "Scale Characteristic Curve"
+  title = "Scale Characteristic Curve",
+  ci = FALSE,
+  ci_level = 0.95
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
 \item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
-\item{color}{color of the line.}
+\item{color}{color of the line. Ignored for multiple-group models, where
+color distinguishes the groups.}
 
 \item{title}{title for the plot.}
+
+\item{ci}{logical; if \code{TRUE}, draw pointwise confidence bands that show how
+uncertain the curves are, given the standard errors of the item
+parameters (delta method). Needs a model fitted with \code{SE = TRUE}.}
+
+\item{ci_level}{confidence level, \code{.95} by default.}
 }
 \value{
 a ggplot object.
@@ -40,6 +50,11 @@ steep, a small difference in theta leads to a large difference in the sum
 score, so the sum score distinguishes well between people. Where it is flat
 (typically at the extremes), people with different values of theta obtain
 nearly the same sum score.
+
+For a multiple-group model, the distance between the curves shows how much
+differential item functioning adds up across the test: people with the same
+theta, but from different groups, are expected to obtain different sum
+scores wherever the curves diverge.
 }
 
 \examples{
@@ -50,4 +65,12 @@ data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 scaleCharPlot(mod)
 
+# Confidence band (needs standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+scaleCharPlot(mod_se, ci = TRUE)
+
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

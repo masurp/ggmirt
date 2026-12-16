@@ -60,10 +60,10 @@ test_that("color and shape set the points", {
 })
 
 test_that("unsupported fit statistics give an error instead of NULL", {
-  expect_error(itemfitPlot(test_model("2PL"), fit_stats = "S_X2"), "infit")
-  expect_error(itemfitPlot(test_model("2PL"), fit_stats = "S_X2"),
-               "Only `fit_stats = \"infit\"` is currently supported for plotting.",
-               fixed = TRUE)
+  # S_X2 was unsupported up to ggmirt 0.2.0; Zh still is (it has no p-value).
+  expect_error(itemfitPlot(test_model("2PL"), fit_stats = "Zh"), "infit")
+  expect_error(itemfitPlot(test_model("2PL"), fit_stats = "Zh"),
+               "not currently supported for plotting", fixed = TRUE)
   # Also when infit is requested together with another statistic.
   expect_error(itemfitPlot(test_model("2PL"), fit_stats = c("infit", "S_X2")),
                "currently supported", fixed = TRUE)
@@ -77,4 +77,92 @@ test_that("the benchmarks 0.5, 1 and 1.5 are marked", {
   })))
   expect_setequal(lines, c(.5, 1, 1.5))
   expect_equal(p$scales$get_scales("x")$breaks, c(.5, 1, 1.5))
+})
+
+# Chi-square type statistics --------------------------------------------------
+
+# S-X2 (Orlando & Thissen, 2000) for 2PL items without collapsing of cells: for
+# every sum score k = 1, ..., J - 1, observed and expected proportion correct,
+#   X2 = sum_k N_k (O_k - E_k)^2 / (E_k (1 - E_k)).
+# The score distributions given theta follow from the Lord-Wingersky recursion.
+ref_s_x2 <- function(X, a, d) {
+  theta <- seq(-6, 6, length.out = 241)
+  prior <- stats::dnorm(theta)
+  P <- vapply(seq_along(a), function(j) ref_logistic(a[j] * theta + d[j]),
+              numeric(length(theta)))
+  scores <- function(items) {
+    S <- matrix(1, length(theta), 1)
+    for (j in items) S <- cbind(S * (1 - P[, j]), 0) + cbind(0, S * P[, j])
+    S
+  }
+  J <- ncol(X)
+  total <- rowSums(X)
+  full <- scores(1:J)
+  vapply(1:J, function(i) {
+    rest <- scores(setdiff(1:J, i))
+    sum(vapply(1:(J - 1), function(k) {
+      E <- sum(P[, i] * rest[, k] * prior) / sum(full[, k + 1] * prior)
+      at_k <- total == k
+      sum(at_k) * (mean(X[at_k, i]) - E)^2 / (E * (1 - E))
+    }, numeric(1)))
+  }, numeric(1))
+}
+
+test_that("the RMSEA of S-X2 follows from the statistic's definition", {
+  # group_data(): 1200 persons, six items, no sparse cells. df = number of score
+  # groups (5) - number of item parameters (2) = 3 and
+  # RMSEA = sqrt(max(0, X2 - df) / (df (N - 1))).
+  X <- as.matrix(group_data())
+  m <- fit_quiet(X, 1)
+  pars <- mirt::coef(m, simplify = TRUE)$items
+  x2 <- ref_s_x2(X, pars[, "a1"], pars[, "d"])
+  d <- itemfitPlot(m, fit_stats = "S_X2")$data
+  expect_equal(d$value, sqrt(pmax(0, x2 - 3) / (3 * 1199)), tolerance = 1e-2)
+  expect_equal(d$p, stats::pchisq(x2, 3, lower.tail = FALSE), tolerance = 1e-2)
+})
+
+test_that("items below alpha are highlighted", {
+  m <- test_model("Rasch")
+  d <- itemfitPlot(m, fit_stats = "S_X2")$data
+  # The boundary is strict: an item with p exactly alpha is not highlighted.
+  p <- itemfitPlot(m, fit_stats = "S_X2", alpha = sort(d$p)[3])
+  expect_equal(sum(grepl("<", p$data$significance)), 2)
+  drawn <- ggplot2::layer_data(p, which(vapply(
+    p$layers, function(l) inherits(l$geom, "GeomPoint"), logical(1)
+  )))
+  expect_equal(sum(drawn$colour == "#A3302F"), 2)
+})
+
+test_that("p-values are adjusted on request, and the caption says so", {
+  m <- test_model("Rasch")
+  raw <- itemfitPlot(m, fit_stats = "S_X2")
+  holm <- itemfitPlot(m, fit_stats = "S_X2", p.adjust = "holm")
+  expect_equal(holm$data$p, stats::p.adjust(raw$data$p, "holm"))
+  expect_match(raw$labels$caption, "not adjusted")
+  expect_match(holm$labels$caption, "are adjusted.*holm")
+})
+
+test_that("items without degrees of freedom are named, not dropped silently", {
+  # With 40 persons, the sparse cells of some graded items collapse to df = 0.
+  m <- fit_quiet(mirt::Science[1:40, ], 1)
+  expect_warning(p <- itemfitPlot(m, fit_stats = "S_X2"),
+                 "could not be computed for: Comfort, Future")
+  expect_equal(axis_labels(p, "l")[[1]], c("Benefit", "Future", "Work", "Comfort"))
+  # Three Rasch items leave no degrees of freedom at all.
+  m <- fit_quiet(mirt::expand.table(mirt::LSAT7)[, 1:3], 1, itemtype = "Rasch")
+  expect_error(itemfitPlot(m, fit_stats = "S_X2"), "too short for this statistic")
+})
+
+test_that("the title names the statistic unless it is set", {
+  m <- test_model("2PL")
+  expect_equal(itemfitPlot(m)$labels$title, "Item Infit and Outfit Statistics")
+  expect_equal(itemfitPlot(m, "S_X2")$labels$title, "Item Fit (S-X2)")
+  expect_equal(itemfitPlot(m, "S_X2", title = "T")$labels$title, "T")
+})
+
+test_that("alpha is validated", {
+  for (alpha in list(0, 1, NA, "a", c(.05, .01))) {
+    expect_error(itemfitPlot(test_model("2PL"), "S_X2", alpha = alpha),
+                 "`alpha` must be")
+  }
 })

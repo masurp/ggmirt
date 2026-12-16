@@ -241,13 +241,13 @@ different plot from the same numbers:
 
 p <- itemInfoPlot(mod)
 head(p$data)
-#>     item theta       info
-#> 1 Item.1 -4.00 0.09518534
-#> 2 Item.1 -3.99 0.09592165
-#> 3 Item.1 -3.98 0.09666180
-#> 4 Item.1 -3.97 0.09740577
-#> 5 Item.1 -3.96 0.09815356
-#> 6 Item.1 -3.95 0.09890515
+#>     item theta       info group
+#> 1 Item.1 -4.00 0.09518534   all
+#> 2 Item.1 -3.99 0.09592165   all
+#> 3 Item.1 -3.98 0.09666180   all
+#> 4 Item.1 -3.97 0.09740577   all
+#> 5 Item.1 -3.96 0.09815356   all
+#> 6 Item.1 -3.95 0.09890515   all
 ```
 
 ``` r

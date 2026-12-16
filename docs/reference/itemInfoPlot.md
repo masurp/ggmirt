@@ -12,7 +12,9 @@ itemInfoPlot(
   facet = FALSE,
   title = "Item Information Curves",
   theta_range = c(-4, 4),
-  legend = NULL
+  legend = NULL,
+  ci = FALSE,
+  ci_level = 0.95
 )
 ```
 
@@ -21,7 +23,9 @@ itemInfoPlot(
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - items:
 
@@ -47,7 +51,18 @@ itemInfoPlot(
 
   logical; whether to show the item legend when `facet = FALSE`.
   Defaults to showing it for up to eight items, that is, as long as the
-  items have distinct colors.
+  items have distinct colors. The legend of the groups in a
+  multiple-group model is always shown.
+
+- ci:
+
+  logical; if `TRUE`, draw pointwise confidence bands that show how
+  uncertain the curves are, given the standard errors of the item
+  parameters (delta method). Needs a model fitted with `SE = TRUE`.
+
+- ci_level:
+
+  confidence level, `.95` by default.
 
 ## Value
 
@@ -61,6 +76,15 @@ range covered by its thresholds), and the more it discriminates, the
 higher its curve. Items with low and flat curves contribute little to
 the test. Ideally, the peaks of the items are spread over the range of
 theta in which the test is supposed to measure.
+
+For multiple-group models, groups are distinguished by color if
+`facet = TRUE`, and by line type otherwise.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
 
 ## Examples
 

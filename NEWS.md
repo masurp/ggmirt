@@ -1,5 +1,52 @@
 # ggmirt (development version)
 
+## Multiple groups
+
+* `tracePlot()`, `itemInfoPlot()`, `testInfoPlot()`, `scaleCharPlot()`,
+  `conRelPlot()`, `itemDist()`, `personDist()`, `itemfitPlot()` and
+  `personfitPlot()` accept models fitted with `mirt::multipleGroup()` and show
+  the groups in different colors, line types or panels.
+* New function `difPlot()` shows how large differential item functioning is for
+  each item, with the effect sizes by Meade (2010).
+* New function `itemScorePlot()` draws the expected score on each item, for one
+  or several groups.
+* `itemfitPlot()` and `personfitPlot()` stop with an error for groups extracted
+  with `mirt::extract.group()` if the lowest response category is not 0, as
+  `mirt` returns wrong fit statistics for them. Previously, these wrong values
+  were plotted. Pass the full multiple-group model instead.
+
+## Model diagnostics
+
+* `tracePlot()` can add observed response proportions to the curves
+  (`empirical = TRUE`), which shows where an item misfits. Persons are weighted
+  by the posterior of their theta (Stone, 2000).
+* `itemfitPlot()` supports the fit statistics `"S_X2"`, `"X2"`, `"G2"` and
+  `"PV_Q1"`. It shows their RMSEA and highlights significantly misfitting
+  items, optionally with adjusted p-values (`alpha`, `p.adjust`).
+* New function `localDepPlot()` draws a heatmap of the residual associations
+  between items (Q3 or LD) to check for local dependence.
+
+## Confidence intervals
+
+* All plots of curves and item locations gain the arguments `ci` and `ci_level`
+  to show the uncertainty of the item parameters: `tracePlot()`,
+  `itemInfoPlot()`, `itemScorePlot()`, `testInfoPlot()`, `scaleCharPlot()`,
+  `conRelPlot()`, `itemDist()`, `itempersonMap()` and `summaryPlot()`. The model
+  needs to be fitted with `SE = TRUE`.
+
+## Documentation
+
+* New articles on the website: *Checking a model*, which also explains which item
+  fit statistic suits which model, *Understanding the uncertainty*, and *Methods
+  and formulas*. New tutorial *Multiple groups and DIF*.
+
+## Other changes
+
+* `personDist()` computes person estimates with mirt's default integration for
+  models with one or two dimensions, which is more exact than the quasi-Monte
+  Carlo integration used before. Estimates change slightly (by less than .05
+  in our test models).
+
 * New function `itemSurfacePlot()` draws item characteristic surfaces for
   multidimensional models: the probability of a response over two latent
   dimensions, in perspective. It replaces `mirt::itemplot()` for such models

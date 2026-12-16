@@ -34,7 +34,7 @@ devtools::install_github("masurp/ggmirt")
 
 ### Usage
 
-```{r, message=F, warning = F, fig.width=7, fig.height=6}
+```{r, message=F, warning = F, fig.width=9, fig.height=10, fig.alt="Summary plot of an IRT model: item-person map, test information, scale characteristic curve and conditional reliability, all with confidence intervals"}
 # Load packages
 library(mirt)
 library(ggmirt)
@@ -42,19 +42,21 @@ library(ggmirt)
 # Simulate some data
 data <- sim_irt(500, 8, seed = 123)
 
-# Run IRT model with mirt
-mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+# Run IRT model with mirt (SE = TRUE is needed for confidence intervals)
+mod <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
 
-# Plot item-person map
-itempersonMap(mod)
+# Plot a summary of the model
+summaryPlot(mod, ci = TRUE)
 ```
 
-All plots are `ggplot` objects, so they can be modified with the usual `ggplot2` functions. The package style is available as `theme_ggmirt()` for your own plots.
+`summaryPlot()` combines the most important plots in one figure. Each of them is also available on its own, along with plots for item and person fit, local dependence, and the comparison of groups (differential item functioning). See the [reference](https://masurp.github.io/ggmirt/reference/index.html) for all functions.
+
+Single plots are `ggplot` objects, so they can be modified with the usual `ggplot2` functions. The package style is available as `theme_ggmirt()` for your own plots.
 
 ### Where to go next
 
 - [Getting started](https://masurp.github.io/ggmirt/articles/ggmirt.html): the workflow from fitting a model to every plot in the package
-- [Articles](https://masurp.github.io/ggmirt/articles/index.html): tutorials for dichotomous, polytomous and multidimensional models and for building parallel tests, guides on reading and customizing the plots, and an [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
+- [Articles](https://masurp.github.io/ggmirt/articles/index.html): tutorials for dichotomous, polytomous, multidimensional and multiple-group models, for [checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html) and for building parallel tests, guides on reading and customizing the plots and on the methods behind them, and an [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
 - [Reference](https://masurp.github.io/ggmirt/reference/index.html): all functions with their arguments
 - [Changelog](https://masurp.github.io/ggmirt/news/index.html): what changed between versions
 

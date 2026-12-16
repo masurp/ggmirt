@@ -12,7 +12,9 @@ conRelPlot(
   model,
   theta_range = c(-4, 4),
   color = "#A3302F",
-  title = "Conditional Reliability"
+  title = "Conditional Reliability",
+  ci = FALSE,
+  ci_level = 0.95
 )
 ```
 
@@ -21,7 +23,9 @@ conRelPlot(
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - theta_range:
 
@@ -29,11 +33,22 @@ conRelPlot(
 
 - color:
 
-  color of the line.
+  color of the line. Ignored for multiple-group models, where color
+  distinguishes the groups.
 
 - title:
 
   title for the plot.
+
+- ci:
+
+  logical; if `TRUE`, draw pointwise confidence bands that show how
+  uncertain the curves are, given the standard errors of the item
+  parameters (delta method). Needs a model fitted with `SE = TRUE`.
+
+- ci_level:
+
+  confidence level, `.95` by default.
 
 ## Value
 
@@ -45,7 +60,15 @@ The curve shows the reliability of the test as a function of theta, on
 the familiar metric from 0 to 1. Unlike a single coefficient such as
 Cronbach's alpha, it shows for which people the test is reliable. Common
 benchmarks (e.g. .70 or .80) can be applied to find the range of theta
-in which the test is sufficiently reliable.
+in which the test is sufficiently reliable. For multiple-group models,
+there is one curve per group, based on the latent variance of that
+group.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
 
 ## Examples
 
@@ -59,6 +82,10 @@ library(ggmirt)
 data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 conRelPlot(mod)
-#> Warning: No fonts detected on your system. Using an empty font.
+
+
+# Confidence band (needs standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+conRelPlot(mod_se, ci = TRUE)
 
 ```

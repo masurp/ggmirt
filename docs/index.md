@@ -30,17 +30,27 @@ library(ggmirt)
 # Simulate some data
 data <- sim_irt(500, 8, seed = 123)
 
-# Run IRT model with mirt
-mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+# Run IRT model with mirt (SE = TRUE is needed for confidence intervals)
+mod <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
 
-# Plot item-person map
-itempersonMap(mod)
+# Plot a summary of the model
+summaryPlot(mod, ci = TRUE)
 ```
 
-![](reference/figures/README-unnamed-chunk-2-1.png)
+![Summary plot of an IRT model: item-person map, test information, scale
+characteristic curve and conditional reliability, all with confidence
+intervals](reference/figures/README-unnamed-chunk-2-1.png)
 
-All plots are `ggplot` objects, so they can be modified with the usual
-`ggplot2` functions. The package style is available as
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
+combines the most important plots in one figure. Each of them is also
+available on its own, along with plots for item and person fit, local
+dependence, and the comparison of groups (differential item
+functioning). See the
+[reference](https://masurp.github.io/ggmirt/reference/index.html) for
+all functions.
+
+Single plots are `ggplot` objects, so they can be modified with the
+usual `ggplot2` functions. The package style is available as
 [`theme_ggmirt()`](https://masurp.github.io/ggmirt/reference/theme_ggmirt.md)
 for your own plots.
 
@@ -50,9 +60,12 @@ for your own plots.
   started](https://masurp.github.io/ggmirt/articles/ggmirt.html): the
   workflow from fitting a model to every plot in the package
 - [Articles](https://masurp.github.io/ggmirt/articles/index.html):
-  tutorials for dichotomous, polytomous and multidimensional models and
-  for building parallel tests, guides on reading and customizing the
-  plots, and an [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
+  tutorials for dichotomous, polytomous, multidimensional and
+  multiple-group models, for [checking a
+  model](https://masurp.github.io/ggmirt/articles/checking-models.html)
+  and for building parallel tests, guides on reading and customizing the
+  plots and on the methods behind them, and an
+  [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
 - [Reference](https://masurp.github.io/ggmirt/reference/index.html): all
   functions with their arguments
 - [Changelog](https://masurp.github.io/ggmirt/news/index.html): what
@@ -66,7 +79,7 @@ citation("ggmirt")
 #> To cite ggmirt in publications use:
 #> 
 #>   Masur P (2026). _ggmirt: Plotting functions to extend 'mirt' for IRT
-#>   analyses_. R package version 0.2.0,
+#>   analyses_. R package version 0.2.0.9000,
 #>   <https://masurp.github.io/ggmirt/>.
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -75,7 +88,7 @@ citation("ggmirt")
 #>     title = {ggmirt: Plotting functions to extend 'mirt' for IRT analyses},
 #>     author = {Philipp K. Masur},
 #>     year = {2026},
-#>     note = {R package version 0.2.0},
+#>     note = {R package version 0.2.0.9000},
 #>     url = {https://masurp.github.io/ggmirt/},
 #>   }
 #> 

@@ -9,31 +9,46 @@ itemfitPlot(
   fit_stats = "infit",
   color = "#A3302F",
   shape = 17,
-  title = "Item Infit and Outfit Statistics",
+  title = NULL,
+  alpha = 0.05,
+  p.adjust = "none",
   ...
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
-\item{fit_stats}{fit statistic passed to \code{mirt::itemfit()}. Only \code{"infit"}
-is currently supported for plotting.}
+\item{fit_stats}{fit statistic passed to \code{mirt::itemfit()}: \code{"infit"}
+(default; infit and outfit), \code{"S_X2"} (Orlando & Thissen, 2000), \code{"X2"},
+\code{"G2"} or \code{"PV_Q1"}.}
 
-\item{color}{color of the item points.}
+\item{color}{color of the item points. For all statistics other than
+\code{"infit"}, color of the significantly misfitting items; the others are grey.}
 
 \item{shape}{shape of the item points.}
 
-\item{title}{title for the plot.}
+\item{title}{title for the plot. Depends on \code{fit_stats} by default.}
 
-\item{...}{further arguments passed to \code{mirt::itemfit()}.}
+\item{alpha}{significance level below which an item is highlighted as
+misfitting. Ignored for \code{"infit"}.}
+
+\item{p.adjust}{method used to adjust the p-values for the number of items,
+e.g. \code{"fdr"} or \code{"holm"}, see \code{\link[stats:p.adjust]{stats::p.adjust()}}. \code{"none"} by default, as
+in \code{mirt::itemfit()}. Ignored for \code{"infit"}.}
+
+\item{...}{further arguments passed to \code{mirt::itemfit()}, e.g.
+\code{na.rm = TRUE}, which \code{"S_X2"} needs if there are missing responses.}
 }
 \value{
 a ggplot object.
 }
 \description{
-Takes a fitted mirt model and plots item infit and outfit mean-square
-statistics, computed with \code{mirt::itemfit()}. Items with values between 0.5
-and 1.5 are considered productive for measurement (Linacre, 2002).
+Takes a fitted mirt model and plots item fit statistics computed with
+\code{mirt::itemfit()}: either infit and outfit mean-squares, or the RMSEA of a
+chi-square type statistic such as S-X2, with significantly misfitting items
+highlighted. Infit and outfit stem from the Rasch tradition; S-X2 is the more
+common choice for 2PL, 3PL, graded and similar models.
 }
 \section{How to read this plot}{
 
@@ -44,7 +59,43 @@ is the more serious problem, as it degrades the measurement. Values below 1
 indicate responses that are more predictable than expected (overfit), which
 makes an item somewhat redundant. Outfit is sensitive to unexpected
 responses of persons far from the item's location, infit to those of
-persons close to it.
+persons close to it. Values between 0.5 and 1.5 are considered productive
+for measurement (Linacre, 2002).
+
+The other statistics compare the observed and expected frequencies of the
+responses across groups of persons. The plot shows the RMSEA, which puts the
+size of the misfit on a scale that is comparable across items with different
+degrees of freedom; 0 means no misfit beyond sampling error. Highlighted
+items deviate significantly from the model. In large samples even trivial
+deviations become significant, so consider size and significance together.
+To see where an item misfits, use \code{tracePlot(model, empirical = TRUE)}.
+}
+
+\section{Which statistic to use}{
+
+\tabular{ll}{
+\strong{Model or situation} \tab \strong{Typical choice} \cr
+Rasch, partial credit \tab \code{"infit"}; \code{"S_X2"} for a test \cr
+2PL, 3PL \tab \code{"S_X2"} \cr
+Graded, generalized partial credit \tab \code{"S_X2"} \cr
+Nominal \tab \code{"PV_Q1"} \cr
+Multidimensional \tab \code{"S_X2"} or \code{"infit"}; others not available \cr
+Missing responses \tab \code{"PV_Q1"} or \code{"infit"}; \code{"S_X2"} only with \code{na.rm = TRUE}
+}
+
+Avoid \code{"X2"} and \code{"G2"} in short tests: they treat the estimated theta as
+known and flag nearly every item even if the model is correct. \code{"PV_Q1"} is
+conservative and uses random draws, so call \code{set.seed()} first. Infit and
+outfit say little about models that estimate a discrimination for each item.
+The article
+\href{https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic}{Checking a model}
+explains the reasons.
+}
+
+\section{Multiple groups}{
+
+For multiple-group models, the fit in each group is shown in its own row of
+panels.
 }
 
 \examples{
@@ -55,9 +106,17 @@ data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 itemfitPlot(mod)
 
+# S-X2 with p-values adjusted for the number of items
+itemfitPlot(mod, fit_stats = "S_X2", p.adjust = "fdr")
+
 }
 \references{
 \itemize{
 \item Linacre JM. (2002). What do Infit and Outfit, Mean-square and Standardized mean? Rasch Measurement Transactions, 16(2), p.878. https://www.rasch.org/rmt/rmt162f.htm
+\item Orlando M, Thissen D. (2000). Likelihood-based item-fit indices for dichotomous item response theory models. Applied Psychological Measurement, 24(1), 50-64.
 }
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/checking-models.html}{Checking a model} for a
+worked example of all checks.
 }

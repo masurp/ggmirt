@@ -15,7 +15,9 @@ scaleCharPlot(
   model,
   theta_range = c(-4, 4),
   color = "#A3302F",
-  title = "Scale Characteristic Curve"
+  title = "Scale Characteristic Curve",
+  ci = FALSE,
+  ci_level = 0.95
 )
 ```
 
@@ -24,7 +26,9 @@ scaleCharPlot(
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - theta_range:
 
@@ -32,11 +36,22 @@ scaleCharPlot(
 
 - color:
 
-  color of the line.
+  color of the line. Ignored for multiple-group models, where color
+  distinguishes the groups.
 
 - title:
 
   title for the plot.
+
+- ci:
+
+  logical; if `TRUE`, draw pointwise confidence bands that show how
+  uncertain the curves are, given the standard errors of the item
+  parameters (delta method). Needs a model fitted with `SE = TRUE`.
+
+- ci_level:
+
+  confidence level, `.95` by default.
 
 ## Value
 
@@ -51,6 +66,17 @@ in the sum score, so the sum score distinguishes well between people.
 Where it is flat (typically at the extremes), people with different
 values of theta obtain nearly the same sum score.
 
+For a multiple-group model, the distance between the curves shows how
+much differential item functioning adds up across the test: people with
+the same theta, but from different groups, are expected to obtain
+different sum scores wherever the curves diverge.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
+
 ## Examples
 
 ``` r
@@ -60,5 +86,10 @@ library(ggmirt)
 data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 scaleCharPlot(mod)
+
+
+# Confidence band (needs standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+scaleCharPlot(mod_se, ci = TRUE)
 
 ```

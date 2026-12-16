@@ -195,17 +195,44 @@ third item is just below 0.5. Values below 1 mean that the responses are
 more predictable than the model expects (overfit), which makes an item
 somewhat redundant but does not distort the measurement.
 
+Infit and outfit stem from the Rasch tradition. For the 2PL model, the
+S-X2 statistic is the more common choice. The plot shows the size of the
+misfit and highlights items with a significant deviation:
+
+``` r
+
+itemfitPlot(fit_2pl, fit_stats = "S_X2", p.adjust = "fdr")
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-12-1.png)
+
+The second item deviates significantly from the 2PL model. This is in
+line with the 3PL model above, which suggested a lower asymptote for
+this item only. `tracePlot(fit_2pl, empirical = TRUE)` can be used to
+look at the deviation in detail.
+
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+checks whether pairs of items have more in common than the latent trait
+explains. No pair is outlined, so there is no sign of local dependence.
+Note that with only five items, such residuals carry little information:
+
+``` r
+
+localDepPlot(fit_2pl)
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-13-1.png)
+
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
-shows the same statistics for persons, in standardized form, and
-highlights those whose response patterns the model does not describe
-well:
+shows infit and outfit for persons, in standardized form, and highlights
+those whose response patterns the model does not describe well:
 
 ``` r
 
 personfitPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-12-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-14-1.png)
 
 Fewer than 1% of the respondents lie outside the cut-offs, which is less
 than the 5% we would expect by chance alone.
@@ -222,7 +249,7 @@ ability:
 itempersonMap(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-13-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-15-1.png)
 
 The item characteristic curves were already shown above in one panel. By
 default,
@@ -235,7 +262,7 @@ many items:
 tracePlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-14-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-16-1.png)
 
 The item information curves follow from these parameters. An item is
 most informative around its difficulty, and the more it discriminates,
@@ -246,7 +273,7 @@ the higher the peak:
 itemInfoPlot(fit_2pl, facet = FALSE)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-15-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-17-1.png)
 
 The test information curve adds the items up. In line with the
 item-person map, the test measures most precisely below the average, and
@@ -257,7 +284,7 @@ the standard error rises quickly for higher values of theta:
 testInfoPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-16-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-18-1.png)
 
 The conditional reliability curve shows the same pattern on a metric
 from 0 to 1. With only five items, reliability remains modest across the
@@ -268,7 +295,7 @@ whole scale:
 conRelPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-17-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-19-1.png)
 
 Finally, the scale characteristic curve relates theta to the expected
 number of correct responses. An average person (theta = 0) is expected
@@ -280,7 +307,7 @@ easy:
 scaleCharPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-18-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-20-1.png)
 
 [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
 collects the most important of these plots in one figure:
@@ -290,7 +317,7 @@ collects the most important of these plots in one figure:
 summaryPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-19-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-21-1.png)
 
 ## Where to go next
 

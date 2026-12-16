@@ -45,14 +45,18 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="articles/faq.html">FAQ</a></li>
   </ul>
 </li>
@@ -97,13 +101,14 @@
 <span><span class="co"># Simulate some data</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/sim_irt.html">sim_irt</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">123</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Run IRT model with mirt</span></span>
-<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co"># Run IRT model with mirt (SE = TRUE is needed for confidence intervals)</span></span>
+<span><span class="va">mod</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Plot item-person map</span></span>
-<span><span class="fu"><a href="reference/itempersonMap.html">itempersonMap</a></span><span class="op">(</span><span class="va">mod</span><span class="op">)</span></span></code></pre></div>
-<p><img src="reference/figures/README-unnamed-chunk-2-1.png" alt="" width="100%"></p>
-<p>All plots are <code>ggplot</code> objects, so they can be modified with the usual <code>ggplot2</code> functions. The package style is available as <code><a href="reference/theme_ggmirt.html">theme_ggmirt()</a></code> for your own plots.</p>
+<span><span class="co"># Plot a summary of the model</span></span>
+<span><span class="fu"><a href="reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">mod</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="reference/figures/README-unnamed-chunk-2-1.png" alt="Summary plot of an IRT model: item-person map, test information, scale characteristic curve and conditional reliability, all with confidence intervals" width="100%"></p>
+<p><code><a href="reference/summaryPlot.html">summaryPlot()</a></code> combines the most important plots in one figure. Each of them is also available on its own, along with plots for item and person fit, local dependence, and the comparison of groups (differential item functioning). See the <a href="https://masurp.github.io/ggmirt/reference/index.html">reference</a> for all functions.</p>
+<p>Single plots are <code>ggplot</code> objects, so they can be modified with the usual <code>ggplot2</code> functions. The package style is available as <code><a href="reference/theme_ggmirt.html">theme_ggmirt()</a></code> for your own plots.</p>
 </div>
 <div class="section level3">
 <h3 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -112,7 +117,7 @@
 <li>
 <a href="https://masurp.github.io/ggmirt/articles/ggmirt.html">Getting started</a>: the workflow from fitting a model to every plot in the package</li>
 <li>
-<a href="https://masurp.github.io/ggmirt/articles/index.html">Articles</a>: tutorials for dichotomous, polytomous and multidimensional models and for building parallel tests, guides on reading and customizing the plots, and an <a href="https://masurp.github.io/ggmirt/articles/faq.html">FAQ</a>
+<a href="https://masurp.github.io/ggmirt/articles/index.html">Articles</a>: tutorials for dichotomous, polytomous, multidimensional and multiple-group models, for <a href="https://masurp.github.io/ggmirt/articles/checking-models.html">checking a model</a> and for building parallel tests, guides on reading and customizing the plots and on the methods behind them, and an <a href="https://masurp.github.io/ggmirt/articles/faq.html">FAQ</a>
 </li>
 <li>
 <a href="https://masurp.github.io/ggmirt/reference/index.html">Reference</a>: all functions with their arguments</li>
@@ -128,7 +133,7 @@
 <span><span class="co">#&gt; To cite ggmirt in publications use:</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Masur P (2026). _ggmirt: Plotting functions to extend 'mirt' for IRT</span></span>
-<span><span class="co">#&gt;   analyses_. R package version 0.2.0,</span></span>
+<span><span class="co">#&gt;   analyses_. R package version 0.2.0.9000,</span></span>
 <span><span class="co">#&gt;   &lt;https://masurp.github.io/ggmirt/&gt;.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; A BibTeX entry for LaTeX users is</span></span>
@@ -137,7 +142,7 @@
 <span><span class="co">#&gt;     title = {ggmirt: Plotting functions to extend 'mirt' for IRT analyses},</span></span>
 <span><span class="co">#&gt;     author = {Philipp K. Masur},</span></span>
 <span><span class="co">#&gt;     year = {2026},</span></span>
-<span><span class="co">#&gt;     note = {R package version 0.2.0},</span></span>
+<span><span class="co">#&gt;     note = {R package version 0.2.0.9000},</span></span>
 <span><span class="co">#&gt;     url = {https://masurp.github.io/ggmirt/},</span></span>
 <span><span class="co">#&gt;   }</span></span>
 <span><span class="co">#&gt; </span></span>

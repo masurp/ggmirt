@@ -30,14 +30,18 @@ categories distinguished by color."><meta property="og:image" content="https://m
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -74,7 +78,11 @@ categories distinguished by color.</p>
 <span>  title <span class="op">=</span> <span class="st">"Item Characteristic Curves"</span>,</span>
 <span>  n.answers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  facet <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  legend <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  legend <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  ci <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  ci_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
+<span>  empirical <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  points <span class="op">=</span> <span class="fl">10</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -83,7 +91,8 @@ categories distinguished by color.</p>
 
 
 <dl><dt id="arg-model">model<a class="anchor" aria-label="anchor" href="#arg-model"></a></dt>
-<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>.</p></dd>
+<dd><p>an object of class <code>SingleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code>, or
+of class <code>MultipleGroupClass</code> returned by <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code>.</p></dd>
 
 
 <dt id="arg-items">items<a class="anchor" aria-label="anchor" href="#arg-items"></a></dt>
@@ -114,7 +123,30 @@ drawn in grey; select items with <code>items</code> or use <code>facet = TRUE</c
 <dd><p>logical; whether to show the color legend. Defaults to
 showing it when the colors encode response categories, or when they
 encode up to eight items (<code>facet = FALSE</code>), that is, as long as the items
-have distinct colors.</p></dd>
+have distinct colors. The legend of the groups in a multiple-group model
+is always shown.</p></dd>
+
+
+<dt id="arg-ci">ci<a class="anchor" aria-label="anchor" href="#arg-ci"></a></dt>
+<dd><p>logical; if <code>TRUE</code>, draw pointwise confidence bands that show how
+uncertain the curves are, given the standard errors of the item
+parameters (delta method). Needs a model fitted with <code>SE = TRUE</code>.</p></dd>
+
+
+<dt id="arg-ci-level">ci_level<a class="anchor" aria-label="anchor" href="#arg-ci-level"></a></dt>
+<dd><p>confidence level, <code>.95</code> by default.</p></dd>
+
+
+<dt id="arg-empirical">empirical<a class="anchor" aria-label="anchor" href="#arg-empirical"></a></dt>
+<dd><p>logical; if <code>TRUE</code>, add the observed response proportions,
+so that they can be compared with the curves, with confidence intervals
+at <code>ci_level</code>. As theta is not observed, every person counts toward each
+point with the posterior density of their theta at that point (Stone,
+2000). The points cover the latent mean plus/minus two standard deviations.</p></dd>
+
+
+<dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
+<dd><p>number of points per curve for <code>empirical = TRUE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -143,6 +175,31 @@ one curve per response category. Ideally, each category is the most likely
 response in some range of theta. A category whose curve is never the
 highest is rarely the best description of a person and may be merged with
 a neighboring category.</p>
+<p>With <code>empirical = TRUE</code>, the points lie on the curves, apart from sampling
+error, if the model is correct. Points that depart from a curve
+systematically, e.g. because they rise less steeply or level off above zero,
+show where and how the item misfits. Where a person is located on theta is
+itself inferred with the model, which pulls the points toward the curves. The
+shorter the test, the stronger this effect: with only a handful of items,
+points close to the curves are no proof of a good fit. Neighboring points are
+based on largely the same persons and are therefore not independent. See
+<code><a href="itemfitPlot.html">itemfitPlot()</a></code> for fit statistics.</p>
+<p>For multiple-group models, items whose curves differ between the groups show
+differential item functioning. Groups are distinguished by color if all items
+are dichotomous and have their own panel, and by line type otherwise.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
+    <p>Stone CA. (2000). Monte Carlo based null distribution for an
+alternative goodness-of-fit test statistic in IRT models. Journal of
+Educational Measurement, 37(1), 58-75.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><a href="https://masurp.github.io/ggmirt/articles/uncertainty.html">Understanding the uncertainty</a>
+explains what the confidence intervals include and what they leave out.</p>
+<p><a href="https://masurp.github.io/ggmirt/articles/checking-models.html">Checking a model</a> for a
+worked example of all checks.</p></div>
     </div>
 
     <div class="section level2">
@@ -165,6 +222,19 @@ a neighboring category.</p>
 <span class="r-plt img"><img src="tracePlot-3.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">tracePlot</span><span class="op">(</span><span class="va">mod_grm</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Comfort"</span>, <span class="st">"Work"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="tracePlot-4.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Observed proportions and confidence bands</span></span></span>
+<span class="r-in"><span><span class="va">mod_se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, SE <span class="op">=</span> <span class="cn">TRUE</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">tracePlot</span><span class="op">(</span><span class="va">mod_se</span>, empirical <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="tracePlot-5.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">tracePlot</span><span class="op">(</span><span class="va">mod_se</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="tracePlot-6.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Multiple groups</span></span></span>
+<span class="r-in"><span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">mod_mg</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, group <span class="op">=</span> <span class="va">group</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">tracePlot</span><span class="op">(</span><span class="va">mod_mg</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="tracePlot-7.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

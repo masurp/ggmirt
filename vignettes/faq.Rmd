@@ -31,10 +31,11 @@ data <- expand.table(LSAT7)
 
 ### Which models can I plot?
 
-Any model fitted with `mirt::mirt()` that has one latent trait, with any item type. Three groups of plots have additional requirements:
+Any model fitted with `mirt::mirt()` or `mirt::multipleGroup()` that has one latent trait, with any item type. Some groups of plots have additional requirements:
 
 - `itemDist()`, `itempersonMap()` and `summaryPlot()` need item locations. They do not work for nominal items and for the item types `"grsm"` and `"sequential"` (see below).
-- For models with several latent traits, only `personDist()`, `itemfitPlot()` and `personfitPlot()` are available.
+- For models with several latent traits, only `personDist()`, `itemfitPlot()`, `personfitPlot()`, `localDepPlot()` and `itemSurfacePlot()` are available.
+- `difPlot()` needs a model with several groups, fitted with `multipleGroup()`.
 
 The table in [Getting started](ggmirt.html#which-function-works-for-which-model) gives the full overview.
 
@@ -65,16 +66,33 @@ All curve-based plots, such as `tracePlot()` and `testInfoPlot()`, work for thes
 
 ### Can I plot multiple-group models?
 
-Not directly. The functions expect a single-group model and stop with an error for models fitted with `multipleGroup()`. You can, however, extract each group with `extract.group()` and plot it on its own:
+Yes. Most functions accept models fitted with `multipleGroup()` and show the groups in different colors, line types or panels. `difPlot()` summarizes how much the items differ between the groups. See the tutorial on [multiple groups](multiple-groups.html).
 
 ```{r, fig.height=3.5}
 set.seed(2)
 group <- sample(rep(c("A", "B"), each = 500))
 mod_groups <- multipleGroup(data, 1, group = group, verbose = FALSE)
 
-group_a <- extract.group(mod_groups, "A")
-tracePlot(group_a, title = "Group A")
+tracePlot(mod_groups)
 ```
+
+Only `itempersonMap()`, `summaryPlot()` and `testInfoCompare()` need a single group. For these, extract one with `extract.group(mod_groups, "A")`.
+
+### Why does `itemfitPlot()` stop for a group taken from a multiple-group model?
+
+Because the values would be wrong. For a model returned by `extract.group()`, `mirt` (as of version 1.45) computes incorrect LD residuals and, if the lowest response category of the items is not 0, also incorrect infit, outfit and person fit statistics. For the full multiple-group model, all of them are correct, so pass that model to `itemfitPlot()`, `personfitPlot()` or `localDepPlot()` instead. If you computed such statistics for extracted groups with `mirt` directly or with an earlier version of `ggmirt`, check them again.
+
+### Why do I need `SE = TRUE` for confidence intervals?
+
+`ci = TRUE` is based on the standard errors of the item parameters, which `mirt()` does not compute by default because it takes additional time. Refit the model with `SE = TRUE`. The estimates themselves do not change.
+
+### Which item fit statistic should I use?
+
+As a rule of thumb: infit and outfit (the default of `itemfitPlot()`) for Rasch and partial credit models, `"S_X2"` for 2PL, 3PL, graded and generalized partial credit models. Avoid `"X2"` and `"G2"` in short tests, where they flag nearly every item. The section [Which item fit statistic?](https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic) explains the differences and covers nominal and multidimensional models, multiple groups and missing data.
+
+### Two confidence intervals overlap. Are the items equally difficult?
+
+Not necessarily. Two estimates can differ significantly although their 95% intervals overlap. See [Understanding the uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html#overlapping-intervals-are-not-a-test).
 
 ### Can I use models from other packages, such as `TAM`, `ltm` or `eRm`?
 
@@ -94,6 +112,8 @@ data_missing[sample(length(data_missing), 250)] <- NA
 mod_missing <- mirt(data_missing, 1, verbose = FALSE)
 itemfitPlot(mod_missing)
 ```
+
+The exception is S-X2, which needs complete data. `itemfitPlot(mod_missing, fit_stats = "S_X2", na.rm = TRUE)` leaves out everyone with a missing response.
 
 Keep in mind that this approach assumes that the responses are missing at random. Persons with few responses also have imprecise estimates, which shows in `personDist()` as estimates that are pulled toward the mean.
 

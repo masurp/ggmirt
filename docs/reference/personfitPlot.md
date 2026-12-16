@@ -18,7 +18,9 @@ personfitPlot(model, std = TRUE, title = "Person Infit and Outfit Statistics")
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - std:
 
@@ -49,6 +51,12 @@ does not hold for a part of the sample.
 - Linacre JM. (2002). What do Infit and Outfit, Mean-square and
   Standardized mean? Rasch Measurement Transactions, 16(2), p.878.
   https://www.rasch.org/rmt/rmt162f.htm
+
+## See also
+
+[Checking a
+model](https://masurp.github.io/ggmirt/articles/checking-models.html)
+for a worked example of all checks.
 
 ## Examples
 

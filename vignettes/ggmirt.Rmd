@@ -148,6 +148,20 @@ scaleCharPlot(mod)
 itemfitPlot(mod)
 ```
 
+For 2PL and polytomous models, the S-X2 statistic is the more common choice. It comes with a significance test:
+
+```{r, fig.height=3.5}
+itemfitPlot(mod, fit_stats = "S_X2")
+```
+
+To see where an item deviates from the model, add the observed proportions to the curves with `tracePlot(mod, empirical = TRUE)`.
+
+`localDepPlot()` checks the assumption that the items have nothing in common beyond the latent trait. Outlined pairs of items would be suspicious:
+
+```{r, fig.height=5}
+localDepPlot(mod)
+```
+
 `personfitPlot()` shows the distribution of the corresponding statistics across persons and highlights response patterns that do not align with the model. A small share of misfitting persons (around 5%) is to be expected.
 
 ```{r}
@@ -160,6 +174,15 @@ personfitPlot(mod)
 
 ```{r, fig.width=7, fig.height=9}
 summaryPlot(mod)
+```
+
+### Confidence intervals
+
+If the model was fitted with `SE = TRUE`, all curves and item locations can be drawn with confidence intervals:
+
+```{r}
+mod_se <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
+tracePlot(mod_se, ci = TRUE)
 ```
 
 ### Comparing two models
@@ -193,24 +216,31 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 
 ## Which function works for which model?
 
-| Function | Dichotomous | Ordered polytomous | Nominal | Multidimensional |
-|:--|:-:|:-:|:-:|:-:|
-| `tracePlot()`, `itemInfoPlot()` | yes | yes | yes | no |
-| `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()`, `testInfoCompare()` | yes | yes | yes | no |
-| `itemDist()`, `itempersonMap()`, `summaryPlot()` | yes | yes | no | no |
-| `personDist()`, `itemfitPlot()`, `personfitPlot()` | yes | yes | yes | yes |
-| `itemSurfacePlot()` | no | no | no | yes |
+| Function | Dichotomous | Ordered polytomous | Nominal | Multidimensional | Multiple groups |
+|:--|:-:|:-:|:-:|:-:|:-:|
+| `tracePlot()`, `itemInfoPlot()`, `itemScorePlot()` | yes | yes | yes | no | yes |
+| `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()` | yes | yes | yes | no | yes |
+| `testInfoCompare()` | yes | yes | yes | no | no |
+| `itemDist()` | yes | yes | no | no | yes |
+| `itempersonMap()`, `summaryPlot()` | yes | yes | no | no | no |
+| `personDist()`, `itemfitPlot()`, `personfitPlot()`, `localDepPlot()` | yes | yes | yes | yes | yes |
+| `itemSurfacePlot()` | no | no | no | yes | no |
+| `difPlot()` | yes | yes | yes | no | only |
 
-Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based plots in the third row need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. `itemSurfacePlot()` is the counterpart of `tracePlot()` for multidimensional models and works for all of their item types. In all unsupported cases, the function stops with an error that explains why.
+Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based plots (`itemDist()`, `itempersonMap()`, `summaryPlot()`) need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. `itemSurfacePlot()` is the counterpart of `tracePlot()` for multidimensional models and works for all of their item types. In all unsupported cases, the function stops with an error that explains why.
 
 ## Where to go next
 
 - [Dichotomous models](dichotomous-models.html): choosing between the Rasch, 2PL and 3PL model on real data
 - [Polytomous models](polytomous-models.html): graded response, partial credit, nominal and mixed models
 - [Multidimensional models](multidimensional-models.html): what `ggmirt` supports for models with several factors
+- [Multiple groups and DIF](multiple-groups.html): finding items that work differently between groups
 - [Parallel tests](parallel-tests.html): splitting an item pool into two comparable test forms
+- [Checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html): finding out whether and where a model misfits, and which item fit statistic to use
 - [Reading the plots](interpreting-plots.html): what a good and a problematic pattern looks like in each plot
 - [Customizing plots](customizing-plots.html): labels, colors, themes, combining and exporting plots
+- [Understanding the uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html): what the confidence intervals mean
+- [Methods and formulas](https://masurp.github.io/ggmirt/articles/methods.html): how everything is computed
 - [FAQ](faq.html): non-converged models, missing data, unsupported item types and other common questions
 - The [reference](../reference/index.html) lists all functions with their arguments.
 

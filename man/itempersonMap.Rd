@@ -14,7 +14,9 @@ itempersonMap(
   shape = 17,
   size = 2.5,
   theme = theme_ggmirt(),
-  ...
+  ...,
+  ci = FALSE,
+  ci_level = 0.95
 )
 }
 \arguments{
@@ -43,6 +45,9 @@ polytomous items, thresholds are colored automatically.}
 \code{\link[=theme_ggmirt]{theme_ggmirt()}}.}
 
 \item{...}{further arguments passed to \code{\link[=itemDist]{itemDist()}}, e.g. \code{colors}.}
+
+\item{ci, ci_level}{whether to draw confidence intervals around the item
+locations, and their level; see \code{\link[=itemDist]{itemDist()}}.}
 }
 \value{
 a plot grid as returned by \code{cowplot::plot_grid()}.
@@ -74,4 +79,8 @@ itempersonMap(mod)
 mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 itempersonMap(mod_grm)
 
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

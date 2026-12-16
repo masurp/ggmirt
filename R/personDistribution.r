@@ -2,9 +2,11 @@
 #'
 #' Visualizes the distribution of estimated person ability (theta) parameters
 #' from a fitted mirt model. Works with both unidimensional and multidimensional
-#' models. For multidimensional models, each dimension gets its own panel.
+#' models. Each dimension of a multidimensional model and each group of a
+#' multiple-group model gets its own panel.
 #'
-#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`, or
+#'   of class `MultipleGroupClass` returned by `multipleGroup()`.
 #' @param theta_range numeric vector of length 2 specifying the x-axis range
 #'   (default: `c(-4, 4)`).
 #' @param density logical; if `TRUE`, a smoothed density curve is plotted
@@ -40,24 +42,30 @@ personDist <- function(model,
                        bins = 35,
                        title = "Person Parameter Distribution") {
 
-  check_model(model, unidimensional = FALSE)
+  check_model(model, unidimensional = FALSE, groups = TRUE)
   theta_grid(theta_range)  # validates the range
 
-  person_params_raw <- mirt::fscores(model, QMC = TRUE)
-  multidim <- ncol(person_params_raw) > 1
+  persons <- person_data(model)
+  multidim <- ncol(persons$theta) > 1
+  grouped <- is_multigroup(model)
 
-  person_params <- as.data.frame(person_params_raw) |>
+  person_params <- as.data.frame(persons$theta) |>
+    dplyr::mutate(group = persons$group) |>
     tidyr::pivot_longer(
-      cols = dplyr::everything(),
+      cols = !"group",
       names_to = "dimension",
       values_to = "value"
     )
 
   p <- ggplot2::ggplot(person_params, ggplot2::aes(x = .data[["value"]]))
 
-  # Dimensions of multidimensional models are shown in separate panels rather
-  # than stacked, so bar heights are not summed.
-  if (multidim) {
+  # Dimensions and groups are shown in separate panels rather than stacked, so
+  # bar heights are not summed.
+  if (multidim && grouped) {
+    p <- p + ggplot2::facet_grid(group ~ dimension)
+  } else if (grouped) {
+    p <- p + ggplot2::facet_wrap(~group, ncol = 1)
+  } else if (multidim) {
     p <- p + ggplot2::facet_wrap(~dimension, ncol = 1)
   }
 

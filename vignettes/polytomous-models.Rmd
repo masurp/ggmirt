@@ -42,7 +42,7 @@ head(Science)
 ## Fitting a graded response model
 
 ```{r}
-fit <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+fit <- mirt(Science, 1, itemtype = "graded", SE = TRUE, verbose = FALSE)
 coef(fit, IRTpars = TRUE, simplify = TRUE)$items
 ```
 
@@ -80,6 +80,20 @@ personfitPlot(fit)
 
 All items lie within the range of 0.5 to 1.5. The item `Future` has the lowest values, which means that its responses are more predictable than the model expects. This goes along with its high discrimination.
 
+Infit and outfit say little about models that estimate a discrimination for each item. S-X2 is the more common choice (see [Which item fit statistic?](https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic)):
+
+```{r, fig.height=3.5}
+itemfitPlot(fit, fit_stats = "S_X2", p.adjust = "fdr")
+```
+
+No item deviates significantly, so the single items do not explain the poor overall fit. `localDepPlot()` looks at pairs of items instead:
+
+```{r, fig.height=4.5}
+localDepPlot(fit)
+```
+
+`Comfort` and `Benefit` are more strongly related than the other pairs. They may share more than the general attitude, and the next step would be to compare their wording. With four items, the residual correlations are strongly negative on average, and the comparison with the mean is only a rough guide. It nevertheless shows where to look first.
+
 ## Visualizing the model
 
 For polytomous items, `tracePlot()` draws one curve per response category. The lowest category is most likely for low values of theta and the highest category for high values. The categories in between each have a region in which they are the most likely response, if the item works well:
@@ -89,6 +103,22 @@ tracePlot(fit)
 ```
 
 Two things can be read from this plot. First, the item `Future` separates its categories most sharply, in line with its high discrimination. Second, the first category of `Comfort` is hardly ever the most likely response within the plotted range, as very few people chose it.
+
+With `empirical = TRUE`, the plot adds the observed proportions of each category. Points that depart from their curve show which category does not behave as the model expects:
+
+```{r, fig.height=5.5}
+tracePlot(fit, empirical = TRUE)
+```
+
+The points mostly follow the curves, in line with the S-X2 statistics.
+
+Category curves become hard to read when there are many categories or items. `itemScorePlot()` reduces each item to one curve, the expected score. With `ci = TRUE`, which needs a model fitted with `SE = TRUE`, it also shows how uncertain the curve is:
+
+```{r, fig.height=5}
+itemScorePlot(fit, ci = TRUE)
+```
+
+The steeper the curve, the better the item distinguishes between people in this region. `Future` is the steepest, and `Comfort` the flattest: even people with very low values are expected to score close to 2 on it. The wide band on the left shows that there are few observations in this range.
 
 `itemDist()` shows all thresholds of an item, from light (lowest) to dark (highest):
 
@@ -188,6 +218,7 @@ itemDist(fit_mixed)
 
 - [Dichotomous models](dichotomous-models.html) explains model comparison and the individual plots in more detail.
 - [Multidimensional models](multidimensional-models.html) covers models with several factors.
+- [Checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html) goes through all checks of model fit in order.
 
 ## References
 

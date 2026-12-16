@@ -7,7 +7,8 @@
 personfitPlot(model, std = TRUE, title = "Person Infit and Outfit Statistics")
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
 \item{std}{logical; if \code{TRUE} (default), standardized (z) infit and outfit
 statistics are shown with cut-offs at +/-1.96. If \code{FALSE}, mean-square
@@ -49,4 +50,8 @@ personfitPlot(mod, std = FALSE)
 \itemize{
 \item Linacre JM. (2002). What do Infit and Outfit, Mean-square and Standardized mean? Rasch Measurement Transactions, 16(2), p.878. https://www.rasch.org/rmt/rmt162f.htm
 }
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/checking-models.html}{Checking a model} for a
+worked example of all checks.
 }

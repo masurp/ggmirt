@@ -15,7 +15,9 @@ itemDist(
   theta_range = c(-4, 4),
   title = "Item Difficulty Distribution",
   ...,
-  colors = NULL
+  colors = NULL,
+  ci = FALSE,
+  ci_level = 0.95
 )
 ```
 
@@ -24,7 +26,9 @@ itemDist(
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - theta_range:
 
@@ -53,6 +57,18 @@ itemDist(
   passed to `scale_color_manual()`. Ignored when all items are
   dichotomous.
 
+- ci:
+
+  logical; if `TRUE`, draw a confidence interval around each location.
+  Intervals that extend beyond the axis are cut off at its edge. The
+  thresholds of an item are then drawn slightly below each other, so
+  that their intervals do not overlap. Needs a model fitted with
+  `SE = TRUE`.
+
+- ci_level:
+
+  confidence level, `.95` by default.
+
 ## Value
 
 a ggplot object.
@@ -71,7 +87,20 @@ the theta scale. Points further to the right belong to items that are
 more difficult, or to categories that require more of the trait. A good
 test has locations that are spread over the range in which it is
 supposed to measure. Gaps indicate regions without informative items,
-and several items at the same location are partly redundant.
+and several items at the same location are partly redundant. Wide
+confidence intervals (`ci = TRUE`) are typical of items that
+discriminate poorly or that are much too easy or too difficult for the
+sample.
+
+For multiple-group models, the locations in each group are shown in
+different colors if all items are dichotomous, and in separate panels
+otherwise.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
 
 ## Examples
 
@@ -93,5 +122,10 @@ itemDist(mod_grm, size = 3, shape = 17)
 
 itemDist(mod_grm, colors = c("b" = "black", "b1" = "steelblue",
                              "b2" = "orange", "b3" = "forestgreen"))
+
+
+# Confidence intervals (need standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+itemDist(mod_se, ci = TRUE)
 
 ```

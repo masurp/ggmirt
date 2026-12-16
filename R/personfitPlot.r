@@ -6,7 +6,8 @@
 #' model. Ideally the share of misfitting response patterns is low (e.g.
 #' < 5%). Misfitting persons are highlighted in red.
 #'
-#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`, or
+#'   of class `MultipleGroupClass` returned by `multipleGroup()`.
 #' @param std logical; if `TRUE` (default), standardized (z) infit and outfit
 #'   statistics are shown with cut-offs at +/-1.96. If `FALSE`, mean-square
 #'   statistics are shown with cut-offs at 0.5 and 1.5.
@@ -27,6 +28,9 @@
 #'  \item Linacre JM. (2002). What do Infit and Outfit, Mean-square and Standardized mean? Rasch Measurement Transactions, 16(2), p.878. https://www.rasch.org/rmt/rmt162f.htm
 #' }
 #'
+#' @seealso \href{https://masurp.github.io/ggmirt/articles/checking-models.html}{Checking a model} for a
+#'   worked example of all checks.
+#'
 #' @export
 #'
 #' @examples
@@ -41,7 +45,8 @@ personfitPlot <- function(model,
                           std = TRUE,
                           title = "Person Infit and Outfit Statistics") {
 
-  check_model(model, unidimensional = FALSE)
+  check_model(model, unidimensional = FALSE, groups = TRUE)
+  check_extracted_group(model)
   fit <- mirt::personfit(model)
 
   if (isTRUE(std)) {
@@ -56,8 +61,19 @@ personfitPlot <- function(model,
     fit_label <- "Within 0.5 to 1.5"
   }
 
-  d <- fit[, cols] |>
-    tidyr::pivot_longer(dplyr::everything(),
+  d <- fit[, cols]
+  d$group <- if (is_multigroup(model)) {
+    group <- as.character(mirt::extract.mirt(model, "group"))
+    if (nrow(d) > length(group)) {
+      # Respondents without any response are in `fit`, but not in `group`.
+      d <- d[rowSums(!is.na(d)) > 0, , drop = FALSE]
+    }
+    factor(group, levels = group_names(model))
+  } else {
+    "all"
+  }
+  d <- d |>
+    tidyr::pivot_longer(!"group",
                         names_to = "key", values_to = "value")
   d$misfit <- d$value < limits[1] | d$value > limits[3]
 
@@ -80,7 +96,11 @@ personfitPlot <- function(model,
                         linetype = "dashed", linewidth = .3) +
     ggplot2::geom_vline(xintercept = limits[2], color = ggmirt_colors$reference,
                         linewidth = .3) +
-    ggplot2::facet_wrap(~key) +
+    (if (is_multigroup(model)) {
+      ggplot2::facet_grid(group ~ key, scales = "free_y")
+    } else {
+      ggplot2::facet_wrap(~key)
+    }) +
     theme_ggmirt() +
     ggplot2::labs(x = x_label, y = "Persons", title = title)
 }

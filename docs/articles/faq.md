@@ -14,8 +14,10 @@ data <- expand.table(LSAT7)
 
 Any model fitted with
 [`mirt::mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html)
-that has one latent trait, with any item type. Three groups of plots
-have additional requirements:
+or
+[`mirt::multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html)
+that has one latent trait, with any item type. Some groups of plots have
+additional requirements:
 
 - [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
   [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md)
@@ -25,10 +27,15 @@ have additional requirements:
   item types `"grsm"` and `"sequential"` (see below).
 - For models with several latent traits, only
   [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md),
-  [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
+  [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md),
+  [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md),
+  [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
   and
-  [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
+  [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
   are available.
+- [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md)
+  needs a model with several groups, fitted with
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 The table in [Getting
 started](https://masurp.github.io/ggmirt/articles/ggmirt.html#which-function-works-for-which-model)
@@ -84,12 +91,13 @@ work for these models. If you need the item locations, `"graded"` or
 
 ### Can I plot multiple-group models?
 
-Not directly. The functions expect a single-group model and stop with an
-error for models fitted with
-[`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
-You can, however, extract each group with
-[`extract.group()`](https://philchalmers.github.io/mirt/reference/extract.group.html)
-and plot it on its own:
+Yes. Most functions accept models fitted with
+[`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html)
+and show the groups in different colors, line types or panels.
+[`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md)
+summarizes how much the items differ between the groups. See the
+tutorial on [multiple
+groups](https://masurp.github.io/ggmirt/articles/multiple-groups.md).
 
 ``` r
 
@@ -97,11 +105,59 @@ set.seed(2)
 group <- sample(rep(c("A", "B"), each = 500))
 mod_groups <- multipleGroup(data, 1, group = group, verbose = FALSE)
 
-group_a <- extract.group(mod_groups, "A")
-tracePlot(group_a, title = "Group A")
+tracePlot(mod_groups)
 ```
 
 ![](faq_files/figure-html/unnamed-chunk-5-1.png)
+
+Only
+[`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
+and
+[`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
+need a single group. For these, extract one with
+`extract.group(mod_groups, "A")`.
+
+### Why does `itemfitPlot()` stop for a group taken from a multiple-group model?
+
+Because the values would be wrong. For a model returned by
+[`extract.group()`](https://philchalmers.github.io/mirt/reference/extract.group.html),
+`mirt` (as of version 1.45) computes incorrect LD residuals and, if the
+lowest response category of the items is not 0, also incorrect infit,
+outfit and person fit statistics. For the full multiple-group model, all
+of them are correct, so pass that model to
+[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md),
+[`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
+or
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+instead. If you computed such statistics for extracted groups with
+`mirt` directly or with an earlier version of `ggmirt`, check them
+again.
+
+### Why do I need `SE = TRUE` for confidence intervals?
+
+`ci = TRUE` is based on the standard errors of the item parameters,
+which
+[`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html) does
+not compute by default because it takes additional time. Refit the model
+with `SE = TRUE`. The estimates themselves do not change.
+
+### Which item fit statistic should I use?
+
+As a rule of thumb: infit and outfit (the default of
+[`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md))
+for Rasch and partial credit models, `"S_X2"` for 2PL, 3PL, graded and
+generalized partial credit models. Avoid `"X2"` and `"G2"` in short
+tests, where they flag nearly every item. The section [Which item fit
+statistic?](https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic)
+explains the differences and covers nominal and multidimensional models,
+multiple groups and missing data.
+
+### Two confidence intervals overlap. Are the items equally difficult?
+
+Not necessarily. Two estimates can differ significantly although their
+95% intervals overlap. See [Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html#overlapping-intervals-are-not-a-test).
 
 ### Can I use models from other packages, such as `TAM`, `ltm` or `eRm`?
 
@@ -129,6 +185,10 @@ itemfitPlot(mod_missing)
 ```
 
 ![](faq_files/figure-html/unnamed-chunk-6-1.png)
+
+The exception is S-X2, which needs complete data.
+`itemfitPlot(mod_missing, fit_stats = "S_X2", na.rm = TRUE)` leaves out
+everyone with a missing response.
 
 Keep in mind that this approach assumes that the responses are missing
 at random. Persons with few responses also have imprecise estimates,

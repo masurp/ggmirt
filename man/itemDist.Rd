@@ -9,11 +9,14 @@ itemDist(
   theta_range = c(-4, 4),
   title = "Item Difficulty Distribution",
   ...,
-  colors = NULL
+  colors = NULL,
+  ci = FALSE,
+  ci_level = 0.95
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
 \item{theta_range}{numeric vector of length 2 specifying the x-axis range
 (default: \code{c(-4, 4)}). The range is widened automatically (to whole
@@ -33,6 +36,14 @@ when all items are dichotomous; it is ignored when thresholds are colored
 \item{colors}{character vector of colors for the thresholds of polytomous
 items, passed to \code{scale_color_manual()}. Ignored when all items are
 dichotomous.}
+
+\item{ci}{logical; if \code{TRUE}, draw a confidence interval around each
+location. Intervals that extend beyond the axis are cut off at its edge.
+The thresholds of an item are then drawn slightly below each other, so
+that their intervals do not overlap. Needs a model fitted with
+\code{SE = TRUE}.}
+
+\item{ci_level}{confidence level, \code{.95} by default.}
 }
 \value{
 a ggplot object.
@@ -57,7 +68,13 @@ theta scale. Points further to the right belong to items that are more
 difficult, or to categories that require more of the trait. A good test has
 locations that are spread over the range in which it is supposed to
 measure. Gaps indicate regions without informative items, and several items
-at the same location are partly redundant.
+at the same location are partly redundant. Wide confidence intervals
+(\code{ci = TRUE}) are typical of items that discriminate poorly or that are much
+too easy or too difficult for the sample.
+
+For multiple-group models, the locations in each group are shown in
+different colors if all items are dichotomous, and in separate panels
+otherwise.
 }
 
 \examples{
@@ -76,4 +93,12 @@ itemDist(mod_grm, size = 3, shape = 17)
 itemDist(mod_grm, colors = c("b" = "black", "b1" = "steelblue",
                              "b2" = "orange", "b3" = "forestgreen"))
 
+# Confidence intervals (need standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+itemDist(mod_se, ci = TRUE)
+
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

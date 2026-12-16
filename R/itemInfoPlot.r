@@ -3,7 +3,8 @@
 #' Takes a fitted mirt model and plots item information curves. Works for any
 #' unidimensional model, including polytomous and mixed item types.
 #'
-#' @param model an object of class `SingleGroupClass` returned by `mirt()`.
+#' @param model an object of class `SingleGroupClass` returned by `mirt()`, or
+#'   of class `MultipleGroupClass` returned by `multipleGroup()`.
 #' @param items items to plot, as indices or names. Defaults to all items.
 #' @param facet logical; if `TRUE` each item gets its own panel. If `FALSE`
 #'   (default), all items are drawn in one panel, colored by item. With more
@@ -13,7 +14,12 @@
 #' @param theta_range numeric vector of length 2 giving the x-axis range.
 #' @param legend logical; whether to show the item legend when
 #'   `facet = FALSE`. Defaults to showing it for up to eight items, that is,
-#'   as long as the items have distinct colors.
+#'   as long as the items have distinct colors. The legend of the groups in a
+#'   multiple-group model is always shown.
+#' @param ci logical; if `TRUE`, draw pointwise confidence bands that show how
+#'   uncertain the curves are, given the standard errors of the item
+#'   parameters (delta method). Needs a model fitted with `SE = TRUE`.
+#' @param ci_level confidence level, `.95` by default.
 #'
 #' @section How to read this plot:
 #' Each curve shows how precisely one item measures across the theta scale.
@@ -23,7 +29,13 @@
 #' test. Ideally, the peaks of the items are spread over the range of theta
 #' in which the test is supposed to measure.
 #'
+#' For multiple-group models, groups are distinguished by color if
+#' `facet = TRUE`, and by line type otherwise.
+#'
 #' @return a ggplot object.
+#' @seealso \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+#'   explains what the confidence intervals include and what they leave out.
+#'
 #' @export
 #'
 #' @examples
@@ -43,31 +55,15 @@ itemInfoPlot <- function(model,
                          facet = FALSE,
                          title = "Item Information Curves",
                          theta_range = c(-4, 4),
-                         legend = NULL) {
+                         legend = NULL,
+                         ci = FALSE,
+                         ci_level = .95) {
 
-  check_model(model)
-  d <- info_data(model, theta_grid(theta_range), items)
+  check_model(model, groups = TRUE)
+  d <- info_data(model, theta_grid(theta_range), items,
+                 requested_level(ci, ci_level))
 
-  if (isTRUE(facet)) {
-    p <- ggplot2::ggplot(d, ggplot2::aes(.data[["theta"]], .data[["info"]])) +
-      ggplot2::geom_line(color = ggmirt_colors$accent,
-                         linewidth = ggmirt_linewidth) +
-      ggplot2::facet_wrap(~item)
-  } else {
-    p <- ggplot2::ggplot(d, ggplot2::aes(
-      .data[["theta"]], .data[["info"]], color = .data[["item"]]
-    )) +
-      ggplot2::geom_line(linewidth = ggmirt_linewidth) +
-      scale_color_items(nlevels(d$item)) +
-      ggplot2::labs(color = "Item")
-
-    if (is.null(legend)) legend <- nlevels(d$item) <= length(ggmirt_categorical)
-    if (isFALSE(legend)) {
-      p <- p + ggplot2::guides(color = "none")
-    }
-  }
-
-  p +
+  item_curve_plot(d, "info", facet, legend) +
     ggplot2::labs(x = expression(theta), y = expression(I(theta)),
                   title = title) +
     theme_ggmirt()

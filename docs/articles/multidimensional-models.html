@@ -42,14 +42,18 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul>
 </li>
@@ -87,11 +91,55 @@ than one latent trait, for example because a test covers several topics.
 contrast, supports them only partly: most of its plots are drawn along a
 single theta axis, which does not exist when there are several
 traits.</p>
-<p>Four functions work with multidimensional models:
+<p>Five functions work with multidimensional models:
 <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code>, <code><a href="../reference/personDist.html">personDist()</a></code>,
-<code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>. All others
-stop with an error. This tutorial shows what is possible and how to work
-around the limitation.</p>
+<code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code>, <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> and
+<code><a href="../reference/localDepPlot.html">localDepPlot()</a></code>. All others stop with an error. This
+tutorial shows what is possible and how to work around the
+limitation.</p>
+<div class="section level2">
+<h2 id="is-one-dimension-enough">Is one dimension enough?<a class="anchor" aria-label="anchor" href="#is-one-dimension-enough"></a>
+</h2>
+<p><code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> helps to answer this question before a
+multidimensional model is fitted. To show the pattern, we simulate a
+test with six reading and six math items that measure two correlated
+traits (r = .4), and fit a model with only one:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">11</span><span class="op">)</span></span>
+<span><span class="va">slopes</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1.2</span>, <span class="fl">1.5</span>, <span class="fl">1.8</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">slopes</span>, <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">6</span><span class="op">)</span>, <span class="va">slopes</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.2</span>, <span class="fl">1.2</span>, length.out <span class="op">=</span> <span class="fl">6</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">two_traits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/simdata.html" class="external-link">simdata</a></span><span class="op">(</span><span class="va">a</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span>, <span class="fl">1000</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>,</span>
+<span>                      sigma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">.4</span>, <span class="fl">.4</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">two_traits</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Read_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"Math_"</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">6</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">one_factor</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">two_traits</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/localDepPlot.html">localDepPlot</a></span><span class="op">(</span><span class="va">one_factor</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-2-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The items form two blocks. Within the reading items and within the
+math items, the residuals are more strongly related than on average
+(red), and between the two sets less strongly (blue). No single pair
+exceeds the threshold and is outlined. It is the pattern that gives the
+second dimension away. A model with one factor per set of items confirms
+it:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">two_factors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">two_traits</span>, <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.model.html" class="external-link">mirt.model</a></span><span class="op">(</span><span class="st">"Reading = 1-6</span></span>
+<span><span class="st">                                            Math = 7-12</span></span>
+<span><span class="st">                                            COV = Reading*Math"</span><span class="op">)</span>,</span>
+<span>                    verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">one_factor</span>, <span class="va">two_factors</span><span class="op">)</span></span>
+<span><span class="co">#&gt;                  AIC    SABIC       HQ      BIC    logLik      X2 df p</span></span>
+<span><span class="co">#&gt; one_factor  14795.16 14836.72 14839.93 14912.95 -7373.581             </span></span>
+<span><span class="co">#&gt; two_factors 14437.47 14480.76 14484.10 14560.16 -7193.735 359.693  1 0</span></span></code></pre></div>
+<p>Use the plot to judge the model with too few factors rather than the
+final one. If each factor is measured by only a few items, the residuals
+within a factor are negatively correlated even if the model is
+correct.</p>
+<p>Real data are rarely this clear, as the following example shows.</p>
+</div>
 <div class="section level2">
 <h2 id="data">Data<a class="anchor" aria-label="anchor" href="#data"></a>
 </h2>
@@ -101,11 +149,8 @@ biology and physics. The data hold the chosen response option (1 to 5),
 not whether the response was correct. We therefore first score the items
 with <code><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary()</a></code>, using the answer key from the
 <code>mirt</code> documentation:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">3</span>,</span>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">5</span>, <span class="fl">2</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">3</span>,</span>
 <span>         <span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">4</span>, <span class="fl">3</span>, <span class="fl">3</span>, <span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">1</span>, <span class="fl">5</span>, <span class="fl">4</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/key2binary.html" class="external-link">key2binary</a></span><span class="op">(</span><span class="va">SAT12</span>, key <span class="op">=</span> <span class="va">key</span><span class="op">)</span></span>
 <span><span class="va">data</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">5</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span></span>
@@ -131,7 +176,7 @@ one trait can be offset by a high value on the other.</p>
 <p>We fit a model with one factor and a model with two factors. Passing
 a number as the model fits an <em>exploratory</em> model, in which every
 item may load on every factor:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_1f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fit_2f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">2</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
@@ -141,11 +186,15 @@ item may load on every factor:</p>
 <span><span class="co">#&gt; fit_2f 19073.96 19190.07 19236.56 19491.67 -9441.980 93.951 31 0</span></span></code></pre></div>
 <p>The likelihood-ratio test and the AIC favor the two-factor model,
 whereas the BIC favors the one-factor model. The evidence for a second
-dimension is thus mixed. We use the two-factor model here to illustrate
-the plots.</p>
+dimension is thus mixed, and <code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> shows no blocks
+of items either:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/localDepPlot.html">localDepPlot</a></span><span class="op">(</span><span class="va">fit_1f</span><span class="op">)</span></span></code></pre></div>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
+<p>We use the two-factor model here to illustrate the plots.</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> returns the rotated factor loadings and the
 correlation between the factors:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_2f</span>, suppress <span class="op">=</span> <span class="fl">.25</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Rotation:  oblimin </span></span>
@@ -202,7 +251,7 @@ factor needs its own line, and <code>COV</code> frees the correlation
 between the factors. For a test in which items 1 to 8 measure one trait
 and items 9 to 16 another, the specification looks as follows (not run,
 as <code>SAT12</code> has no such documented structure):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="st">"F1 = 1-8</span></span>
 <span><span class="st">         F2 = 9-16</span></span>
 <span><span class="st">         COV = F1*F2"</span></span>
@@ -213,22 +262,24 @@ as <code>SAT12</code> has no such documented structure):</p>
 </h2>
 <p><code><a href="../reference/personDist.html">personDist()</a></code> shows the distribution of the person
 estimates in a separate panel for each factor:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/personDist.html">personDist</a></span><span class="op">(</span><span class="va">fit_2f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="item-and-person-fit">Item and person fit<a class="anchor" aria-label="anchor" href="#item-and-person-fit"></a>
 </h2>
 <p><code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> work as
 for unidimensional models, because infit and outfit are computed per
-item and per person, irrespective of the number of factors:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+item and per person, irrespective of the number of factors. For a test
+of item fit, use <code>fit_stats = "S_X2"</code>. The other statistics
+are available for unidimensional models only.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">fit_2f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/personfitPlot.html">personfitPlot</a></span><span class="op">(</span><span class="va">fit_2f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="item-characteristic-surfaces">Item characteristic surfaces<a class="anchor" aria-label="anchor" href="#item-characteristic-surfaces"></a>
@@ -237,9 +288,9 @@ item and per person, irrespective of the number of factors:</p>
 both traits. <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws it, with the
 probability of a correct response as the height and the color of the
 surface:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fl">7</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-12-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For this item, the probability rises with the second trait and falls
 with the first. A low value on one trait can thus be offset by the
 other, which is what makes the model compensatory. Note that the surface
@@ -249,15 +300,15 @@ is drawn from the unrotated parameters of the model
 not match the factors as interpreted above.</p>
 <p>Several items can be compared in one figure. Items whose surface
 rises along one axis only depend on that trait alone:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">7</span>, <span class="fl">12</span>, <span class="fl">20</span>, <span class="fl">31</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
 <p>A surface that falls towards the viewer hides part of itself.
 <code>azimuth</code> turns the surface and <code>elevation</code>
 changes the height of the viewpoint:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/itemSurfacePlot.html">itemSurfacePlot</a></span><span class="op">(</span><span class="va">fit_2f</span>, items <span class="op">=</span> <span class="fl">20</span>, azimuth <span class="op">=</span> <span class="fl">215</span>, elevation <span class="op">=</span> <span class="fl">35</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
 <p>For polytomous items, <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws one
 surface per response category. For models with more than two factors,
 <code>dims</code> selects the two factors to show, and the others are
@@ -268,7 +319,7 @@ held at the value given by <code>fixed</code>.</p>
 </h2>
 <p>All other functions describe an item or the test as a function of a
 single theta and stop with an error for such models:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_2f</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;">:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> This function supports only unidimensional models, but `model` has 2 latent dimensions.</span></span></code></pre></div>
@@ -278,9 +329,9 @@ full set of functions. This ignores the correlation between the factors
 but is often sufficient for describing the items.</p>
 <p>Here, the one-factor model is a reasonable description of the data as
 well, so all plots can be drawn from it:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/summaryPlot.html">summaryPlot</a></span><span class="op">(</span><span class="va">fit_1f</span><span class="op">)</span></span></code></pre></div>
-<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="multidimensional-models_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>

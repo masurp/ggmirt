@@ -8,7 +8,13 @@ curve, and the conditional reliability curve.
 ## Usage
 
 ``` r
-summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
+summaryPlot(
+  model,
+  theta_range = c(-4, 4),
+  adj_factor = NULL,
+  ci = FALSE,
+  ci_level = 0.95
+)
 ```
 
 ## Arguments
@@ -29,6 +35,16 @@ summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
   deprecated and ignored, see
   [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md).
 
+- ci:
+
+  logical; if `TRUE`, show the uncertainty of the item locations and of
+  all curves as confidence intervals. Needs a model fitted with
+  `SE = TRUE`.
+
+- ci_level:
+
+  confidence level, `.95` by default.
+
 ## Value
 
 a plot grid as returned by
@@ -47,6 +63,12 @@ how theta translates into the expected sum score
 and how reliable the test is at each level of theta
 ([`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md)).
 All panels that have theta on the x-axis share the same range.
+
+## See also
+
+[Understanding the
+uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
+explains what the confidence intervals include and what they leave out.
 
 ## Examples
 

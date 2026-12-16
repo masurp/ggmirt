@@ -4,7 +4,13 @@
 \alias{summaryPlot}
 \title{A quick summary of IRT analyses}
 \usage{
-summaryPlot(model, theta_range = c(-4, 4), adj_factor = NULL)
+summaryPlot(
+  model,
+  theta_range = c(-4, 4),
+  adj_factor = NULL,
+  ci = FALSE,
+  ci_level = 0.95
+)
 }
 \arguments{
 \item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
@@ -14,6 +20,12 @@ all panels. Widened automatically if any item location falls outside it
 (see \code{\link[=itemDist]{itemDist()}}).}
 
 \item{adj_factor}{deprecated and ignored, see \code{\link[=testInfoPlot]{testInfoPlot()}}.}
+
+\item{ci}{logical; if \code{TRUE}, show the uncertainty of the item locations and
+of all curves as confidence intervals. Needs a model fitted with
+\code{SE = TRUE}.}
+
+\item{ci_level}{confidence level, \code{.95} by default.}
 }
 \value{
 a plot grid as returned by \code{ggpubr::ggarrange()}.
@@ -47,4 +59,8 @@ mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
 
 summaryPlot(mod, theta_range = c(-4.5, 3.5))
 
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

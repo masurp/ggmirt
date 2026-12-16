@@ -238,3 +238,61 @@ test_that("a location exactly on the axis edge is not labelled", {
 test_that("no edge labels are drawn when everything fits", {
   expect_null(find_layer(itemDist(test_model("graded")), "GeomText"))
 })
+
+test_that("confidence intervals are drawn at the height of their point", {
+  p <- itemDist(test_model("graded_se"), ci = TRUE)
+  bars <- ggplot2::layer_data(p, 1)
+  points <- ggplot2::layer_data(p, 2)
+  expect_equal(bars$y, points$y)
+  expect_equal(bars$colour, points$colour)
+  expect_true(all(bars$xmin <= points$x & points$x <= bars$xmax))
+  # Thresholds of an item are drawn at three different heights, b1 on top.
+  comfort <- p$data$item == "Comfort"
+  expect_equal(order(points$y[comfort], decreasing = TRUE),
+               order(p$data$parameter[comfort]))
+  expect_length(unique(points$y[comfort]), 3)
+})
+
+test_that("without intervals, thresholds stay on one line", {
+  p <- itemDist(test_model("graded_se"))
+  expect_equal(unname(sort(unique(unclass(ggplot2::layer_data(p)$y)))), 1:4,
+               ignore_attr = TRUE)
+})
+
+test_that("the axis covers the intervals up to 6 and cuts them off there", {
+  # Thresholds of the Science items reach about -4.7, and the interval of that
+  # threshold extends beyond -6 (see the estimates and errors in the model).
+  m <- test_model("graded_se")
+  d <- location_data(m, .95)
+  expect_lt(min(d$lower), -6)
+  p <- itemDist(m, ci = TRUE)
+  expect_equal(p$scales$get_scales("x")$limits, c(-6, 4))
+  expect_equal(min(ggplot2::layer_data(p, 1)$xmin), -6)
+  # Nothing was removed: 4 items x 3 thresholds.
+  expect_equal(nrow(ggplot2::layer_data(p, 1)), 12)
+  expect_false(anyNA(ggplot2::layer_data(p, 1)$xmin))
+})
+
+test_that("composite plots share one axis that covers the intervals", {
+  for (f in list(itempersonMap, summaryPlot)) {
+    labels <- theta_axis_labels(f(test_model("graded_se"), ci = TRUE))
+    expect_length(unique(labels), 1)
+    expect_true(any(grepl("6", labels[[1]])))
+  }
+})
+
+test_that("composite plots pass confidence intervals on to their panels", {
+  m <- test_model("2PL_se")
+  # itempersonMap: one more layer of segments, the intervals.
+  segments <- function(...) count_grobs(itempersonMap(m, ...), "segments")
+  expect_equal(segments(ci = TRUE) - segments(), 1)
+  # summaryPlot: the intervals, and bands for score, reliability, and (two
+  # panels) information and standard error.
+  segments <- function(...) count_grobs(summaryPlot(m, ...), "segments")
+  expect_equal(segments(ci = TRUE) - segments(), 1)
+  bands <- function(...) count_grobs(summaryPlot(m, ...), "geom_ribbon")
+  # ggplot2 draws several grobs per band, so count in units of one band.
+  one_band <- count_grobs(scaleCharPlot(m, ci = TRUE), "geom_ribbon")
+  expect_gt(one_band, 0)
+  expect_equal(c(bands(), bands(ci = TRUE)), c(0, 4 * one_band))
+})

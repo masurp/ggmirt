@@ -2,8 +2,8 @@
 
 Visualizes the distribution of estimated person ability (theta)
 parameters from a fitted mirt model. Works with both unidimensional and
-multidimensional models. For multidimensional models, each dimension
-gets its own panel.
+multidimensional models. Each dimension of a multidimensional model and
+each group of a multiple-group model gets its own panel.
 
 ## Usage
 
@@ -22,13 +22,14 @@ personDist(
 - model:
 
   an object of class `SingleGroupClass` returned by
-  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html).
+  [`mirt()`](https://philchalmers.github.io/mirt/reference/mirt.html),
+  or of class `MultipleGroupClass` returned by
+  [`multipleGroup()`](https://philchalmers.github.io/mirt/reference/multipleGroup.html).
 
 - theta_range:
 
   numeric vector of length 2 specifying the x-axis range (default:
-  `c(-4, 4)`). Persons with estimates outside this range are not shown;
-  ggplot2 then gives a warning that states how many were removed.
+  `c(-4, 4)`).
 
 - density:
 
@@ -37,8 +38,7 @@ personDist(
 
 - bins:
 
-  integer; number of histogram bins (default: `35`). The bins are of
-  equal width and span `theta_range` exactly. Ignored when
+  integer; number of histogram bins (default: `35`). Ignored when
   `density = TRUE`.
 
 - title:

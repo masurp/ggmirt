@@ -34,6 +34,32 @@ test_model <- function(name) {
       known_extreme = known_extreme(),
       known_2dim = known_2dim(),
       known_3dim = known_3dim(),
+      known_groups = known_groups(),
+      # The same models with standard errors, for confidence intervals.
+      `2PL_se` = fit_quiet(lsat, 1, SE = TRUE),
+      Rasch_se = fit_quiet(lsat, 1, itemtype = "Rasch", SE = TRUE),
+      `3PL_se` = fit_quiet(guessing_data(), 1, itemtype = c("3PL", rep("2PL", 5)),
+                           SE = TRUE),
+      graded_se = fit_quiet(science, 1, itemtype = "graded", SE = TRUE),
+      gpcm_se = fit_quiet(science, 1, itemtype = "gpcm", SE = TRUE),
+      mixed_se = {
+        set.seed(1)
+        fit_quiet(cbind(science, lsat[sample(nrow(lsat), nrow(science)), 1:3]), 1,
+                  SE = TRUE)
+      },
+      # Discriminations of items 1 to 5 constrained to be equal.
+      equal_a_se = fit_quiet(lsat, mirt::mirt.model("F = 1-5\nCONSTRAIN = (1-5, a1)"),
+                             SE = TRUE),
+      groups = fit_groups(group_data(), group_labels(), SE = TRUE,
+                          invariance = c("free_means", "free_var", "Item_1", "Item_2")),
+      groups_free = fit_groups(group_data(), group_labels()),
+      groups3 = fit_groups(group_data(), rep(c("A", "B", "C"), each = 400),
+                           invariance = c("free_means", "free_var",
+                                          "Item_1", "Item_2")),
+      groups_graded = fit_groups(science, rep(c("B", "A"), length.out = nrow(science)),
+                                 SE = TRUE,
+                                 invariance = c("free_means", "free_var",
+                                                "Comfort", "Work")),
       stop("Unknown test model: ", name)
     )
   }
@@ -162,6 +188,62 @@ known_3dim <- function() {
   )
 }
 
+# Multiple groups ---------------------------------------------------------------
+
+fit_groups <- function(data, group, ...) {
+  suppressWarnings(suppressMessages(
+    mirt::multipleGroup(data, 1, group = group, verbose = FALSE, ...)
+  ))
+}
+
+# 1200 simulated persons, six 2PL items; the second half differs in item 5 (more
+# difficult) and has a higher latent mean.
+group_data <- function() {
+  set.seed(11)
+  a <- matrix(rep(1.2, 6))
+  d <- matrix(c(-1, -.5, 0, .5, 1, 0))
+  d2 <- replace(d, 5, 0)
+  rbind(mirt::simdata(a, d, 600, "2PL"), mirt::simdata(a, d2, 600, "2PL", mu = .5))
+}
+# The group order in the model is alphabetical: "new", then "old".
+group_labels <- function() rep(c("old", "new"), each = 600)
+
+# Six items, the first with a guessing parameter of .3.
+guessing_data <- function() {
+  set.seed(12)
+  mirt::simdata(matrix(rep(1.5, 6)), matrix(c(-1, -.5, 0, .5, 1, 0)), 2000, "3PL",
+                guess = c(.3, rep(0, 5)))
+}
+
+# Two groups with known parameters (2PL, nothing estimated).
+#            group R (N(0, 1))    group F (N(0.5, 2.25))
+#   item      a     d             a     d
+#   same      1     0             1     0      no DIF
+#   shift     1     0             1    -1      uniform DIF, F scores lower
+#   cross     2     0             0.5   0      non-uniform, curves cross at 0
+# The data are all 8 response patterns, once per group.
+known_groups <- function() {
+  patterns <- expand.grid(same = 0:1, shift = 0:1, cross = 0:1)
+  data <- rbind(patterns, patterns)
+  group <- factor(rep(c("R", "F"), each = 8), levels = c("R", "F"))
+  values <- mirt::multipleGroup(data, 1, group = group, pars = "values")
+  set <- function(g, item, name, value) {
+    row <- values$group == g & values$item == item & values$name == name
+    stopifnot(sum(row) == 1)
+    values$value[row] <<- value
+  }
+  for (g in c("R", "F")) set(g, "same", "a1", 1)
+  for (g in c("R", "F")) set(g, "same", "d", 0)
+  set("R", "shift", "a1", 1);  set("R", "shift", "d", 0)
+  set("F", "shift", "a1", 1);  set("F", "shift", "d", -1)
+  set("R", "cross", "a1", 2);  set("R", "cross", "d", 0)
+  set("F", "cross", "a1", .5); set("F", "cross", "d", 0)
+  set("F", "GROUP", "MEAN_1", .5)
+  set("F", "GROUP", "COV_11", 2.25)
+  values$est <- FALSE
+  fit_groups(data, group, pars = values)
+}
+
 # A 2PL model with `n` items (V1, V2, ...) at mirt's starting values, for
 # tests that depend only on the number of items.
 model_with_items <- function(n) {
@@ -234,6 +316,20 @@ axis_labels <- function(p, side = "b") {
     walk(suppressWarnings(ggplot2::ggplotGrob(p)))
   }
   found
+}
+
+# Number of drawn grobs whose name matches `pattern`, in single plots and in
+# composite ones. Used to check that a layer is really drawn.
+count_grobs <- function(p, pattern) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  grob <- suppressWarnings(ggplot2::ggplotGrob(p))
+  count <- function(g) {
+    n <- if (!is.null(g$name)) sum(grepl(pattern, g$name)) else 0
+    for (child in c(g$grobs, g$children)) n <- n + count(child)
+    n
+  }
+  count(grob)
 }
 
 # The theta axis is the bottom axis. Used to check that composite plots

@@ -58,6 +58,7 @@ theme_ggmirt <- function(base_size = 11, base_family = "") {
 # - ordinal ramp: ordered categories (response categories, thresholds)
 # - categorical: unordered identity (items, models), at most 8
 # - sequential: a continuous magnitude (the probability on a surface)
+# - diverging: deviation in two directions (residual correlations)
 # - critical vs neutral: status (misfit vs fit)
 # The ordinal ramp and the categorical palette were checked for color-vision
 # deficiency separation and contrast against a white background.
@@ -89,19 +90,34 @@ ordinal_colors <- function(n) {
 # low values recede. Lightness falls monotonically.
 ggmirt_sequential <- c("#FBEDEB", "#E08A84", "#A3302F", "#4E0A10")
 
+# Deviations from a midpoint in either direction: two hues of equal weight and
+# a neutral middle.
+ggmirt_diverging <- c(low = "#2A66A8", mid = "#F5F5F5", high = "#A3302F")
+
 # Ordered categories (response categories, thresholds): one hue, light to
 # dark, with the lightest step still visible on white.
 scale_color_ordinal <- function(n, ...) {
   ggplot2::scale_color_manual(values = ordinal_colors(n), ...)
 }
 
-# Unordered items or models. Past eight, hues can no longer be told apart, so
+scale_fill_ordinal <- function(n, ...) {
+  ggplot2::scale_fill_manual(values = ordinal_colors(n), ...)
+}
+
+# Unordered items, groups or models. Past eight, hues can no longer be told apart, so
 # all lines become grey; use `items` or facets to compare items instead.
-scale_color_items <- function(n, ...) {
-  values <- if (n <= length(ggmirt_categorical)) {
+item_colors <- function(n) {
+  if (n <= length(ggmirt_categorical)) {
     ggmirt_categorical[seq_len(n)]
   } else {
     rep(ggmirt_colors$many, n)
   }
-  ggplot2::scale_color_manual(values = values, ...)
+}
+
+scale_color_items <- function(n, ...) {
+  ggplot2::scale_color_manual(values = item_colors(n), ...)
+}
+
+scale_fill_items <- function(n, ...) {
+  ggplot2::scale_fill_manual(values = item_colors(n), ...)
 }

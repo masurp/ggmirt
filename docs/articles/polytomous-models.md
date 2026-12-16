@@ -42,7 +42,7 @@ head(Science)
 
 ``` r
 
-fit <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
+fit <- mirt(Science, 1, itemtype = "graded", SE = TRUE, verbose = FALSE)
 coef(fit, IRTpars = TRUE, simplify = TRUE)$items
 #>                a        b1         b2        b3
 #> Comfort 1.041755 -4.669193 -2.5341299 1.4072541
@@ -124,6 +124,35 @@ All items lie within the range of 0.5 to 1.5. The item `Future` has the
 lowest values, which means that its responses are more predictable than
 the model expects. This goes along with its high discrimination.
 
+Infit and outfit say little about models that estimate a discrimination
+for each item. S-X2 is the more common choice (see [Which item fit
+statistic?](https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic)):
+
+``` r
+
+itemfitPlot(fit, fit_stats = "S_X2", p.adjust = "fdr")
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-8-1.png)
+
+No item deviates significantly, so the single items do not explain the
+poor overall fit.
+[`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+looks at pairs of items instead:
+
+``` r
+
+localDepPlot(fit)
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-9-1.png)
+
+`Comfort` and `Benefit` are more strongly related than the other pairs.
+They may share more than the general attitude, and the next step would
+be to compare their wording. With four items, the residual correlations
+are strongly negative on average, and the comparison with the mean is
+only a rough guide. It nevertheless shows where to look first.
+
 ## Visualizing the model
 
 For polytomous items,
@@ -138,13 +167,46 @@ likely response, if the item works well:
 tracePlot(fit)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-8-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-10-1.png)
 
 Two things can be read from this plot. First, the item `Future`
 separates its categories most sharply, in line with its high
 discrimination. Second, the first category of `Comfort` is hardly ever
 the most likely response within the plotted range, as very few people
 chose it.
+
+With `empirical = TRUE`, the plot adds the observed proportions of each
+category. Points that depart from their curve show which category does
+not behave as the model expects:
+
+``` r
+
+tracePlot(fit, empirical = TRUE)
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-11-1.png)
+
+The points mostly follow the curves, in line with the S-X2 statistics.
+
+Category curves become hard to read when there are many categories or
+items.
+[`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md)
+reduces each item to one curve, the expected score. With `ci = TRUE`,
+which needs a model fitted with `SE = TRUE`, it also shows how uncertain
+the curve is:
+
+``` r
+
+itemScorePlot(fit, ci = TRUE)
+```
+
+![](polytomous-models_files/figure-html/unnamed-chunk-12-1.png)
+
+The steeper the curve, the better the item distinguishes between people
+in this region. `Future` is the steepest, and `Comfort` the flattest:
+even people with very low values are expected to score close to 2 on it.
+The wide band on the left shows that there are few observations in this
+range.
 
 [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)
 shows all thresholds of an item, from light (lowest) to dark (highest):
@@ -154,7 +216,7 @@ shows all thresholds of an item, from light (lowest) to dark (highest):
 itemDist(fit)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-9-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-13-1.png)
 
 If a threshold lies outside the default range of -4 to 4, as the first
 threshold of `Comfort` does, the axis is widened automatically (up to -6
@@ -169,7 +231,7 @@ person estimates:
 itempersonMap(fit)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-10-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-14-1.png)
 
 The thresholds cover the lower and middle part of the scale, and the
 highest thresholds lie between 1 and 2. The items thus differentiate
@@ -181,7 +243,7 @@ visible in the test information curve, which peaks below the average:
 testInfoPlot(fit)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-11-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-15-1.png)
 
 [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md),
 [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md),
@@ -197,7 +259,7 @@ from 4 to 16:
 scaleCharPlot(fit)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-12-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-16-1.png)
 
 ## Partial credit models
 
@@ -220,7 +282,7 @@ fit_gpcm <- mirt(Science, 1, itemtype = "gpcm", verbose = FALSE)
 tracePlot(fit_gpcm, items = "Work")
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-13-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-17-1.png)
 
 The curves look similar to those of the graded response model, but the
 thresholds have a different meaning. In partial credit models, a
@@ -235,7 +297,7 @@ response.
 itemDist(fit_gpcm)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-14-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-18-1.png)
 
 ## Nominal models
 
@@ -256,7 +318,7 @@ fit_nom <- mirt(Science, 1, itemtype = "nominal", verbose = FALSE)
 tracePlot(fit_nom, items = "Work")
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-15-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-19-1.png)
 
 For these data, the curves resemble those of the ordered models, which
 supports treating the categories as ordered.
@@ -302,7 +364,7 @@ categories (0 and 1) for the dichotomous ones:
 tracePlot(fit_mixed)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-18-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-22-1.png)
 
 [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md)
 shows difficulties and thresholds on the same axis:
@@ -312,7 +374,7 @@ shows difficulties and thresholds on the same axis:
 itemDist(fit_mixed)
 ```
 
-![](polytomous-models_files/figure-html/unnamed-chunk-19-1.png)
+![](polytomous-models_files/figure-html/unnamed-chunk-23-1.png)
 
 ## A note on category labels
 
@@ -331,6 +393,9 @@ categories of an item were used.
 - [Multidimensional
   models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md)
   covers models with several factors.
+- [Checking a
+  model](https://masurp.github.io/ggmirt/articles/checking-models.html)
+  goes through all checks of model fit in order.
 
 ## References
 

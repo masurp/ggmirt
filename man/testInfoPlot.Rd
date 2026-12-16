@@ -8,11 +8,14 @@ testInfoPlot(
   model,
   theta_range = c(-4, 4),
   adj_factor = NULL,
-  title = "Test Information Curve"
+  title = "Test Information Curve",
+  ci = FALSE,
+  ci_level = 0.95
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
 \item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
@@ -21,6 +24,12 @@ overlay it on the information curve with a secondary axis; the two
 curves are now shown in separate panels.}
 
 \item{title}{title for the plot.}
+
+\item{ci}{logical; if \code{TRUE}, draw pointwise confidence bands that show how
+uncertain the curves are, given the standard errors of the item
+parameters (delta method). Needs a model fitted with \code{SE = TRUE}.}
+
+\item{ci_level}{confidence level, \code{.95} by default.}
 }
 \value{
 a ggplot object.
@@ -39,6 +48,7 @@ test measures most precisely where information peaks and the standard error
 is lowest. A narrow peak means that the test is precise only for a small
 range of theta. Compare the peak with the person distribution (see
 \code{\link[=personDist]{personDist()}}) to judge whether the test is precise where the people are.
+For multiple-group models, there is one curve per group.
 }
 
 \examples{
@@ -49,4 +59,12 @@ data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 testInfoPlot(mod)
 
+# Confidence band (needs standard errors)
+mod_se <- mirt(data, 1, SE = TRUE, verbose = FALSE)
+testInfoPlot(mod_se, ci = TRUE)
+
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

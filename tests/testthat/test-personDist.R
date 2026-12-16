@@ -98,3 +98,12 @@ test_that("histogram bins span theta_range, so no bar is dropped", {
   expect_no_warning(print(itempersonMap(m)))
   expect_no_warning(print(summaryPlot(m)))
 })
+
+test_that("person estimates are the EAP estimates (regression: QMC integration)", {
+  # Up to ggmirt 0.2.0, quasi-Monte Carlo integration was used for all models,
+  # which is less exact. Reference: independent numerical integration.
+  m <- test_model("2PL")
+  pars <- mirt::coef(m, simplify = TRUE)$items
+  eap <- ref_eap(mirt::expand.table(mirt::LSAT7), pars[, "a1"], pars[, "d"])
+  expect_equal(personDist(m)$data$value, unname(eap), tolerance = 1e-4)
+})

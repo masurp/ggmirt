@@ -21,6 +21,8 @@
 #' @param size size of the item points, defaults to 2.5.
 #' @param theme any ggplot theme, applied to both panels. Defaults to
 #'   [theme_ggmirt()].
+#' @param ci,ci_level whether to draw confidence intervals around the item
+#'   locations, and their level; see [itemDist()].
 #' @param ... further arguments passed to [itemDist()], e.g. `colors`.
 #'
 #' @section How to read this plot:
@@ -31,6 +33,9 @@
 #' in regions without items are measured with little precision.
 #'
 #' @return a plot grid as returned by `cowplot::plot_grid()`.
+#' @seealso \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+#'   explains what the confidence intervals include and what they leave out.
+#'
 #' @export
 #'
 #' @examples
@@ -53,21 +58,26 @@ itempersonMap <- function(model,
                           shape = 17,
                           size = 2.5,
                           theme = theme_ggmirt(),
-                          ...) {
+                          ...,
+                          ci = FALSE,
+                          ci_level = .95) {
 
   check_model(model)
   theta_grid(theta_range)  # validates the range
 
   # Both panels share one theta axis, so widen it for the item locations here
   # rather than letting itemDist() widen only the lower panel.
-  theta_range <- widen_theta_range(theta_range, location_data(model)$value)
+  locations <- location_extent(
+    location_data(model, requested_level(ci, ci_level))
+  )
+  theta_range <- widen_theta_range(theta_range, locations)
 
   p1 <- personDist(model, theta_range = theta_range, density = density) +
     theme +
     ggplot2::theme(plot.margin = ggplot2::unit(margin, "cm")) +
     ggplot2::labs(title = title)
   p2 <- itemDist(model, theta_range = theta_range, shape = shape,
-                 color = color, size = size, ...) +
+                 color = color, size = size, ci = ci, ci_level = ci_level, ...) +
     theme
 
   cowplot::plot_grid(p1, p2,

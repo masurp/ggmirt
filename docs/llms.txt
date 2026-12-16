@@ -30,17 +30,27 @@ library(ggmirt)
 # Simulate some data
 data <- sim_irt(500, 8, seed = 123)
 
-# Run IRT model with mirt
-mod <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+# Run IRT model with mirt (SE = TRUE is needed for confidence intervals)
+mod <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
 
-# Plot item-person map
-itempersonMap(mod)
+# Plot a summary of the model
+summaryPlot(mod, ci = TRUE)
 ```
 
-![](reference/figures/README-unnamed-chunk-2-1.png)
+![Summary plot of an IRT model: item-person map, test information, scale
+characteristic curve and conditional reliability, all with confidence
+intervals](reference/figures/README-unnamed-chunk-2-1.png)
 
-All plots are `ggplot` objects, so they can be modified with the usual
-`ggplot2` functions. The package style is available as
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
+combines the most important plots in one figure. Each of them is also
+available on its own, along with plots for item and person fit, local
+dependence, and the comparison of groups (differential item
+functioning). See the
+[reference](https://masurp.github.io/ggmirt/reference/index.html) for
+all functions.
+
+Single plots are `ggplot` objects, so they can be modified with the
+usual `ggplot2` functions. The package style is available as
 [`theme_ggmirt()`](https://masurp.github.io/ggmirt/reference/theme_ggmirt.md)
 for your own plots.
 
@@ -50,9 +60,12 @@ for your own plots.
   started](https://masurp.github.io/ggmirt/articles/ggmirt.html): the
   workflow from fitting a model to every plot in the package
 - [Articles](https://masurp.github.io/ggmirt/articles/index.html):
-  tutorials for dichotomous, polytomous and multidimensional models and
-  for building parallel tests, guides on reading and customizing the
-  plots, and an [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
+  tutorials for dichotomous, polytomous, multidimensional and
+  multiple-group models, for [checking a
+  model](https://masurp.github.io/ggmirt/articles/checking-models.html)
+  and for building parallel tests, guides on reading and customizing the
+  plots and on the methods behind them, and an
+  [FAQ](https://masurp.github.io/ggmirt/articles/faq.html)
 - [Reference](https://masurp.github.io/ggmirt/reference/index.html): all
   functions with their arguments
 - [Changelog](https://masurp.github.io/ggmirt/news/index.html): what
@@ -66,7 +79,7 @@ citation("ggmirt")
 #> To cite ggmirt in publications use:
 #> 
 #>   Masur P (2026). _ggmirt: Plotting functions to extend 'mirt' for IRT
-#>   analyses_. R package version 0.2.0,
+#>   analyses_. R package version 0.2.0.9000,
 #>   <https://masurp.github.io/ggmirt/>.
 #> 
 #> A BibTeX entry for LaTeX users is
@@ -75,7 +88,7 @@ citation("ggmirt")
 #>     title = {ggmirt: Plotting functions to extend 'mirt' for IRT analyses},
 #>     author = {Philipp K. Masur},
 #>     year = {2026},
-#>     note = {R package version 0.2.0},
+#>     note = {R package version 0.2.0.9000},
 #>     url = {https://masurp.github.io/ggmirt/},
 #>   }
 #> 
@@ -105,14 +118,16 @@ thresholds) and of person ability estimates.
 
 ## Curves
 
-Item characteristic, item information, scale characteristic, test
-information and conditional reliability curves, plus a comparison of the
-test information curves of two models.
+Item characteristic, item information, expected item score, scale
+characteristic, test information and conditional reliability curves,
+plus a comparison of the test information curves of two models.
 
 - [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
   : Plotting item characteristic curves
 - [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md)
   : Plotting item information curves
+- [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md)
+  : Plotting expected item scores
 - [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md)
   : Scale Characteristic Curve
 - [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md)
@@ -129,14 +144,24 @@ Item characteristic surfaces for multidimensional models.
 - [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
   : Plotting item characteristic surfaces
 
-## Fit statistics
+## Fit and local dependence
 
-Item and person infit/outfit statistics.
+Item and person fit statistics, and residual associations between items.
 
 - [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
   : Plotting itemfit estimates
 - [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
   : Plotting personfit estimates
+- [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+  : Plotting local dependence between items
+
+## Multiple groups
+
+Size of differential item functioning. Most other plots also accept
+multiple-group models.
+
+- [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md) :
+  Plotting the size of differential item functioning
 
 ## Summary
 
@@ -157,23 +182,31 @@ Item and person infit/outfit statistics.
 Worked examples on real data: fit a model with mirt, check its fit and
 visualize it with ggmirt.
 
+- [Checking a
+  model](https://masurp.github.io/ggmirt/articles/checking-models.md):
 - [Dichotomous
   models](https://masurp.github.io/ggmirt/articles/dichotomous-models.md):
 - [Polytomous
   models](https://masurp.github.io/ggmirt/articles/polytomous-models.md):
 - [Multidimensional
   models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md):
+- [Multiple groups and
+  DIF](https://masurp.github.io/ggmirt/articles/multiple-groups.md):
 - [Parallel
   tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md):
 
 ### Guides
 
-How to read the plots, how to adapt them, and answers to common
-questions.
+How to read the plots, what the intervals mean, how everything is
+computed, how to adapt the plots, and answers to common questions.
 
 - [Reading the
   plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.md):
+- [Understanding the
+  uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.md):
 - [Customizing
   plots](https://masurp.github.io/ggmirt/articles/customizing-plots.md):
+- [Methods and
+  formulas](https://masurp.github.io/ggmirt/articles/methods.md):
 - [Frequently asked
   questions](https://masurp.github.io/ggmirt/articles/faq.md):

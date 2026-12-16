@@ -181,6 +181,45 @@ The weak item has the highest values, above 1: its responses are more erratic th
 
 **What to look for:** items above 1.5 in particular, as underfit degrades the measurement. Items below 0.5 are redundant but not harmful. If many items deviate in a Rasch model, a 2PL model may be more appropriate.
 
+Infit and outfit suit Rasch models. For 2PL, graded and similar models, S-X2 is the common choice (`fit_stats = "S_X2"`). See [Which item fit statistic?](https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic) for an overview of the statistics and the models they are used for.
+
+To see *how* an item deviates, add the observed proportions to the curves:
+
+```{r}
+tracePlot(rasch, empirical = TRUE)
+```
+
+**What to look for:** several neighboring points that depart from the curve in the same direction. Points that rise less steeply than the curve belong to items that discriminate less than the model assumes, and vice versa. Points that level off above zero indicate guessing.
+
+## Local dependence
+
+**Question:** Do items have something in common beyond the latent trait?
+
+We add an item to the well-targeted test that mostly repeats the answers to the first one, as two items with almost the same wording would:
+
+```{r, fig.height=5.5}
+data_dependent <- as.data.frame(data_good[, 1:9])
+data_dependent$copy <- ifelse(seq_len(nrow(data_dependent)) %% 4 == 0,
+                              data_dependent[[2]], data_dependent[[1]])
+dependent <- mirt(data_dependent, 1, itemtype = "Rasch", verbose = FALSE)
+localDepPlot(dependent)
+```
+
+**What to look for:** outlined cells, and blocks of items with the same color. Values slightly below zero are normal. Check strongly negative values, too: in models that estimate discriminations, near-duplicates can take over the latent trait, which turns their residual correlation negative. The tutorial [Checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html) shows what to do about such pairs.
+
+## Uncertainty
+
+**Question:** How precisely are the curves themselves estimated?
+
+All plots of curves and locations can show confidence intervals, provided that the model was fitted with `SE = TRUE`. Here, the model is fitted to 150 persons only:
+
+```{r, fig.height=4}
+small <- mirt(data_good[1:150, ], 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
+itemDist(small, ci = TRUE, title = "150 persons")
+```
+
+**What to look for:** wide intervals. They caution against interpreting the order of the items or the ends of a curve. The guide [Understanding the uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html) explains what the intervals include and why overlapping intervals do not prove that two items are equal.
+
 ## Person fit
 
 **Question:** Are there people whose response patterns the model does not describe?
@@ -215,7 +254,10 @@ In the original sample, hardly any person lies outside the cut-offs. In the samp
 | `scaleCharPlot()` | How does theta relate to the sum score? | Flat sections where the persons are |
 | `tracePlot()` | Do the items discriminate? Are all categories used? | Flat curves; categories that are never the most likely |
 | `itemInfoPlot()` | Which items contribute to the precision? | Low, flat curves |
-| `itemfitPlot()` | Do the items behave as expected? | Values above 1.5 |
+| `itemfitPlot()` | Do the items behave as expected? | Values above 1.5; significant S-X2 with a large RMSEA |
+| `tracePlot(empirical = TRUE)` | Where does an item misfit? | Points that depart from the curve systematically |
+| `localDepPlot()` | Are items related beyond the trait? | Outlined pairs |
+| `difPlot()`, `itemScorePlot()` | Do the items work the same in all groups? | Values away from 0; diverging curves (see [Multiple groups](multiple-groups.html)) |
 | `personfitPlot()` | Do the persons behave as expected? | Many persons beyond the cut-offs |
 
 ## References

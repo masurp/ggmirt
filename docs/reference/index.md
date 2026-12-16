@@ -14,14 +14,16 @@ thresholds) and of person ability estimates.
 
 ## Curves
 
-Item characteristic, item information, scale characteristic, test
-information and conditional reliability curves, plus a comparison of the
-test information curves of two models.
+Item characteristic, item information, expected item score, scale
+characteristic, test information and conditional reliability curves,
+plus a comparison of the test information curves of two models.
 
 - [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
   : Plotting item characteristic curves
 - [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md)
   : Plotting item information curves
+- [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md)
+  : Plotting expected item scores
 - [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md)
   : Scale Characteristic Curve
 - [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md)
@@ -38,14 +40,24 @@ Item characteristic surfaces for multidimensional models.
 - [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)
   : Plotting item characteristic surfaces
 
-## Fit statistics
+## Fit and local dependence
 
-Item and person infit/outfit statistics.
+Item and person fit statistics, and residual associations between items.
 
 - [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md)
   : Plotting itemfit estimates
 - [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
   : Plotting personfit estimates
+- [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md)
+  : Plotting local dependence between items
+
+## Multiple groups
+
+Size of differential item functioning. Most other plots also accept
+multiple-group models.
+
+- [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md) :
+  Plotting the size of differential item functioning
 
 ## Summary
 

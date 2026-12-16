@@ -10,11 +10,14 @@ itemInfoPlot(
   facet = FALSE,
   title = "Item Information Curves",
   theta_range = c(-4, 4),
-  legend = NULL
+  legend = NULL,
+  ci = FALSE,
+  ci_level = 0.95
 )
 }
 \arguments{
-\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or
+of class \code{MultipleGroupClass} returned by \code{multipleGroup()}.}
 
 \item{items}{items to plot, as indices or names. Defaults to all items.}
 
@@ -29,7 +32,14 @@ drawn in grey; select items with \code{items} or use \code{facet = TRUE} instead
 
 \item{legend}{logical; whether to show the item legend when
 \code{facet = FALSE}. Defaults to showing it for up to eight items, that is,
-as long as the items have distinct colors.}
+as long as the items have distinct colors. The legend of the groups in a
+multiple-group model is always shown.}
+
+\item{ci}{logical; if \code{TRUE}, draw pointwise confidence bands that show how
+uncertain the curves are, given the standard errors of the item
+parameters (delta method). Needs a model fitted with \code{SE = TRUE}.}
+
+\item{ci_level}{confidence level, \code{.95} by default.}
 }
 \value{
 a ggplot object.
@@ -46,6 +56,9 @@ range covered by its thresholds), and the more it discriminates, the
 higher its curve. Items with low and flat curves contribute little to the
 test. Ideally, the peaks of the items are spread over the range of theta
 in which the test is supposed to measure.
+
+For multiple-group models, groups are distinguished by color if
+\code{facet = TRUE}, and by line type otherwise.
 }
 
 \examples{
@@ -60,4 +73,8 @@ itemInfoPlot(mod, items = c(1, 3), legend = FALSE)
 mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 itemInfoPlot(mod_grm, facet = TRUE)
 
+}
+\seealso{
+\href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
+explains what the confidence intervals include and what they leave out.
 }

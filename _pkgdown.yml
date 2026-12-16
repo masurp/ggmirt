@@ -17,12 +17,13 @@ reference:
       - itempersonMap
   - title: "Curves"
     desc: >
-      Item characteristic, item information, scale characteristic, test
+      Item characteristic, item information, expected item score, scale characteristic, test
       information and conditional reliability curves, plus a comparison of
       the test information curves of two models.
     contents:
       - tracePlot
       - itemInfoPlot
+      - itemScorePlot
       - scaleCharPlot
       - testInfoPlot
       - conRelPlot
@@ -32,12 +33,19 @@ reference:
       Item characteristic surfaces for multidimensional models.
     contents:
       - itemSurfacePlot
-  - title: "Fit statistics"
+  - title: "Fit and local dependence"
     desc: >
-      Item and person infit/outfit statistics.
+      Item and person fit statistics, and residual associations between items.
     contents:
       - itemfitPlot
       - personfitPlot
+      - localDepPlot
+  - title: "Multiple groups"
+    desc: >
+      Size of differential item functioning. Most other plots also accept
+      multiple-group models.
+    contents:
+      - difPlot
   - title: "Summary"
     contents:
       - summaryPlot
@@ -52,16 +60,21 @@ articles:
       Worked examples on real data: fit a model with mirt, check its fit and
       visualize it with ggmirt.
     contents:
+      - articles/checking-models
       - dichotomous-models
       - polytomous-models
       - multidimensional-models
+      - multiple-groups
       - parallel-tests
   - title: "Guides"
     desc: >
-      How to read the plots, how to adapt them, and answers to common questions.
+      How to read the plots, what the intervals mean, how everything is
+      computed, how to adapt the plots, and answers to common questions.
     contents:
       - interpreting-plots
+      - articles/uncertainty
       - customizing-plots
+      - articles/methods
       - faq
 
 navbar:
@@ -76,20 +89,28 @@ navbar:
       text: Articles
       menu:
       - text: Tutorials
+      - text: Checking a model
+        href: articles/checking-models.html
       - text: Dichotomous models
         href: articles/dichotomous-models.html
       - text: Polytomous models
         href: articles/polytomous-models.html
       - text: Multidimensional models
         href: articles/multidimensional-models.html
+      - text: Multiple groups and DIF
+        href: articles/multiple-groups.html
       - text: Parallel tests
         href: articles/parallel-tests.html
       - text: -------
       - text: Guides
       - text: Reading the plots
         href: articles/interpreting-plots.html
+      - text: Understanding the uncertainty
+        href: articles/uncertainty.html
       - text: Customizing plots
         href: articles/customizing-plots.html
+      - text: Methods and formulas
+        href: articles/methods.html
       - text: FAQ
         href: articles/faq.html
     github:

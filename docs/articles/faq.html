@@ -42,14 +42,18 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><h6 class="dropdown-header" data-toc-skip>Tutorials</h6></li>
+    <li><a class="dropdown-item" href="../articles/checking-models.html">Checking a model</a></li>
     <li><a class="dropdown-item" href="../articles/dichotomous-models.html">Dichotomous models</a></li>
     <li><a class="dropdown-item" href="../articles/polytomous-models.html">Polytomous models</a></li>
     <li><a class="dropdown-item" href="../articles/multidimensional-models.html">Multidimensional models</a></li>
+    <li><a class="dropdown-item" href="../articles/multiple-groups.html">Multiple groups and DIF</a></li>
     <li><a class="dropdown-item" href="../articles/parallel-tests.html">Parallel tests</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Guides</h6></li>
     <li><a class="dropdown-item" href="../articles/interpreting-plots.html">Reading the plots</a></li>
+    <li><a class="dropdown-item" href="../articles/uncertainty.html">Understanding the uncertainty</a></li>
     <li><a class="dropdown-item" href="../articles/customizing-plots.html">Customizing plots</a></li>
+    <li><a class="dropdown-item" href="../articles/methods.html">Methods and formulas</a></li>
     <li><a class="dropdown-item" href="../articles/faq.html">FAQ</a></li>
   </ul>
 </li>
@@ -92,9 +96,9 @@
 <div class="section level3">
 <h3 id="which-models-can-i-plot">Which models can I plot?<a class="anchor" aria-label="anchor" href="#which-models-can-i-plot"></a>
 </h3>
-<p>Any model fitted with <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt::mirt()</a></code> that has one latent
-trait, with any item type. Three groups of plots have additional
-requirements:</p>
+<p>Any model fitted with <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt::mirt()</a></code> or
+<code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">mirt::multipleGroup()</a></code> that has one latent trait, with any
+item type. Some groups of plots have additional requirements:</p>
 <ul>
 <li>
 <code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code> and
@@ -102,8 +106,12 @@ requirements:</p>
 nominal items and for the item types <code>"grsm"</code> and
 <code>"sequential"</code> (see below).</li>
 <li>For models with several latent traits, only
-<code><a href="../reference/personDist.html">personDist()</a></code>, <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and
-<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> are available.</li>
+<code><a href="../reference/personDist.html">personDist()</a></code>, <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code>,
+<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code>, <code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> and
+<code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> are available.</li>
+<li>
+<code><a href="../reference/difPlot.html">difPlot()</a></code> needs a model with several groups, fitted
+with <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code>.</li>
 </ul>
 <p>The table in <a href="ggmirt.html#which-function-works-for-which-model">Getting
 started</a> gives the full overview.</p>
@@ -150,18 +158,62 @@ related alternatives.</p>
 <div class="section level3">
 <h3 id="can-i-plot-multiple-group-models">Can I plot multiple-group models?<a class="anchor" aria-label="anchor" href="#can-i-plot-multiple-group-models"></a>
 </h3>
-<p>Not directly. The functions expect a single-group model and stop with
-an error for models fitted with <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code>. You can,
-however, extract each group with <code><a href="https://philchalmers.github.io/mirt/reference/extract.group.html" class="external-link">extract.group()</a></code> and plot
-it on its own:</p>
+<p>Yes. Most functions accept models fitted with
+<code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup()</a></code> and show the groups in different colors,
+line types or panels. <code><a href="../reference/difPlot.html">difPlot()</a></code> summarizes how much the
+items differ between the groups. See the tutorial on <a href="multiple-groups.html">multiple groups</a>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, each <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">mod_groups</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">multipleGroup</a></span><span class="op">(</span><span class="va">data</span>, <span class="fl">1</span>, group <span class="op">=</span> <span class="va">group</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">group_a</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/extract.group.html" class="external-link">extract.group</a></span><span class="op">(</span><span class="va">mod_groups</span>, <span class="st">"A"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">group_a</span>, title <span class="op">=</span> <span class="st">"Group A"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">mod_groups</span><span class="op">)</span></span></code></pre></div>
 <p><img src="faq_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
+<p>Only <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>, <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code> and
+<code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> need a single group. For these, extract
+one with <code>extract.group(mod_groups, "A")</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="why-does-itemfitplot-stop-for-a-group-taken-from-a-multiple-group-model">Why does <code>itemfitPlot()</code> stop for a group taken from a
+multiple-group model?<a class="anchor" aria-label="anchor" href="#why-does-itemfitplot-stop-for-a-group-taken-from-a-multiple-group-model"></a>
+</h3>
+<p>Because the values would be wrong. For a model returned by
+<code><a href="https://philchalmers.github.io/mirt/reference/extract.group.html" class="external-link">extract.group()</a></code>, <code>mirt</code> (as of version 1.45)
+computes incorrect LD residuals and, if the lowest response category of
+the items is not 0, also incorrect infit, outfit and person fit
+statistics. For the full multiple-group model, all of them are correct,
+so pass that model to <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code>,
+<code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> or <code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> instead. If
+you computed such statistics for extracted groups with <code>mirt</code>
+directly or with an earlier version of <code>ggmirt</code>, check them
+again.</p>
+</div>
+<div class="section level3">
+<h3 id="why-do-i-need-se-true-for-confidence-intervals">Why do I need <code>SE = TRUE</code> for confidence intervals?<a class="anchor" aria-label="anchor" href="#why-do-i-need-se-true-for-confidence-intervals"></a>
+</h3>
+<p><code>ci = TRUE</code> is based on the standard errors of the item
+parameters, which <code><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt()</a></code> does not compute by default
+because it takes additional time. Refit the model with
+<code>SE = TRUE</code>. The estimates themselves do not change.</p>
+</div>
+<div class="section level3">
+<h3 id="which-item-fit-statistic-should-i-use">Which item fit statistic should I use?<a class="anchor" aria-label="anchor" href="#which-item-fit-statistic-should-i-use"></a>
+</h3>
+<p>As a rule of thumb: infit and outfit (the default of
+<code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code>) for Rasch and partial credit models,
+<code>"S_X2"</code> for 2PL, 3PL, graded and generalized partial credit
+models. Avoid <code>"X2"</code> and <code>"G2"</code> in short tests,
+where they flag nearly every item. The section <a href="https://masurp.github.io/ggmirt/articles/checking-models.html#which-item-fit-statistic">Which
+item fit statistic?</a> explains the differences and covers nominal and
+multidimensional models, multiple groups and missing data.</p>
+</div>
+<div class="section level3">
+<h3 id="two-confidence-intervals-overlap--are-the-items-equally-difficult">Two confidence intervals overlap. Are the items equally
+difficult?<a class="anchor" aria-label="anchor" href="#two-confidence-intervals-overlap--are-the-items-equally-difficult"></a>
+</h3>
+<p>Not necessarily. Two estimates can differ significantly although
+their 95% intervals overlap. See <a href="https://masurp.github.io/ggmirt/articles/uncertainty.html#overlapping-intervals-are-not-a-test">Understanding
+the uncertainty</a>.</p>
 </div>
 <div class="section level3">
 <h3 id="can-i-use-models-from-other-packages-such-as-tam-ltm-or-erm">Can I use models from other packages, such as <code>TAM</code>,
@@ -188,6 +240,9 @@ and all plots can be drawn from the resulting model:</p>
 <span><span class="va">mod_missing</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data_missing</span>, <span class="fl">1</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/itemfitPlot.html">itemfitPlot</a></span><span class="op">(</span><span class="va">mod_missing</span><span class="op">)</span></span></code></pre></div>
 <p><img src="faq_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="100%"></p>
+<p>The exception is S-X2, which needs complete data.
+<code>itemfitPlot(mod_missing, fit_stats = "S_X2", na.rm = TRUE)</code>
+leaves out everyone with a missing response.</p>
 <p>Keep in mind that this approach assumes that the responses are
 missing at random. Persons with few responses also have imprecise
 estimates, which shows in <code><a href="../reference/personDist.html">personDist()</a></code> as estimates that
