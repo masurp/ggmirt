@@ -13,9 +13,9 @@
 <link rel="manifest" href="../site.webmanifest">
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.4.2/css/all.min.css" rel="stylesheet">
-<link href="../deps/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Checking a model">
 </head>
@@ -134,10 +134,8 @@ between the items (Maydeu-Olivares &amp; Joe, 2006). For polytomous
 items, use <code>M2(fit, type = "C2")</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/M2.html" class="external-link">M2</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
-<span><span class="co">#&gt;             M2 df p      RMSEA    RMSEA_5  RMSEA_95      SRMSR       TLI</span></span>
-<span><span class="co">#&gt; stats 622.8927 90 0 0.06284892 0.05821587 0.0675364 0.05208205 0.8873644</span></span>
-<span><span class="co">#&gt;             CFI</span></span>
-<span><span class="co">#&gt; stats 0.9034552</span></span></code></pre></div>
+<span><span class="co">#&gt;            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI</span></span>
+<span><span class="co">#&gt; stats 622.893 90 0 0.063   0.058    0.068 0.052 0.887 0.903</span></span></code></pre></div>
 <p>The test is significant and the RMSEA is above .06. Something is
 wrong, but these indices do not say what. The opposite conclusion would
 be premature as well: good overall fit can hide problems in single
@@ -163,10 +161,8 @@ dimension to the model. Here, we drop <code>Q10</code>:</p>
 <code class="sourceCode R"><span><span class="va">data_2</span> <span class="op">&lt;-</span> <span class="va">data</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">colnames</a></span><span class="op">(</span><span class="va">data</span><span class="op">)</span> <span class="op">!=</span> <span class="st">"Q10"</span><span class="op">]</span></span>
 <span><span class="va">fit_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/mirt.html" class="external-link">mirt</a></span><span class="op">(</span><span class="va">data_2</span>, <span class="fl">1</span>, itemtype <span class="op">=</span> <span class="st">"2PL"</span>, verbose <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/M2.html" class="external-link">M2</a></span><span class="op">(</span><span class="va">fit_2</span><span class="op">)</span></span>
-<span><span class="co">#&gt;            M2 df p      RMSEA    RMSEA_5   RMSEA_95      SRMSR       TLI</span></span>
-<span><span class="co">#&gt; stats 263.858 77 0 0.04023552 0.03496752 0.04559312 0.03850645 0.9484619</span></span>
-<span><span class="co">#&gt;             CFI</span></span>
-<span><span class="co">#&gt; stats 0.9563908</span></span></code></pre></div>
+<span><span class="co">#&gt;            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI</span></span>
+<span><span class="co">#&gt; stats 263.858 77 0  0.04   0.035    0.046 0.039 0.948 0.956</span></span></code></pre></div>
 <p>The fit is better, but not yet good.</p>
 </div>
 <div class="section level2">
@@ -286,15 +282,188 @@ value of .3, and the model comparison clearly favors the new model.</p>
 </h2>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/M2.html" class="external-link">M2</a></span><span class="op">(</span><span class="va">fit_4</span><span class="op">)</span></span>
-<span><span class="co">#&gt;             M2 df         p       RMSEA RMSEA_5   RMSEA_95      SRMSR      TLI</span></span>
-<span><span class="co">#&gt; stats 85.99482 76 0.2029337 0.009593225       0 0.01845059 0.01967845 0.997496</span></span>
-<span><span class="co">#&gt;             CFI</span></span>
-<span><span class="co">#&gt; stats 0.9979088</span></span></code></pre></div>
+<span><span class="co">#&gt;           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI</span></span>
+<span><span class="co">#&gt; stats 85.977 76 0.203  0.01       0    0.018  0.02 0.998 0.998</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/tracePlot.html">tracePlot</a></span><span class="op">(</span><span class="va">fit_4</span>, items <span class="op">=</span> <span class="st">"Q3"</span>, empirical <span class="op">=</span> <span class="cn">TRUE</span>, ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p><img src="checking-models_files/figure-html/unnamed-chunk-14-1.png" class="r-plt" alt="" width="100%"></p>
 <p>The overall test is no longer significant, and the points of
 <code>Q3</code> follow the curve.</p>
+<p>Once the model is settled, <code>itemInfoPlot(ridges = TRUE)</code>
+shows where on the scale each item measures, and how well. Triangles
+mark the difficulties:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/itemInfoPlot.html">itemInfoPlot</a></span><span class="op">(</span><span class="va">fit_4</span>, ridges <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p><img src="checking-models_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="100%"></p>
+<p><code><a href="../reference/itemParTable.html">itemParTable()</a></code> collects the parameters and the item fit
+for a report. With <code>format = TRUE</code>, the values are rounded
+and combined with their intervals:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="../reference/itemParTable.html">itemParTable</a></span><span class="op">(</span><span class="va">fit_4</span>, ci <span class="op">=</span> <span class="cn">TRUE</span>, p.adjust <span class="op">=</span> <span class="st">"fdr"</span>, format <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="6%">
+<col width="21%">
+<col width="25%">
+<col width="21%">
+<col width="7%">
+<col width="3%">
+<col width="7%">
+<col width="6%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Item</th>
+<th align="left">a</th>
+<th align="left">b</th>
+<th align="left">g</th>
+<th align="left">S-X2</th>
+<th align="left">df</th>
+<th align="left">RMSEA</th>
+<th align="left">p</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Q1</td>
+<td align="left">1.12 [0.94, 1.30]</td>
+<td align="left">0.03 [-0.09, 0.14]</td>
+<td align="left">0.00</td>
+<td align="left">11.44</td>
+<td align="left">10</td>
+<td align="left">0.010</td>
+<td align="left">.798</td>
+</tr>
+<tr class="even">
+<td align="left">Q2</td>
+<td align="left">1.66 [1.35, 1.97]</td>
+<td align="left">-1.67 [-1.88, -1.47]</td>
+<td align="left">0.00</td>
+<td align="left">3.18</td>
+<td align="left">8</td>
+<td align="left">0.000</td>
+<td align="left">.922</td>
+</tr>
+<tr class="odd">
+<td align="left">Q3</td>
+<td align="left">1.61 [0.75, 2.47]</td>
+<td align="left">1.46 [1.19, 1.74]</td>
+<td align="left">0.28 [0.22, 0.35]</td>
+<td align="left">7.43</td>
+<td align="left">10</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="even">
+<td align="left">Q4</td>
+<td align="left">1.39 [1.17, 1.61]</td>
+<td align="left">-0.83 [-0.97, -0.70]</td>
+<td align="left">0.00</td>
+<td align="left">8.98</td>
+<td align="left">10</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="odd">
+<td align="left">Q5</td>
+<td align="left">1.24 [1.03, 1.45]</td>
+<td align="left">0.96 [0.81, 1.12]</td>
+<td align="left">0.00</td>
+<td align="left">11.83</td>
+<td align="left">9</td>
+<td align="left">0.015</td>
+<td align="left">.798</td>
+</tr>
+<tr class="even">
+<td align="left">Q6</td>
+<td align="left">1.71 [1.34, 2.09]</td>
+<td align="left">-2.12 [-2.40, -1.83]</td>
+<td align="left">0.00</td>
+<td align="left">8.67</td>
+<td align="left">7</td>
+<td align="left">0.013</td>
+<td align="left">.798</td>
+</tr>
+<tr class="odd">
+<td align="left">Q7</td>
+<td align="left">1.09 [0.92, 1.27]</td>
+<td align="left">0.33 [0.21, 0.45]</td>
+<td align="left">0.00</td>
+<td align="left">6.64</td>
+<td align="left">10</td>
+<td align="left">0.000</td>
+<td align="left">.817</td>
+</tr>
+<tr class="even">
+<td align="left">Q8</td>
+<td align="left">1.47 [1.17, 1.78]</td>
+<td align="left">1.94 [1.67, 2.21]</td>
+<td align="left">0.00</td>
+<td align="left">5.83</td>
+<td align="left">8</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="odd">
+<td align="left">Q9</td>
+<td align="left">1.93 [1.61, 2.26]</td>
+<td align="left">-1.11 [-1.24, -0.97]</td>
+<td align="left">0.00</td>
+<td align="left">13.21</td>
+<td align="left">8</td>
+<td align="left">0.021</td>
+<td align="left">.733</td>
+</tr>
+<tr class="even">
+<td align="left">Q11</td>
+<td align="left">1.47 [1.22, 1.72]</td>
+<td align="left">1.17 [1.01, 1.33]</td>
+<td align="left">0.00</td>
+<td align="left">7.58</td>
+<td align="left">9</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="odd">
+<td align="left">Q12</td>
+<td align="left">2.00 [1.64, 2.35]</td>
+<td align="left">-1.35 [-1.50, -1.20]</td>
+<td align="left">0.00</td>
+<td align="left">14.66</td>
+<td align="left">8</td>
+<td align="left">0.024</td>
+<td align="left">.733</td>
+</tr>
+<tr class="even">
+<td align="left">Q13</td>
+<td align="left">1.22 [1.03, 1.41]</td>
+<td align="left">0.55 [0.42, 0.67]</td>
+<td align="left">0.00</td>
+<td align="left">8.91</td>
+<td align="left">10</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="odd">
+<td align="left">Q14</td>
+<td align="left">1.46 [1.23, 1.68]</td>
+<td align="left">-0.57 [-0.69, -0.46]</td>
+<td align="left">0.00</td>
+<td align="left">8.46</td>
+<td align="left">9</td>
+<td align="left">0.000</td>
+<td align="left">.798</td>
+</tr>
+<tr class="even">
+<td align="left">Q15</td>
+<td align="left">2.07 [1.64, 2.49]</td>
+<td align="left">1.55 [1.37, 1.73]</td>
+<td align="left">0.00</td>
+<td align="left">7.63</td>
+<td align="left">7</td>
+<td align="left">0.008</td>
+<td align="left">.798</td>
+</tr>
+</tbody>
+</table>
 <p>Keep in mind that the final model was shaped by the same data that it
 is now tested on. Its fit is therefore somewhat flattering. Report the
 changes that were made and, if possible, confirm the model in a new
@@ -458,7 +627,7 @@ each other</td>
 <p>A small simulation shows why the choice matters. We repeatedly
 simulate ten items for 1000 people. Nine items follow the 2PL model that
 we fit. The last one contains guessing and should be flagged:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">stats</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"S_X2"</span>, <span class="st">"PV_Q1"</span>, <span class="st">"X2"</span>, <span class="st">"G2"</span><span class="op">)</span></span>
 <span><span class="va">b_sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>, length.out <span class="op">=</span> <span class="fl">9</span><span class="op">)</span>, <span class="fl">.5</span><span class="op">)</span></span>
@@ -572,7 +741,7 @@ model. <em>Applied Psychological Measurement, 5</em>(2), 245–262.</li>
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

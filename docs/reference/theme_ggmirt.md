@@ -30,7 +30,6 @@ a ggplot2 theme.
 
 ``` r
 library(ggplot2)
-#> Warning: package ‘ggplot2’ was built under R version 4.4.3
 
 ggplot(mtcars, aes(wt, mpg)) +
   geom_point() +

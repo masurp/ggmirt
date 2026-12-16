@@ -98,25 +98,13 @@ itemfitPlot <- function(model,
                         ...) {
 
   check_model(model, unidimensional = FALSE, groups = TRUE)
-  if (length(fit_stats) != 1 || !fit_stats %in% c("infit", names(fit_labels))) {
-    stop(
-      "`fit_stats` must be one of ",
-      paste0("\"", c("infit", names(fit_labels)), "\"", collapse = ", "),
-      ". Other statistics, or several at once, are not currently supported ",
-      "for plotting; use `mirt::itemfit()` directly.",
-      call. = FALSE
-    )
-  }
-  if (fit_stats != "S_X2") check_extracted_group(model)
+  check_fit_stats(model, fit_stats)
   if (!is.numeric(alpha) || length(alpha) != 1 || is.na(alpha) ||
       alpha <= 0 || alpha >= 1) {
     stop("`alpha` must be a number between 0 and 1.", call. = FALSE)
   }
 
-  fit <- mirt::itemfit(model, fit_stats = fit_stats, p.adjust = p.adjust, ...)
-  fit <- by_group(model, function(g) {
-    as.data.frame(if (is_multigroup(model)) fit[[g]] else fit)
-  })
+  fit <- fit_data(model, fit_stats, p.adjust, ...)
   fit$item <- factor(fit$item, levels = rev(unique(fit$item)))
 
   if (fit_stats == "infit") {
@@ -124,6 +112,28 @@ itemfitPlot <- function(model,
   } else {
     plot_rmsea(fit, fit_stats, color, shape, title, alpha, p.adjust)
   }
+}
+
+check_fit_stats <- function(model, fit_stats, purpose = "for plotting") {
+  if (length(fit_stats) != 1 || !fit_stats %in% c("infit", names(fit_labels))) {
+    stop(
+      "`fit_stats` must be one of ",
+      paste0("\"", c("infit", names(fit_labels)), "\"", collapse = ", "),
+      ". Other statistics, or several at once, are not currently supported ",
+      purpose, "; use `mirt::itemfit()` directly.",
+      call. = FALSE
+    )
+  }
+  if (fit_stats != "S_X2") check_extracted_group(model)
+  invisible(fit_stats)
+}
+
+# Output of mirt::itemfit(), one row per item and group.
+fit_data <- function(model, fit_stats, p.adjust, ...) {
+  fit <- mirt::itemfit(model, fit_stats = fit_stats, p.adjust = p.adjust, ...)
+  by_group(model, function(g) {
+    as.data.frame(if (is_multigroup(model)) fit[[g]] else fit)
+  })
 }
 
 # Chi-square type statistics for which mirt::itemfit() returns an RMSEA and a

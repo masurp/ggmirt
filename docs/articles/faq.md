@@ -53,7 +53,9 @@ checked afterwards:
 
 mod <- mirt(data, 1, itemtype = "3PL", verbose = FALSE,
             technical = list(NCYCLES = 5))
-#> Warning: EM cycles terminated after 5 iterations.
+#> Warning: Observed log-likelihood/log-posterior may still be increasing.
+#>   Final values were: 
+#>   -2662.674, -2660.618, -2659.68
 extract.mirt(mod, "converged")
 #> [1] FALSE
 ```
@@ -216,7 +218,6 @@ table(science$Comfort)
 #>  37 266  89
 
 mod_recoded <- mirt(science, 1, verbose = FALSE)
-#> "Comfort" re-mapped to ensure all categories have a distance of 1
 tracePlot(mod_recoded, items = "Comfort")
 ```
 

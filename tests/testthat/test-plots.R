@@ -9,6 +9,7 @@ plot_functions <- list(
   tracePlot_subset = function(m) tracePlot(m, items = 1:2),
   itemInfoPlot = function(m) itemInfoPlot(m),
   itemInfoPlot_facet = function(m) itemInfoPlot(m, facet = TRUE),
+  itemInfoPlot_ridges = function(m) itemInfoPlot(m, ridges = TRUE),
   itemDist = function(m) itemDist(m),
   personDist = function(m) personDist(m),
   personDist_density = function(m) personDist(m, density = TRUE),

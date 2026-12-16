@@ -86,7 +86,7 @@ mod
 #> 
 #> Full-information item factor analysis with 1 factor(s).
 #> Converged within 1e-04 tolerance after 15 EM iterations.
-#> mirt version: 1.45.1 
+#> mirt version: 1.49 
 #> M-step optimizer: BFGS 
 #> EM acceleration: Ramsay 
 #> Number of rectangular quadrature: 61
@@ -376,15 +376,16 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 | [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md), [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md), [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md) | yes | yes | yes | no | yes |
 | [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md) | yes | yes | yes | no | yes |
 | [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md) | yes | yes | yes | no | no |
-| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md) | yes | yes | no | no | yes |
+| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md), [`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md) | yes | yes | no | no | yes |
 | [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md), [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md) | yes | yes | no | no | no |
 | [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md), [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md), [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md), [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md) | yes | yes | yes | yes | yes |
 | [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md) | no | no | no | yes | no |
 | [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md) | yes | yes | yes | no | only |
 
 Tests that mix dichotomous and polytomous items are supported wherever
-both item types are. The location-based plots
+both item types are. The location-based functions
 ([`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+[`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md),
 [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
 [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md))
 need items with ordered categories. They also do not work for the item

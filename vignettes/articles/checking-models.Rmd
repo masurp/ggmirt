@@ -154,6 +154,18 @@ tracePlot(fit_4, items = "Q3", empirical = TRUE, ci = TRUE)
 
 The overall test is no longer significant, and the points of `Q3` follow the curve.
 
+Once the model is settled, `itemInfoPlot(ridges = TRUE)` shows where on the scale each item measures, and how well. Triangles mark the difficulties:
+
+```{r, fig.height=6}
+itemInfoPlot(fit_4, ridges = TRUE)
+```
+
+`itemParTable()` collects the parameters and the item fit for a report. With `format = TRUE`, the values are rounded and combined with their intervals:
+
+```{r}
+knitr::kable(itemParTable(fit_4, ci = TRUE, p.adjust = "fdr", format = TRUE))
+```
+
 Keep in mind that the final model was shaped by the same data that it is now tested on. Its fit is therefore somewhat flattering. Report the changes that were made and, if possible, confirm the model in a new sample.
 
 ## Which item fit statistic?

@@ -12,7 +12,8 @@ itemInfoPlot(
   theta_range = c(-4, 4),
   legend = NULL,
   ci = FALSE,
-  ci_level = 0.95
+  ci_level = 0.95,
+  ridges = FALSE
 )
 }
 \arguments{
@@ -40,6 +41,10 @@ uncertain the curves are, given the standard errors of the item
 parameters (delta method). Needs a model fitted with \code{SE = TRUE}.}
 
 \item{ci_level}{confidence level, \code{.95} by default.}
+
+\item{ridges}{logical; if \code{TRUE}, draw the curve of each item in a row of its
+own, together with the item's location and discrimination. See the section
+on ridges. Cannot be combined with \code{facet = TRUE} or \code{ci = TRUE}.}
 }
 \value{
 a ggplot object.
@@ -61,6 +66,25 @@ For multiple-group models, groups are distinguished by color if
 \code{facet = TRUE}, and by line type otherwise.
 }
 
+\section{Ridges}{
+
+\code{ridges = TRUE} shows at a glance where and how well each item measures, also
+for tests with many items. The height of the ridges is comparable across items.
+Items are sorted by their (mean) location, the highest on top. Triangles mark the
+difficulty or the thresholds, and the discrimination is printed on the right.
+A nearly flat ridge belongs to an item that contributes hardly anything.
+
+Information does not depend on the direction of an item. Items with a negative
+discrimination are therefore drawn in grey and their value in red: they usually
+need to be reverse-coded, or their answer key is wrong.
+
+\code{theta_range} is widened up to -6 and 6 if a location lies outside, as in
+\code{\link[=itemDist]{itemDist()}}. Locations beyond that are drawn at the edge and labelled with
+their value. Items without locations, such as nominal ones, are sorted by the
+peak of their curve instead and have no triangles. Groups of a multiple-group
+model are shown in separate panels.
+}
+
 \examples{
 library(mirt)
 library(ggmirt)
@@ -69,9 +93,11 @@ data <- expand.table(LSAT7)
 mod <- mirt(data, 1, verbose = FALSE)
 itemInfoPlot(mod)
 itemInfoPlot(mod, items = c(1, 3), legend = FALSE)
+itemInfoPlot(mod, ridges = TRUE)
 
 mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 itemInfoPlot(mod_grm, facet = TRUE)
+itemInfoPlot(mod_grm, ridges = TRUE)
 
 }
 \seealso{

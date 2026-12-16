@@ -1,5 +1,5 @@
 pandoc: '3.9'
-pkgdown: 2.2.0
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
   articles/checking-models: checking-models.html
@@ -14,7 +14,7 @@ articles:
   parallel-tests: parallel-tests.html
   polytomous-models: polytomous-models.html
   articles/uncertainty: uncertainty.html
-last_built: 2026-12-16T09:37Z
+last_built: 2026-12-16T13:38Z
 urls:
   reference: https://masurp.github.io/ggmirt/reference
   article: https://masurp.github.io/ggmirt/articles

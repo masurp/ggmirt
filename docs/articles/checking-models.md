@@ -54,10 +54,8 @@ whether the model reproduces the associations between the items
 ``` r
 
 M2(fit)
-#>             M2 df p      RMSEA    RMSEA_5  RMSEA_95      SRMSR       TLI
-#> stats 622.8927 90 0 0.06284892 0.05821587 0.0675364 0.05208205 0.8873644
-#>             CFI
-#> stats 0.9034552
+#>            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> stats 622.893 90 0 0.063   0.058    0.068 0.052 0.887 0.903
 ```
 
 The test is significant and the RMSEA is above .06. Something is wrong,
@@ -90,10 +88,8 @@ to the model. Here, we drop `Q10`:
 data_2 <- data[, colnames(data) != "Q10"]
 fit_2 <- mirt(data_2, 1, itemtype = "2PL", verbose = FALSE)
 M2(fit_2)
-#>            M2 df p      RMSEA    RMSEA_5   RMSEA_95      SRMSR       TLI
-#> stats 263.858 77 0 0.04023552 0.03496752 0.04559312 0.03850645 0.9484619
-#>             CFI
-#> stats 0.9563908
+#>            M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> stats 263.858 77 0  0.04   0.035    0.046 0.039 0.948 0.956
 ```
 
 The fit is better, but not yet good.
@@ -208,10 +204,8 @@ the model comparison clearly favors the new model.
 ``` r
 
 M2(fit_4)
-#>             M2 df         p       RMSEA RMSEA_5   RMSEA_95      SRMSR      TLI
-#> stats 85.99482 76 0.2029337 0.009593225       0 0.01845059 0.01967845 0.997496
-#>             CFI
-#> stats 0.9979088
+#>           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> stats 85.977 76 0.203  0.01       0    0.018  0.02 0.998 0.998
 ```
 
 ``` r
@@ -223,6 +217,44 @@ tracePlot(fit_4, items = "Q3", empirical = TRUE, ci = TRUE)
 
 The overall test is no longer significant, and the points of `Q3` follow
 the curve.
+
+Once the model is settled, `itemInfoPlot(ridges = TRUE)` shows where on
+the scale each item measures, and how well. Triangles mark the
+difficulties:
+
+``` r
+
+itemInfoPlot(fit_4, ridges = TRUE)
+```
+
+![](checking-models_files/figure-html/unnamed-chunk-15-1.png)
+
+[`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md)
+collects the parameters and the item fit for a report. With
+`format = TRUE`, the values are rounded and combined with their
+intervals:
+
+``` r
+
+knitr::kable(itemParTable(fit_4, ci = TRUE, p.adjust = "fdr", format = TRUE))
+```
+
+| Item | a | b | g | S-X2 | df | RMSEA | p |
+|:---|:---|:---|:---|:---|:---|:---|:---|
+| Q1 | 1.12 \[0.94, 1.30\] | 0.03 \[-0.09, 0.14\] | 0.00 | 11.44 | 10 | 0.010 | .798 |
+| Q2 | 1.66 \[1.35, 1.97\] | -1.67 \[-1.88, -1.47\] | 0.00 | 3.18 | 8 | 0.000 | .922 |
+| Q3 | 1.61 \[0.75, 2.47\] | 1.46 \[1.19, 1.74\] | 0.28 \[0.22, 0.35\] | 7.43 | 10 | 0.000 | .798 |
+| Q4 | 1.39 \[1.17, 1.61\] | -0.83 \[-0.97, -0.70\] | 0.00 | 8.98 | 10 | 0.000 | .798 |
+| Q5 | 1.24 \[1.03, 1.45\] | 0.96 \[0.81, 1.12\] | 0.00 | 11.83 | 9 | 0.015 | .798 |
+| Q6 | 1.71 \[1.34, 2.09\] | -2.12 \[-2.40, -1.83\] | 0.00 | 8.67 | 7 | 0.013 | .798 |
+| Q7 | 1.09 \[0.92, 1.27\] | 0.33 \[0.21, 0.45\] | 0.00 | 6.64 | 10 | 0.000 | .817 |
+| Q8 | 1.47 \[1.17, 1.78\] | 1.94 \[1.67, 2.21\] | 0.00 | 5.83 | 8 | 0.000 | .798 |
+| Q9 | 1.93 \[1.61, 2.26\] | -1.11 \[-1.24, -0.97\] | 0.00 | 13.21 | 8 | 0.021 | .733 |
+| Q11 | 1.47 \[1.22, 1.72\] | 1.17 \[1.01, 1.33\] | 0.00 | 7.58 | 9 | 0.000 | .798 |
+| Q12 | 2.00 \[1.64, 2.35\] | -1.35 \[-1.50, -1.20\] | 0.00 | 14.66 | 8 | 0.024 | .733 |
+| Q13 | 1.22 \[1.03, 1.41\] | 0.55 \[0.42, 0.67\] | 0.00 | 8.91 | 10 | 0.000 | .798 |
+| Q14 | 1.46 \[1.23, 1.68\] | -0.57 \[-0.69, -0.46\] | 0.00 | 8.46 | 9 | 0.000 | .798 |
+| Q15 | 2.07 \[1.64, 2.49\] | 1.55 \[1.37, 1.73\] | 0.00 | 7.63 | 7 | 0.008 | .798 |
 
 Keep in mind that the final model was shaped by the same data that it is
 now tested on. Its fit is therefore somewhat flattering. Report the

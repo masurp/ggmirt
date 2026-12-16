@@ -492,65 +492,110 @@ empirical_data <- function(model, items = NULL, points = 10, ci_level = .95) {
   out
 }
 
-# Item locations ----------------------------------------------------------------
+# Item parameters ---------------------------------------------------------------
 
-# Long data frame of item location (difficulty / threshold) parameters in the
-# IRT parameterization: item, parameter ("b" for dichotomous items, "b1", "b2",
-# ... for thresholds of polytomous items), value and group. With `ci_level`,
-# also the confidence limits `lower` and `upper` (NA for fixed parameters).
-location_data <- function(model, ci_level = NULL) {
+# Long data frame of all item parameters in the IRT parameterization: item,
+# parameter ("a"; "b" for dichotomous items, "b1", "b2", ... for thresholds of
+# polytomous items; "g" and "u" for the asymptotes), value, whether it was fixed
+# rather than estimated, and group. With `ci_level`, also the confidence limits
+# `lower` and `upper` (NA for fixed parameters). Items without locations in a
+# model that has others with locations (e.g. nominal ones) have no rows.
+parameter_data <- function(model, ci_level = NULL) {
   pars <- tryCatch(
     mirt::coef(model, IRTpars = TRUE, simplify = TRUE),
     error = function(e) NULL
   )
-  types <- unique(mirt::extract.mirt(model, "itemtype"))
+  meta <- item_meta(model)
+  types <- paste(unique(meta$itemtype), collapse = ", ")
 
   if (is.null(pars)) {
     stop(
       "mirt cannot convert this model to the IRT parameterization ",
-      "(item types: ", paste(types, collapse = ", "), "), so item locations ",
-      "are not available.",
+      "(item types: ", types, "), so item locations are not available.",
       call. = FALSE
     )
   }
   if (!is_multigroup(model)) pars <- list(pars)
 
-  b_cols <- grep("^b[0-9]*$", colnames(pars[[1]]$items), value = TRUE)
-  if (length(b_cols) == 0) {
+  columns <- colnames(pars[[1]]$items)
+  if (!any(grepl("^b[0-9]*$", columns))) {
     stop(
       "This model has no item location (difficulty or threshold) ",
-      "parameters (item types: ", paste(types, collapse = ", "), "). ",
+      "parameters (item types: ", types, "). ",
       "Nominal-response items, for example, have unordered categories ",
       "and therefore no difficulties.",
       call. = FALSE
     )
   }
+  # mirt calls the discrimination of gpcmIRT items "a1". In nominal items, "a1"
+  # is something else: the slope of the first category.
+  slope_a1 <- meta$item[meta$itemtype == "gpcmIRT"]
+  columns <- grep("^(a1?|b[0-9]*|g|u)$", columns, value = TRUE)
 
+  uncertainty <- parameter_uncertainty(model, ci_level)
   if (!is.null(ci_level)) {
-    parameter_uncertainty(model, ci_level)  # checks for standard errors
     intervals <- mirt::coef(model, IRTpars = TRUE, CI = ci_level)
     if (!is_multigroup(model)) intervals <- list(intervals)
   }
+  values <- mirt::mod2values(model)
 
   by_group(model, function(g) {
     items <- pars[[g]]$items
     out <- data.frame(
-      item = rep(rownames(items), times = length(b_cols)),
-      parameter = rep(b_cols, each = nrow(items)),
-      value = as.vector(items[, b_cols, drop = FALSE]),
+      item = rep(rownames(items), times = length(columns)),
+      column = rep(columns, each = nrow(items)),
+      value = as.vector(items[, columns, drop = FALSE]),
       stringsAsFactors = FALSE
     )
-    out <- out[!is.na(out$value), , drop = FALSE]
+    out <- out[!is.na(out$value) &
+                 (out$column != "a1" | out$item %in% slope_a1), , drop = FALSE]
+    out$parameter <- sub("^a1$", "a", out$column)
+
+    in_group <- values[values$group == unique(values$group)[g], ]
+    out$fixed <- mapply(function(item, parameter) {
+      rows <- in_group[in_group$item == item, ]
+      # A location depends on both the slope and the intercepts.
+      rows <- rows[if (startsWith(parameter, "b")) !rows$name %in% c("g", "u")
+                   else rows$name == c(a = "a1", g = "g", u = "u")[[parameter]], ]
+      !any(rows$est)
+    }, out$item, out$parameter, USE.NAMES = FALSE)
+
     if (!is.null(ci_level)) {
       # One matrix per item: rows estimate, lower limit, upper limit.
       limit <- function(row) {
-        mapply(function(item, parameter) {
-          intervals[[g]][[item]][row, parameter]
-        }, out$item, out$parameter, USE.NAMES = FALSE)
+        as.numeric(mapply(function(item, column) {
+          intervals[[g]][[item]][row, column]
+        }, out$item, out$column, USE.NAMES = FALSE))
       }
-      out$lower <- as.numeric(limit(2))
-      out$upper <- as.numeric(limit(3))
+      out$lower <- limit(2)
+      out$upper <- limit(3)
+      # mirt's symmetric intervals for the asymptotes can leave the range from 0
+      # to 1. The covariance matrix refers to their logits.
+      for (row in which(out$parameter %in% c("g", "u") & !out$fixed)) {
+        k <- uncertainty$values$column[
+          uncertainty$values$group == in_group$group[1] &
+            uncertainty$values$item == out$item[row] &
+            uncertainty$values$name == out$parameter[row]
+        ]
+        value <- out$value[row]
+        se <- sqrt(uncertainty$V[k, k]) * value * (1 - value)
+        out[row, c("lower", "upper")] <- limits_bounded(value, se, ci_level, 0, 1)
+      }
     }
+    out$column <- NULL
     out
   })
+}
+
+# The location parameters (b, b1, b2, ...) only.
+location_data <- function(model, ci_level = NULL) {
+  d <- parameter_data(model, ci_level)
+  d <- d[startsWith(d$parameter, "b"), , drop = FALSE]
+  rownames(d) <- NULL
+  d
+}
+
+# Threshold names in order: "b" first, then "b1", "b2", ..., "b10".
+threshold_levels <- function(parameter) {
+  unique(parameter[order(nchar(parameter), parameter)])
 }

@@ -13,9 +13,9 @@
 <link rel="manifest" href="../site.webmanifest">
 <!-- katex math --><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" integrity="sha384-nB0miv6/jRmo5UMMR1wu3Gz6NLsoTkbqJghGIsx//Rlm+ZU03BU6SQNC66uf4l5+" crossorigin="anonymous">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" integrity="sha384-7zkQWkzuo3B5mTepMUcHkMB5jZaolc2xDwL6VFqjFALcbeS9Ggm/Yr2r3Dy4lfFg" crossorigin="anonymous"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" integrity="sha384-43gviWU0YVjaDtb/GhzOouOXtZMP/7XUzwPTstBeZFe/+rCMvRwr4yROQP43s0Xk" crossorigin="anonymous" onload="renderMathInElement(document.body);"></script><script src="../katex-auto.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="../deps/bootstrap-5.3.1/bootstrap.min.css" rel="stylesheet">
-<script src="../deps/bootstrap-5.3.1/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.4.2/css/all.min.css" rel="stylesheet">
-<link href="../deps/font-awesome-6.4.2/css/v4-shims.min.css" rel="stylesheet">
+<link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
+<script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
+<link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Getting started">
 </head>
@@ -98,7 +98,7 @@ families.</p>
 GitHub:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("devtools")</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"masurp/ggmirt"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"masurp/ggmirt"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="some-terms-first">Some terms first<a class="anchor" aria-label="anchor" href="#some-terms-first"></a>
@@ -166,7 +166,7 @@ latent trait on which all items load.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Full-information item factor analysis with 1 factor(s).</span></span>
 <span><span class="co">#&gt; Converged within 1e-04 tolerance after 15 EM iterations.</span></span>
-<span><span class="co">#&gt; mirt version: 1.45.1 </span></span>
+<span><span class="co">#&gt; mirt version: 1.49 </span></span>
 <span><span class="co">#&gt; M-step optimizer: BFGS </span></span>
 <span><span class="co">#&gt; EM acceleration: Ramsay </span></span>
 <span><span class="co">#&gt; Number of rectangular quadrature: 61</span></span>
@@ -424,7 +424,10 @@ that your own plots can match:</p>
 <td align="center">no</td>
 </tr>
 <tr class="even">
-<td align="left"><code><a href="../reference/itemDist.html">itemDist()</a></code></td>
+<td align="left">
+<code><a href="../reference/itemDist.html">itemDist()</a></code>,
+<code><a href="../reference/itemParTable.html">itemParTable()</a></code>
+</td>
 <td align="center">yes</td>
 <td align="center">yes</td>
 <td align="center">no</td>
@@ -472,15 +475,16 @@ that your own plots can match:</p>
 </tbody>
 </table>
 <p>Tests that mix dichotomous and polytomous items are supported
-wherever both item types are. The location-based plots
-(<code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>,
-<code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>) need items with ordered categories. They
-also do not work for the item types <code>"grsm"</code> and
-<code>"sequential"</code>, because <code>mirt</code> cannot convert
-their parameters to the IRT metric. <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> is
-the counterpart of <code><a href="../reference/tracePlot.html">tracePlot()</a></code> for multidimensional models
-and works for all of their item types. In all unsupported cases, the
-function stops with an error that explains why.</p>
+wherever both item types are. The location-based functions
+(<code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itemParTable.html">itemParTable()</a></code>,
+<code><a href="../reference/itempersonMap.html">itempersonMap()</a></code>, <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>) need items
+with ordered categories. They also do not work for the item types
+<code>"grsm"</code> and <code>"sequential"</code>, because
+<code>mirt</code> cannot convert their parameters to the IRT metric.
+<code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> is the counterpart of
+<code><a href="../reference/tracePlot.html">tracePlot()</a></code> for multidimensional models and works for all
+of their item types. In all unsupported cases, the function stops with
+an error that explains why.</p>
 </div>
 <div class="section level2">
 <h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
@@ -548,7 +552,7 @@ standardized mean? <em>Rasch Measurement Transactions, 16</em>(2),
 </div>
 
 <div class="pkgdown-footer-right">
-  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.0.</p>
+  <p>Site built with <a href="https://pkgdown.r-lib.org/" class="external-link">pkgdown</a> 2.2.1.</p>
 </div>
 
     </footer>

@@ -14,7 +14,8 @@ itemInfoPlot(
   theta_range = c(-4, 4),
   legend = NULL,
   ci = FALSE,
-  ci_level = 0.95
+  ci_level = 0.95,
+  ridges = FALSE
 )
 ```
 
@@ -64,6 +65,12 @@ itemInfoPlot(
 
   confidence level, `.95` by default.
 
+- ridges:
+
+  logical; if `TRUE`, draw the curve of each item in a row of its own,
+  together with the item's location and discrimination. See the section
+  on ridges. Cannot be combined with `facet = TRUE` or `ci = TRUE`.
+
 ## Value
 
 a ggplot object.
@@ -79,6 +86,28 @@ theta in which the test is supposed to measure.
 
 For multiple-group models, groups are distinguished by color if
 `facet = TRUE`, and by line type otherwise.
+
+## Ridges
+
+`ridges = TRUE` shows at a glance where and how well each item measures,
+also for tests with many items. The height of the ridges is comparable
+across items. Items are sorted by their (mean) location, the highest on
+top. Triangles mark the difficulty or the thresholds, and the
+discrimination is printed on the right. A nearly flat ridge belongs to
+an item that contributes hardly anything.
+
+Information does not depend on the direction of an item. Items with a
+negative discrimination are therefore drawn in grey and their value in
+red: they usually need to be reverse-coded, or their answer key is
+wrong.
+
+`theta_range` is widened up to -6 and 6 if a location lies outside, as
+in
+[`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md).
+Locations beyond that are drawn at the edge and labelled with their
+value. Items without locations, such as nominal ones, are sorted by the
+peak of their curve instead and have no triangles. Groups of a
+multiple-group model are shown in separate panels.
 
 ## See also
 
@@ -98,8 +127,12 @@ itemInfoPlot(mod)
 
 itemInfoPlot(mod, items = c(1, 3), legend = FALSE)
 
+itemInfoPlot(mod, ridges = TRUE)
+
 
 mod_grm <- mirt(Science, 1, itemtype = "graded", verbose = FALSE)
 itemInfoPlot(mod_grm, facet = TRUE)
+
+itemInfoPlot(mod_grm, ridges = TRUE)
 
 ```

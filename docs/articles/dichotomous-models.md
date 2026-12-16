@@ -109,11 +109,11 @@ estimated parameters confirm this:
 
 coef(fit_3pl, IRTpars = TRUE, simplify = TRUE)$items
 #>                a           b            g u
-#> Item.1 1.0068549 -1.85291884 7.034151e-05 1
-#> Item.2 1.9282417 -0.04877025 2.950546e-01 1
-#> Item.3 1.6665269 -1.06840017 2.577204e-04 1
-#> Item.4 0.7361309 -0.65462572 5.063395e-05 1
-#> Item.5 0.7671688 -2.43551721 1.552195e-04 1
+#> Item.1 1.0068549 -1.85291883 7.034153e-05 1
+#> Item.2 1.9282424 -0.04877006 2.950546e-01 1
+#> Item.3 1.6665269 -1.06840018 2.577204e-04 1
+#> Item.4 0.7361309 -0.65462573 5.063395e-05 1
+#> Item.5 0.7671688 -2.43551717 1.552195e-04 1
 ```
 
 The guessing parameter is estimated at zero for four of the five items.
@@ -166,10 +166,8 @@ indices:
 ``` r
 
 M2(fit_2pl)
-#>             M2 df          p     RMSEA     RMSEA_5   RMSEA_95      SRMSR
-#> stats 11.93769  5 0.03565165 0.0372683 0.008950922 0.06496573 0.03195919
-#>             TLI       CFI
-#> stats 0.9369332 0.9684666
+#>           M2 df     p RMSEA RMSEA_5 RMSEA_95 SRMSR   TLI   CFI
+#> stats 11.938  5 0.036 0.037   0.009    0.065 0.032 0.937 0.968
 ```
 
 The M2 statistic is significant, which indicates that the model does not

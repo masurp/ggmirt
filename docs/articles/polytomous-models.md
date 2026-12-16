@@ -91,10 +91,8 @@ freedom:
 ``` r
 
 M2(fit, type = "C2")
-#>             M2 df           p     RMSEA    RMSEA_5  RMSEA_95      SRMSR
-#> stats 19.17929  2 6.84337e-05 0.1482174 0.09234204 0.2116368 0.07257313
-#>             TLI       CFI
-#> stats 0.7300952 0.9100317
+#>           M2 df p RMSEA RMSEA_5 RMSEA_95 SRMSR  TLI  CFI
+#> stats 19.179  2 0 0.148   0.092    0.212 0.073 0.73 0.91
 ```
 
 The fit of this model is not convincing: the C2 statistic is significant

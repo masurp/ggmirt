@@ -110,7 +110,6 @@ library(ggmirt)
 
 data <- sim_irt(500, 8, seed = 3)
 mod <- mirt(data, 2, verbose = FALSE)
-#> Warning: EM cycles terminated after 500 iterations.
 # These items fall along the first dimension. Seen from the default angle
 # (azimuth = 35), such a surface hides its own slope, so it is turned.
 itemSurfacePlot(mod, items = 1:2, azimuth = 215)

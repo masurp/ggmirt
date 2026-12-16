@@ -28,6 +28,12 @@ reference:
       - testInfoPlot
       - conRelPlot
       - testInfoCompare
+  - title: "Item parameters"
+    desc: >
+      Table of the discrimination, difficulty and asymptotes of all items, together
+      with item fit.
+    contents:
+      - itemParTable
   - title: "Surfaces"
     desc: >
       Item characteristic surfaces for multidimensional models.

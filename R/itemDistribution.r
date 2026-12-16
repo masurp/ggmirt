@@ -131,10 +131,7 @@ itemDist <- function(model,
     # (lowest) to dark (highest). `color` is dropped so it does not override
     # the threshold colors.
     dots[["color"]] <- NULL
-    d$parameter <- factor(
-      d$parameter,
-      levels = unique(d$parameter[order(nchar(d$parameter), d$parameter)])
-    )
+    d$parameter <- factor(d$parameter, levels = threshold_levels(d$parameter))
 
     d$offset <- if (isTRUE(ci)) row_offsets(d$parameter) else 0
 

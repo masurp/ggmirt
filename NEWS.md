@@ -26,6 +26,14 @@
 * New function `localDepPlot()` draws a heatmap of the residual associations
   between items (Q3 or LD) to check for local dependence.
 
+## Item parameters
+
+* New function `itemParTable()` returns the item parameters, their confidence
+  intervals and an item fit statistic as a data frame, either as numbers or
+  (`format = TRUE`) as text that is ready for a publication.
+* `itemInfoPlot()` gains the argument `ridges`. With `ridges = TRUE`, each item
+  gets a row with its information curve, its location and its discrimination.
+
 ## Confidence intervals
 
 * All plots of curves and item locations gain the arguments `ci` and `ci_level`

@@ -87,7 +87,7 @@ DIF(all_equal, which.par = c("a1", "d"), scheme = "drop",
     p.adjust = "fdr", verbose = FALSE)[, c("X2", "df", "p", "adj_p")]
 #>            X2 df     p adj_p
 #> Item_1  3.051  2 0.218 0.371
-#> Item_2  0.264  2 0.876 0.876
+#> Item_2  0.265  2 0.876 0.876
 #> Item_3  1.431  2 0.489 0.559
 #> Item_4  3.395  2 0.183 0.371
 #> Item_5 49.945  2     0 0.000

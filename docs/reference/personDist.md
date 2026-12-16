@@ -65,7 +65,6 @@ library(ggmirt)
 
 data <- expand.table(LSAT7)
 mod <- mirt(data, 1)
-#> 
 
 personDist(mod)
 
