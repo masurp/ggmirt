@@ -17,6 +17,7 @@ plot_functions <- list(
   scaleCharPlot = function(m) scaleCharPlot(m),
   testInfoPlot = function(m) testInfoPlot(m),
   testInfoCompare = function(m) testInfoCompare(m, m),
+  traceCompare = function(m) traceCompare(m, m),
   conRelPlot = function(m) conRelPlot(m),
   itemfitPlot = function(m) itemfitPlot(m),
   personfitPlot = function(m) personfitPlot(m),
@@ -65,7 +66,7 @@ test_that("location plots explain why grsm and sequential models are unsupported
 test_that("multidimensional models get a clear error where unsupported", {
   m <- test_model("2dim")
   unsupported <- c("tracePlot", "itemInfoPlot", "itemDist", "scaleCharPlot",
-                   "testInfoPlot", "testInfoCompare", "conRelPlot",
+                   "testInfoPlot", "testInfoCompare", "traceCompare", "conRelPlot",
                    "itemScorePlot",
                    "summaryPlot", "itempersonMap")
   for (fn in unsupported) {
@@ -87,7 +88,8 @@ test_that("itemSurfacePlot explains why unidimensional models are unsupported", 
 
 # Multiple-group models --------------------------------------------------------
 
-no_group_plots <- c("itempersonMap", "summaryPlot", "testInfoCompare")
+no_group_plots <- c("itempersonMap", "summaryPlot", "testInfoCompare",
+                    "traceCompare")
 
 for (name in c("groups", "groups_graded", "groups3")) {
   test_that(paste("plots render for the multiple-group model", name), {

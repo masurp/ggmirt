@@ -18,8 +18,8 @@ reference:
   - title: "Curves"
     desc: >
       Item characteristic, item information, expected item score, scale characteristic, test
-      information and conditional reliability curves, plus a comparison of
-      the test information curves of two models.
+      information and conditional reliability curves, plus comparisons of
+      the curves of several models.
     contents:
       - tracePlot
       - itemInfoPlot
@@ -28,6 +28,7 @@ reference:
       - testInfoPlot
       - conRelPlot
       - testInfoCompare
+      - traceCompare
   - title: "Item parameters"
     desc: >
       Table of the discrimination, difficulty and asymptotes of all items, together
@@ -55,6 +56,12 @@ reference:
   - title: "Summary"
     contents:
       - summaryPlot
+  - title: "Data"
+    desc: >
+      The values behind the plots as tidy data frames, for your own plots and
+      tables.
+    contents:
+      - model-data
   - title: "Utilities"
     contents:
       - sim_irt

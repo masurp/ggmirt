@@ -48,7 +48,7 @@ a tibble
 library(ggmirt)
 
 sim_irt(n.obs = 200, n.items = 10)
-#> # A tibble: 200 × 10
+#> # A tibble: 200 x 10
 #>       V1    V2    V3    V4    V5    V6    V7    V8    V9   V10
 #>    <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #>  1     0     0     1     0     1     1     1     0     0     0
@@ -61,5 +61,5 @@ sim_irt(n.obs = 200, n.items = 10)
 #>  8     1     0     1     0     0     1     1     1     0     0
 #>  9     0     1     1     0     0     1     0     1     0     0
 #> 10     1     0     1     0     1     1     1     1     0     1
-#> # ℹ 190 more rows
+#> # i 190 more rows
 ```

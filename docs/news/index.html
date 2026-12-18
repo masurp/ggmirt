@@ -75,6 +75,16 @@
 <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code> gains the argument <code>ridges</code>. With <code>ridges = TRUE</code>, each item gets a row with its information curve, its location and its discrimination.</li>
 </ul></div>
 <div class="section level3">
+<h3 id="comparing-models-development-version">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models-development-version"></a></h3>
+<ul><li>
+<code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> accepts more than two models (up to eight), also as a list, and models can be labelled by naming them: <code>testInfoCompare(Long = mod1, Short = mod2)</code>. As a consequence, all other arguments must now be named: <code>testInfoCompare(mod1, mod2, c(-3, 3))</code> is an error; write <code>theta_range = c(-3, 3)</code>. The areas under the curves are filled by default only if two models are compared.</li>
+<li>New function <code><a href="../reference/traceCompare.html">traceCompare()</a></code> draws the item characteristic curves of several models on top of each other, e.g. of a Rasch, a 2PL and a 3PL model.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="data-behind-the-plots-development-version">Data behind the plots<a class="anchor" aria-label="anchor" href="#data-behind-the-plots-development-version"></a></h3>
+<ul><li>New functions <code><a href="../reference/model-data.html">traceData()</a></code>, <code><a href="../reference/model-data.html">itemInfoData()</a></code>, <code><a href="../reference/model-data.html">itemScoreData()</a></code>, <code><a href="../reference/model-data.html">testCurveData()</a></code> and <code><a href="../reference/model-data.html">itemParData()</a></code> return the values that the plots show as tidy data frames, at a grid or at chosen values of theta, optionally with confidence limits.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="confidence-intervals-development-version">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals-development-version"></a></h3>
 <ul><li>All plots of curves and item locations gain the arguments <code>ci</code> and <code>ci_level</code> to show the uncertainty of the item parameters: <code><a href="../reference/tracePlot.html">tracePlot()</a></code>, <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>, <code><a href="../reference/itemScorePlot.html">itemScorePlot()</a></code>, <code><a href="../reference/testInfoPlot.html">testInfoPlot()</a></code>, <code><a href="../reference/scaleCharPlot.html">scaleCharPlot()</a></code>, <code><a href="../reference/conRelPlot.html">conRelPlot()</a></code>, <code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code> and <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>. The model needs to be fitted with <code>SE = TRUE</code>.</li>
 </ul></div>

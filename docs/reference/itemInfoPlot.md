@@ -115,6 +115,9 @@ multiple-group model are shown in separate panels.
 uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html)
 explains what the confidence intervals include and what they leave out.
 
+[`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+for the plotted values as a data frame.
+
 ## Examples
 
 ``` r

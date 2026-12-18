@@ -172,6 +172,13 @@ results in two forms that measure well in different regions:</p>
 <span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="va">form_easy</span>, <span class="va">form_hard</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Easy items"</span>, <span class="st">"Difficult items"</span><span class="op">)</span>,</span>
 <span>                title <span class="op">=</span> <span class="st">"Non-parallel tests"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="parallel-tests_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="100%"></p>
+<p>More than two forms can be compared in one plot. Naming the models
+sets their labels:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/testInfoCompare.html">testInfoCompare</a></span><span class="op">(</span><span class="st">"Form A"</span> <span class="op">=</span> <span class="va">form_a</span>, <span class="st">"Form B"</span> <span class="op">=</span> <span class="va">form_b</span>,</span>
+<span>                <span class="st">"Easy items"</span> <span class="op">=</span> <span class="va">form_easy</span>, <span class="st">"Difficult items"</span> <span class="op">=</span> <span class="va">form_hard</span>,</span>
+<span>                title <span class="op">=</span> <span class="st">"Four forms of the test"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="parallel-tests_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="how-similar-are-the-scores">How similar are the scores?<a class="anchor" aria-label="anchor" href="#how-similar-are-the-scores"></a>
@@ -179,7 +186,7 @@ results in two forms that measure well in different regions:</p>
 <p>Equal information curves show that the forms are equally precise.
 Whether they rank people similarly can be checked by correlating the
 person estimates of the two forms:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">form_a</span><span class="op">)</span>, <span class="fu"><a href="https://philchalmers.github.io/mirt/reference/fscores.html" class="external-link">fscores</a></span><span class="op">(</span><span class="va">form_b</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           F1</span></span>
 <span><span class="co">#&gt; F1 0.6626867</span></span></code></pre></div>
@@ -188,9 +195,9 @@ measure different things. Each form has only 16 items, so that both sets
 of estimates contain measurement error, which attenuates their
 correlation. The conditional reliability of a single form shows how
 precise it is:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/conRelPlot.html">conRelPlot</a></span><span class="op">(</span><span class="va">form_a</span><span class="op">)</span></span></code></pre></div>
-<p><img src="parallel-tests_files/figure-html/unnamed-chunk-9-1.png" class="r-plt" alt="" width="100%"></p>
+<p><img src="parallel-tests_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="100%"></p>
 <p>If a higher correlation between the forms is needed, each form needs
 more items.</p>
 </div>

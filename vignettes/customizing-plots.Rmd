@@ -164,20 +164,39 @@ cowplot::plot_grid(panel_a, panel_b, labels = c("A", "B"))
 
 ## Using the data behind a plot
 
-Each plot stores the data it was drawn from, so you can build a different plot from the same numbers:
+The values that the plots show are available as tidy data frames, so you can build a different plot from the same numbers. `itemInfoData()` returns what `itemInfoPlot()` draws:
 
 ```{r}
-p <- itemInfoPlot(mod)
-head(p$data)
+info <- itemInfoData(mod)
+head(info)
 ```
 
 ```{r}
-ggplot(p$data, aes(theta, info, fill = item)) +
+ggplot(info, aes(theta, info, fill = item)) +
   geom_area() +
   labs(title = "How the items add up to the test information",
        x = expression(theta), y = "Information", fill = "Item") +
   theme_ggmirt()
 ```
+
+There is one such function for each kind of plot:
+
+| Function | Returns | Plotted by |
+|:--|:--|:--|
+| `traceData()` | Probability of each response category | `tracePlot()` |
+| `itemInfoData()` | Item information | `itemInfoPlot()` |
+| `itemScoreData()` | Expected item score | `itemScorePlot()` |
+| `testCurveData()` | Test information, standard error, reliability and expected sum score | `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()` |
+| `itemParData()` | Item parameters, one row per parameter | `itemDist()` |
+
+By default, the curves are computed on a fine grid over `theta_range`. With `theta`, you get the values at the points you are interested in, for example for a table in a report:
+
+```{r}
+precision <- testCurveData(mod, what = c("se", "reliability"), theta = c(-2, -1, 0, 1, 2))
+knitr::kable(precision, digits = 2)
+```
+
+All of these functions take `ci = TRUE` to add confidence limits, if the model was fitted with `SE = TRUE`. For multiple-group models, they add a column `group`. `itemParTable()` returns the item parameters in a wider format, with one row per item and the item fit (see `?itemParTable`).
 
 ## Exporting
 

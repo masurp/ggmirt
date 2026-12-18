@@ -42,6 +42,8 @@
 #' @seealso \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
 #'   explains what the confidence intervals include and what they leave out.
 #'
+#' @seealso [itemScoreData()] for the plotted values as a data frame.
+#'
 #' @export
 #'
 #' @examples

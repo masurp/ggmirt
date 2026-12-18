@@ -148,6 +148,11 @@ explains what the confidence intervals include and what they leave out.
 model](https://masurp.github.io/ggmirt/articles/checking-models.html)
 for a worked example of all checks.
 
+[`traceData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+for the plotted values as a data frame, and
+[`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
+to compare the curves of several models.
+
 ## Examples
 
 ``` r

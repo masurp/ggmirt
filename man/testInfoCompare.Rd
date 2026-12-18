@@ -2,22 +2,29 @@
 % Please edit documentation in R/testInfoCompare.r
 \name{testInfoCompare}
 \alias{testInfoCompare}
-\title{Comparing test information curves of parallel tests}
+\title{Comparing test information curves of several models}
 \usage{
 testInfoCompare(
   model1,
   model2,
+  ...,
   theta_range = c(-4, 4),
   title = "Parallel Tests",
   subtitle = "Test Information Curves",
   labels = NULL,
-  fill = TRUE
+  fill = NULL
 )
 }
 \arguments{
-\item{model1}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+\item{model1}{an object of class \code{SingleGroupClass} returned by \code{mirt()}, or a
+list of such models, whose names are used as labels.}
 
 \item{model2}{an object of class \code{SingleGroupClass} returned by \code{mirt()}.}
+
+\item{...}{further models, up to eight in total. If models are named, e.g.
+\code{Short = mod3}, the names are used as labels (this works for all models:
+\code{testInfoCompare(Long = mod1, Short = mod2)}). All other arguments must be
+named.}
 
 \item{theta_range}{numeric vector of length 2 giving the x-axis range.}
 
@@ -25,21 +32,22 @@ testInfoCompare(
 
 \item{subtitle}{subtitle for the plot.}
 
-\item{labels}{character vector of length 2 naming the two models in the
-legend. Defaults to the expressions passed as \code{model1} and \code{model2}.}
+\item{labels}{character vector naming the models in the legend, one label
+per model. Defaults to the expressions that the models were passed as.}
 
-\item{fill}{logical; if \code{TRUE} (default), the area under each curve is
-filled with a transparent version of the line color, so that the region
-in which the two tests differ stands out. If \code{FALSE}, only the lines are
-drawn.}
+\item{fill}{logical; if \code{TRUE}, the area under each curve is filled with a
+transparent version of the line color, so that the region in which the
+tests differ stands out. If \code{FALSE}, only the lines are drawn. By default,
+the areas are filled if two models are compared; with more, the overlapping
+colors become hard to read.}
 }
 \value{
 a ggplot object.
 }
 \description{
-Takes two fitted mirt models and draws their test information curves on
-top of each other, each with a transparent fill. This can be helpful for
-finding parallel tests.
+Takes two or more fitted mirt models and draws their test information curves
+on top of each other. This can be helpful for finding parallel tests, or for
+comparing the forms of a test.
 }
 \section{How to read this plot}{
 
@@ -62,4 +70,12 @@ mod2 <- mirt(data[, 1:4], 1, verbose = FALSE)
 testInfoCompare(mod1, mod2)
 testInfoCompare(mod1, mod2, labels = c("All items", "Items 1-4"))
 
+# More than two models
+mod3 <- mirt(data[, 1:3], 1, verbose = FALSE)
+testInfoCompare(mod1, mod2, mod3)
+
+}
+\seealso{
+\code{\link[=traceCompare]{traceCompare()}} to compare the item characteristic curves of several
+models.
 }

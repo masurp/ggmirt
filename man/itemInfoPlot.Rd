@@ -103,4 +103,6 @@ itemInfoPlot(mod_grm, ridges = TRUE)
 \seealso{
 \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
 explains what the confidence intervals include and what they leave out.
+
+\code{\link[=itemInfoData]{itemInfoData()}} for the plotted values as a data frame.
 }

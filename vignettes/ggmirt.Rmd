@@ -185,13 +185,20 @@ mod_se <- mirt(data, 1, itemtype = "2PL", SE = TRUE, verbose = FALSE)
 tracePlot(mod_se, ci = TRUE)
 ```
 
-### Comparing two models
+### Comparing models
 
-`testInfoCompare()` draws the test information curves of two models on top of each other. Here, we compare the full test with a short form that contains only the first four items:
+`testInfoCompare()` draws the test information curves of two or more models on top of each other. Here, we compare the full test with a short form that contains only the first four items:
 
 ```{r}
 mod_short <- mirt(data[, 1:4], 1, itemtype = "2PL", verbose = FALSE)
 testInfoCompare(mod, mod_short, labels = c("8 items", "4 items"))
+```
+
+`traceCompare()` does the same for the item characteristic curves of models that were fitted to the same items. Here, a Rasch model is compared with the 2PL model. The curves differ most for the items whose discrimination is far from the average:
+
+```{r}
+mod_rasch <- mirt(data, 1, itemtype = "Rasch", verbose = FALSE)
+traceCompare(Rasch = mod_rasch, "2PL" = mod)
 ```
 
 ## Customizing plots
@@ -220,14 +227,16 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 |:--|:-:|:-:|:-:|:-:|:-:|
 | `tracePlot()`, `itemInfoPlot()`, `itemScorePlot()` | yes | yes | yes | no | yes |
 | `testInfoPlot()`, `conRelPlot()`, `scaleCharPlot()` | yes | yes | yes | no | yes |
-| `testInfoCompare()` | yes | yes | yes | no | no |
-| `itemDist()`, `itemParTable()` | yes | yes | no | no | yes |
+| `testInfoCompare()`, `traceCompare()` | yes | yes | yes | no | no |
+| `itemDist()` | yes | yes | no | no | yes |
 | `itempersonMap()`, `summaryPlot()` | yes | yes | no | no | no |
 | `personDist()`, `itemfitPlot()`, `personfitPlot()`, `localDepPlot()` | yes | yes | yes | yes | yes |
 | `itemSurfacePlot()` | no | no | no | yes | no |
 | `difPlot()` | yes | yes | yes | no | only |
+| `traceData()`, `itemInfoData()`, `itemScoreData()`, `testCurveData()` | yes | yes | yes | no | yes |
+| `itemParData()`, `itemParTable()` | yes | yes | no | no | yes |
 
-Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based functions (`itemDist()`, `itemParTable()`, `itempersonMap()`, `summaryPlot()`) need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. `itemSurfacePlot()` is the counterpart of `tracePlot()` for multidimensional models and works for all of their item types. In all unsupported cases, the function stops with an error that explains why.
+Tests that mix dichotomous and polytomous items are supported wherever both item types are. The location-based functions (`itemDist()`, `itemParData()`, `itemParTable()`, `itempersonMap()`, `summaryPlot()`) need items with ordered categories. They also do not work for the item types `"grsm"` and `"sequential"`, because `mirt` cannot convert their parameters to the IRT metric. `itemSurfacePlot()` is the counterpart of `tracePlot()` for multidimensional models and works for all of their item types. In all unsupported cases, the function stops with an error that explains why.
 
 ## Where to go next
 

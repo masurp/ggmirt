@@ -76,7 +76,7 @@ mod_groups <- multipleGroup(data, 1, group = group, verbose = FALSE)
 tracePlot(mod_groups)
 ```
 
-Only `itempersonMap()`, `summaryPlot()` and `testInfoCompare()` need a single group. For these, extract one with `extract.group(mod_groups, "A")`.
+Only `itempersonMap()`, `summaryPlot()`, `testInfoCompare()` and `traceCompare()` need a single group. For these, extract one with `extract.group(mod_groups, "A")`.
 
 ### Why does `itemfitPlot()` stop for a group taken from a multiple-group model?
 
@@ -153,6 +153,21 @@ The warning `Removed ... rows containing non-finite outside the scale range (sta
 ### Why do I get an error or a warning about `adj_factor` or `n.answers`?
 
 Both arguments belong to earlier versions and are now ignored. `testInfoPlot()` shows information and standard error in separate panels, so the standard error no longer needs to be rescaled with `adj_factor`. `tracePlot()` takes the number of response categories from the model, which makes `n.answers` unnecessary. Remove the arguments from your code.
+
+### How do I get the numbers behind a plot?
+
+Use the data functions: `traceData()`, `itemInfoData()`, `itemScoreData()`, `testCurveData()` and `itemParData()` return the values as data frames, also at single values of theta and with confidence limits:
+
+```{r}
+mod_2pl <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+testCurveData(mod_2pl, what = c("se", "reliability"), theta = c(-1, 0, 1))
+```
+
+[Customizing plots](customizing-plots.html#using-the-data-behind-a-plot) shows how to plot them, and `itemParTable()` returns the item parameters and item fit as a table.
+
+### How can I compare several models?
+
+`traceCompare()` draws the item characteristic curves of several models in one plot, and `testInfoCompare()` their test information curves. Both take two or more models, which can be labelled by naming them, e.g. `traceCompare(Rasch = mod_rasch, "2PL" = mod_2pl)`. The tutorial on [dichotomous models](dichotomous-models.html#choosing-a-model) has a worked example.
 
 ### How do I change colors, labels or the theme?
 

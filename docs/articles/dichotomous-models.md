@@ -148,14 +148,31 @@ anova(fit_rasch, fit_2pl)
 #> fit_2pl   5337.610 5354.927 5356.263 5386.688 -2658.805 12.192  4 0.016
 ```
 
-This comparison is less clear-cut. The likelihood-ratio test and the AIC
-favor the 2PL model, which suggests that the items do differ in their
-discrimination. The BIC, which penalizes additional parameters more
-strongly, favors the Rasch model. We continue with the 2PL model here,
-but the Rasch model would be a defensible choice as well, in particular
-if its measurement properties are wanted (see the [parallel
+The comparison of the Rasch and the 2PL model is less clear-cut. The
+likelihood-ratio test and the AIC favor the 2PL model, which suggests
+that the items do differ in their discrimination. The BIC, which
+penalizes additional parameters more strongly, favors the Rasch model.
+We continue with the 2PL model here, but the Rasch model would be a
+defensible choice as well, in particular if its measurement properties
+are wanted (see the [parallel
 tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
 tutorial).
+
+[`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
+shows what the models disagree about. Each panel contains the curves of
+one item under all three models:
+
+``` r
+
+traceCompare(Rasch = fit_rasch, "2PL" = fit_2pl, "3PL" = fit_3pl)
+```
+
+![](dichotomous-models_files/figure-html/unnamed-chunk-10-1.png)
+
+For the first item, the three curves coincide. The Rasch model differs
+from the other two mainly in the steepness of items 3 and 5, and the 3PL
+model differs from the 2PL model only in the second item, whose curve
+levels off above 0.
 
 ## Assessing fit
 
@@ -186,7 +203,7 @@ productive for measurement (Linacre, 2002):
 itemfitPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-11-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-12-1.png)
 
 The infit values of all items are within these bounds. The outfit of the
 third item is just below 0.5. Values below 1 mean that the responses are
@@ -202,7 +219,7 @@ misfit and highlights items with a significant deviation:
 itemfitPlot(fit_2pl, fit_stats = "S_X2", p.adjust = "fdr")
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-12-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-13-1.png)
 
 The second item deviates significantly from the 2PL model. This is in
 line with the 3PL model above, which suggested a lower asymptote for
@@ -219,7 +236,7 @@ Note that with only five items, such residuals carry little information:
 localDepPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-13-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-14-1.png)
 
 [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md)
 shows infit and outfit for persons, in standardized form, and highlights
@@ -230,7 +247,7 @@ those whose response patterns the model does not describe well:
 personfitPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-14-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-15-1.png)
 
 Fewer than 1% of the respondents lie outside the cut-offs, which is less
 than the 5% we would expect by chance alone.
@@ -247,7 +264,7 @@ ability:
 itempersonMap(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-15-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-16-1.png)
 
 The item characteristic curves were already shown above in one panel. By
 default,
@@ -260,7 +277,7 @@ many items:
 tracePlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-16-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-17-1.png)
 
 The item information curves follow from these parameters. An item is
 most informative around its difficulty, and the more it discriminates,
@@ -271,7 +288,7 @@ the higher the peak:
 itemInfoPlot(fit_2pl, facet = FALSE)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-17-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-18-1.png)
 
 The test information curve adds the items up. In line with the
 item-person map, the test measures most precisely below the average, and
@@ -282,7 +299,7 @@ the standard error rises quickly for higher values of theta:
 testInfoPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-18-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-19-1.png)
 
 The conditional reliability curve shows the same pattern on a metric
 from 0 to 1. With only five items, reliability remains modest across the
@@ -293,7 +310,7 @@ whole scale:
 conRelPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-19-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-20-1.png)
 
 Finally, the scale characteristic curve relates theta to the expected
 number of correct responses. An average person (theta = 0) is expected
@@ -305,7 +322,7 @@ easy:
 scaleCharPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-20-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-21-1.png)
 
 [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
 collects the most important of these plots in one figure:
@@ -315,7 +332,7 @@ collects the most important of these plots in one figure:
 summaryPlot(fit_2pl)
 ```
 
-![](dichotomous-models_files/figure-html/unnamed-chunk-21-1.png)
+![](dichotomous-models_files/figure-html/unnamed-chunk-22-1.png)
 
 ## Where to go next
 

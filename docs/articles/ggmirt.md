@@ -60,7 +60,7 @@ library(ggmirt)
 
 data <- sim_irt(500, 8, seed = 123)
 head(data)
-#> # A tibble: 6 × 8
+#> # A tibble: 6 x 8
 #>      V1    V2    V3    V4    V5    V6    V7    V8
 #>   <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl> <dbl>
 #> 1     1     1     0     0     1     0     1     1
@@ -321,12 +321,12 @@ tracePlot(mod_se, ci = TRUE)
 
 ![](ggmirt_files/figure-html/unnamed-chunk-18-1.png)
 
-### Comparing two models
+### Comparing models
 
 [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
-draws the test information curves of two models on top of each other.
-Here, we compare the full test with a short form that contains only the
-first four items:
+draws the test information curves of two or more models on top of each
+other. Here, we compare the full test with a short form that contains
+only the first four items:
 
 ``` r
 
@@ -335,6 +335,20 @@ testInfoCompare(mod, mod_short, labels = c("8 items", "4 items"))
 ```
 
 ![](ggmirt_files/figure-html/unnamed-chunk-19-1.png)
+
+[`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
+does the same for the item characteristic curves of models that were
+fitted to the same items. Here, a Rasch model is compared with the 2PL
+model. The curves differ most for the items whose discrimination is far
+from the average:
+
+``` r
+
+mod_rasch <- mirt(data, 1, itemtype = "Rasch", verbose = FALSE)
+traceCompare(Rasch = mod_rasch, "2PL" = mod)
+```
+
+![](ggmirt_files/figure-html/unnamed-chunk-20-1.png)
 
 ## Customizing plots
 
@@ -354,7 +368,7 @@ itemInfoPlot(mod, facet = FALSE) +
   theme(legend.position = "right")
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-20-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-21-1.png)
 
 The package style is available as
 [`theme_ggmirt()`](https://masurp.github.io/ggmirt/reference/theme_ggmirt.md),
@@ -367,7 +381,7 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
   theme_ggmirt()
 ```
 
-![](ggmirt_files/figure-html/unnamed-chunk-21-1.png)
+![](ggmirt_files/figure-html/unnamed-chunk-22-1.png)
 
 ## Which function works for which model?
 
@@ -375,16 +389,19 @@ ggplot(data.frame(theta = fscores(mod)[, 1]), aes(theta)) +
 |:---|:--:|:--:|:--:|:--:|:--:|
 | [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md), [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md), [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md) | yes | yes | yes | no | yes |
 | [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md) | yes | yes | yes | no | yes |
-| [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md) | yes | yes | yes | no | no |
-| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md), [`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md) | yes | yes | no | no | yes |
+| [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md), [`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md) | yes | yes | yes | no | no |
+| [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md) | yes | yes | no | no | yes |
 | [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md), [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md) | yes | yes | no | no | no |
 | [`personDist()`](https://masurp.github.io/ggmirt/reference/personDist.md), [`itemfitPlot()`](https://masurp.github.io/ggmirt/reference/itemfitPlot.md), [`personfitPlot()`](https://masurp.github.io/ggmirt/reference/personfitPlot.md), [`localDepPlot()`](https://masurp.github.io/ggmirt/reference/localDepPlot.md) | yes | yes | yes | yes | yes |
 | [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md) | no | no | no | yes | no |
 | [`difPlot()`](https://masurp.github.io/ggmirt/reference/difPlot.md) | yes | yes | yes | no | only |
+| [`traceData()`](https://masurp.github.io/ggmirt/reference/model-data.md), [`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md), [`itemScoreData()`](https://masurp.github.io/ggmirt/reference/model-data.md), [`testCurveData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | yes | yes | yes | no | yes |
+| [`itemParData()`](https://masurp.github.io/ggmirt/reference/model-data.md), [`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md) | yes | yes | no | no | yes |
 
 Tests that mix dichotomous and polytomous items are supported wherever
 both item types are. The location-based functions
 ([`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md),
+[`itemParData()`](https://masurp.github.io/ggmirt/reference/model-data.md),
 [`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md),
 [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
 [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md))

@@ -104,7 +104,15 @@ The 3PL model does not fit better than the 2PL model, and both AIC and BIC prefe
 anova(fit_rasch, fit_2pl)
 ```
 
-This comparison is less clear-cut. The likelihood-ratio test and the AIC favor the 2PL model, which suggests that the items do differ in their discrimination. The BIC, which penalizes additional parameters more strongly, favors the Rasch model. We continue with the 2PL model here, but the Rasch model would be a defensible choice as well, in particular if its measurement properties are wanted (see the [parallel tests](parallel-tests.html) tutorial).
+The comparison of the Rasch and the 2PL model is less clear-cut. The likelihood-ratio test and the AIC favor the 2PL model, which suggests that the items do differ in their discrimination. The BIC, which penalizes additional parameters more strongly, favors the Rasch model. We continue with the 2PL model here, but the Rasch model would be a defensible choice as well, in particular if its measurement properties are wanted (see the [parallel tests](parallel-tests.html) tutorial).
+
+`traceCompare()` shows what the models disagree about. Each panel contains the curves of one item under all three models:
+
+```{r}
+traceCompare(Rasch = fit_rasch, "2PL" = fit_2pl, "3PL" = fit_3pl)
+```
+
+For the first item, the three curves coincide. The Rasch model differs from the other two mainly in the steepness of items 3 and 5, and the 3PL model differs from the 2PL model only in the second item, whose curve levels off above 0.
 
 ## Assessing fit
 

@@ -599,3 +599,74 @@ location_data <- function(model, ci_level = NULL) {
 threshold_levels <- function(parameter) {
   unique(parameter[order(nchar(parameter), parameter)])
 }
+
+# Several models ------------------------------------------------------------------
+
+# The models to compare, as a list named by their labels. They are given either
+# one by one (`first`, `second` and `further`, with the `expressions` they were
+# passed as) or as a list in `first`.
+compared_models <- function(first, second, further, expressions, labels = NULL) {
+  if (is.list(first) && !is.data.frame(first)) {
+    if (!is.null(second) || length(further) > 0) {
+      stop("Pass the models either one by one or as a single list, not both.",
+           call. = FALSE)
+    }
+    models <- first
+    args <- paste0("model1[[", seq_along(models), "]]")
+    default <- names(models)
+    if (is.null(default)) default <- rep("", length(models))
+    default[default == ""] <- paste("Model", seq_along(models))[default == ""]
+  } else {
+    is_model <- vapply(further, inherits, logical(1),
+                       what = c("SingleGroupClass", "MultipleGroupClass"))
+    if (!all(is_model)) {
+      stop(
+        "All unnamed arguments must be models. Name the other arguments, ",
+        "e.g. `theta_range = c(-3, 3)`.",
+        call. = FALSE
+      )
+    }
+    models <- c(if (!is.null(first)) list(first),
+                if (!is.null(second)) list(second), unname(further))
+    args <- paste0("model", seq_along(models))
+    default <- expressions
+    given <- names(further)
+    if (!is.null(given)) {
+      at <- length(models) - length(further) + which(given != "")
+      default[at] <- given[given != ""]
+    }
+  }
+  if (length(models) < 2) {
+    stop("At least two models are needed for a comparison.", call. = FALSE)
+  }
+  if (length(models) > length(ggmirt_categorical)) {
+    stop("At most ", length(ggmirt_categorical), " models can be compared, as ",
+         "more colors cannot be told apart.", call. = FALSE)
+  }
+  for (i in seq_along(models)) check_model(models[[i]], arg = args[i])
+
+  if (is.null(labels)) labels <- default
+  if (length(labels) != length(models)) {
+    stop("`labels` must have length ", length(models), ".", call. = FALSE)
+  }
+  labels <- as.character(labels)
+  # Models with the same label are numbered.
+  for (label in unique(labels[duplicated(labels)])) {
+    same <- labels == label
+    labels[same] <- paste(label, seq_len(sum(same)))
+  }
+  stats::setNames(models, labels)
+}
+
+# The expressions that the models were passed as, for their default labels.
+# `call` is the matched call of a function with the arguments model1, model2
+# and `...`, `arguments` the names of all of its arguments.
+model_expressions <- function(call, arguments) {
+  args <- as.list(call)[-1]
+  named <- names(args)
+  if (is.null(named)) named <- rep("", length(args))
+  keep <- named %in% c("model1", "model2") |
+    !named %in% arguments
+  # match.call() puts model1 and model2 first, whatever the order in the call.
+  vapply(args[keep], deparse1, character(1), USE.NAMES = FALSE)
+}

@@ -114,9 +114,10 @@ tracePlot(mod_groups)
 
 Only
 [`itempersonMap()`](https://masurp.github.io/ggmirt/reference/itempersonMap.md),
-[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
-and
+[`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md),
 [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
+and
+[`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
 need a single group. For these, extract one with
 `extract.group(mod_groups, "A")`.
 
@@ -284,6 +285,49 @@ error no longer needs to be rescaled with `adj_factor`.
 [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
 takes the number of response categories from the model, which makes
 `n.answers` unnecessary. Remove the arguments from your code.
+
+### How do I get the numbers behind a plot?
+
+Use the data functions:
+[`traceData()`](https://masurp.github.io/ggmirt/reference/model-data.md),
+[`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md),
+[`itemScoreData()`](https://masurp.github.io/ggmirt/reference/model-data.md),
+[`testCurveData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+and
+[`itemParData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+return the values as data frames, also at single values of theta and
+with confidence limits:
+
+``` r
+
+mod_2pl <- mirt(data, 1, itemtype = "2PL", verbose = FALSE)
+testCurveData(mod_2pl, what = c("se", "reliability"), theta = c(-1, 0, 1))
+#>         curve theta     value
+#> 1          se    -1 0.8276974
+#> 2          se     0 1.0438236
+#> 3          se     1 1.5762591
+#> 4 reliability    -1 0.5934426
+#> 5 reliability     0 0.4785679
+#> 6 reliability     1 0.2869776
+```
+
+[Customizing
+plots](https://masurp.github.io/ggmirt/articles/customizing-plots.html#using-the-data-behind-a-plot)
+shows how to plot them, and
+[`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md)
+returns the item parameters and item fit as a table.
+
+### How can I compare several models?
+
+[`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
+draws the item characteristic curves of several models in one plot, and
+[`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
+their test information curves. Both take two or more models, which can
+be labelled by naming them,
+e.g. `traceCompare(Rasch = mod_rasch, "2PL" = mod_2pl)`. The tutorial on
+[dichotomous
+models](https://masurp.github.io/ggmirt/articles/dichotomous-models.html#choosing-a-model)
+has a worked example.
 
 ### How do I change colors, labels or the theme?
 

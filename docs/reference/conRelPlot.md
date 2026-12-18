@@ -74,7 +74,7 @@ explains what the confidence intervals include and what they leave out.
 
 ``` r
 library(mirt)
-#> Warning: package ‘mirt’ was built under R version 4.6.2
+#> Warning: package 'mirt' was built under R version 4.6.2
 #> Loading required package: stats4
 #> Loading required package: lattice
 library(ggmirt)

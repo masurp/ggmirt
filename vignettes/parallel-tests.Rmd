@@ -90,6 +90,14 @@ testInfoCompare(form_easy, form_hard, labels = c("Easy items", "Difficult items"
                 title = "Non-parallel tests")
 ```
 
+More than two forms can be compared in one plot. Naming the models sets their labels:
+
+```{r}
+testInfoCompare("Form A" = form_a, "Form B" = form_b,
+                "Easy items" = form_easy, "Difficult items" = form_hard,
+                title = "Four forms of the test")
+```
+
 ## How similar are the scores?
 
 Equal information curves show that the forms are equally precise. Whether they rank people similarly can be checked by correlating the person estimates of the two forms:

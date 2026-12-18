@@ -34,6 +34,24 @@
 * `itemInfoPlot()` gains the argument `ridges`. With `ridges = TRUE`, each item
   gets a row with its information curve, its location and its discrimination.
 
+## Comparing models
+
+* `testInfoCompare()` accepts more than two models (up to eight), also as a list,
+  and models can be labelled by naming them: `testInfoCompare(Long = mod1,
+  Short = mod2)`. As a consequence, all other arguments must now be named:
+  `testInfoCompare(mod1, mod2, c(-3, 3))` is an error; write `theta_range =
+  c(-3, 3)`. The areas under the curves are filled by default only if two models
+  are compared.
+* New function `traceCompare()` draws the item characteristic curves of several
+  models on top of each other, e.g. of a Rasch, a 2PL and a 3PL model.
+
+## Data behind the plots
+
+* New functions `traceData()`, `itemInfoData()`, `itemScoreData()`,
+  `testCurveData()` and `itemParData()` return the values that the plots show as
+  tidy data frames, at a grid or at chosen values of theta, optionally with
+  confidence limits.
+
 ## Confidence intervals
 
 * All plots of curves and item locations gain the arguments `ci` and `ci_level`

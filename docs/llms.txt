@@ -120,7 +120,7 @@ thresholds) and of person ability estimates.
 
 Item characteristic, item information, expected item score, scale
 characteristic, test information and conditional reliability curves,
-plus a comparison of the test information curves of two models.
+plus comparisons of the curves of several models.
 
 - [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md)
   : Plotting item characteristic curves
@@ -135,7 +135,9 @@ plus a comparison of the test information curves of two models.
 - [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md)
   : Plotting conditional reliability
 - [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md)
-  : Comparing test information curves of parallel tests
+  : Comparing test information curves of several models
+- [`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
+  : Comparing item characteristic curves of several models
 
 ## Item parameters
 
@@ -175,6 +177,18 @@ multiple-group models.
 
 - [`summaryPlot()`](https://masurp.github.io/ggmirt/reference/summaryPlot.md)
   : A quick summary of IRT analyses
+
+## Data
+
+The values behind the plots as tidy data frames, for your own plots and
+tables.
+
+- [`traceData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+  [`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+  [`itemScoreData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+  [`testCurveData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+  [`itemParData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+  : Tidy data behind the plots
 
 ## Utilities
 

@@ -140,4 +140,7 @@ explains what the confidence intervals include and what they leave out.
 
 \href{https://masurp.github.io/ggmirt/articles/checking-models.html}{Checking a model} for a
 worked example of all checks.
+
+\code{\link[=traceData]{traceData()}} for the plotted values as a data frame, and \code{\link[=traceCompare]{traceCompare()}} to
+compare the curves of several models.
 }

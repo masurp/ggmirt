@@ -234,25 +234,29 @@ an alternative.
 
 ## Using the data behind a plot
 
-Each plot stores the data it was drawn from, so you can build a
-different plot from the same numbers:
+The values that the plots show are available as tidy data frames, so you
+can build a different plot from the same numbers.
+[`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md)
+returns what
+[`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md)
+draws:
 
 ``` r
 
-p <- itemInfoPlot(mod)
-head(p$data)
-#>     item theta       info group
-#> 1 Item.1 -4.00 0.09518534   all
-#> 2 Item.1 -3.99 0.09592165   all
-#> 3 Item.1 -3.98 0.09666180   all
-#> 4 Item.1 -3.97 0.09740577   all
-#> 5 Item.1 -3.96 0.09815356   all
-#> 6 Item.1 -3.95 0.09890515   all
+info <- itemInfoData(mod)
+head(info)
+#>     item theta       info
+#> 1 Item.1 -4.00 0.09518534
+#> 2 Item.1 -3.99 0.09592165
+#> 3 Item.1 -3.98 0.09666180
+#> 4 Item.1 -3.97 0.09740577
+#> 5 Item.1 -3.96 0.09815356
+#> 6 Item.1 -3.95 0.09890515
 ```
 
 ``` r
 
-ggplot(p$data, aes(theta, info, fill = item)) +
+ggplot(info, aes(theta, info, fill = item)) +
   geom_area() +
   labs(title = "How the items add up to the test information",
        x = expression(theta), y = "Information", fill = "Item") +
@@ -260,6 +264,47 @@ ggplot(p$data, aes(theta, info, fill = item)) +
 ```
 
 ![](customizing-plots_files/figure-html/unnamed-chunk-19-1.png)
+
+There is one such function for each kind of plot:
+
+| Function | Returns | Plotted by |
+|:---|:---|:---|
+| [`traceData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | Probability of each response category | [`tracePlot()`](https://masurp.github.io/ggmirt/reference/tracePlot.md) |
+| [`itemInfoData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | Item information | [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md) |
+| [`itemScoreData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | Expected item score | [`itemScorePlot()`](https://masurp.github.io/ggmirt/reference/itemScorePlot.md) |
+| [`testCurveData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | Test information, standard error, reliability and expected sum score | [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md), [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md), [`scaleCharPlot()`](https://masurp.github.io/ggmirt/reference/scaleCharPlot.md) |
+| [`itemParData()`](https://masurp.github.io/ggmirt/reference/model-data.md) | Item parameters, one row per parameter | [`itemDist()`](https://masurp.github.io/ggmirt/reference/itemDist.md) |
+
+By default, the curves are computed on a fine grid over `theta_range`.
+With `theta`, you get the values at the points you are interested in,
+for example for a table in a report:
+
+``` r
+
+precision <- testCurveData(mod, what = c("se", "reliability"), theta = c(-2, -1, 0, 1, 2))
+knitr::kable(precision, digits = 2)
+```
+
+| curve       | theta | value |
+|:------------|------:|------:|
+| se          |    -2 |  0.96 |
+| se          |    -1 |  0.83 |
+| se          |     0 |  1.04 |
+| se          |     1 |  1.58 |
+| se          |     2 |  2.43 |
+| reliability |    -2 |  0.52 |
+| reliability |    -1 |  0.59 |
+| reliability |     0 |  0.48 |
+| reliability |     1 |  0.29 |
+| reliability |     2 |  0.14 |
+
+All of these functions take `ci = TRUE` to add confidence limits, if the
+model was fitted with `SE = TRUE`. For multiple-group models, they add a
+column `group`.
+[`itemParTable()`](https://masurp.github.io/ggmirt/reference/itemParTable.md)
+returns the item parameters in a wider format, with one row per item and
+the item fit (see
+[`?itemParTable`](https://masurp.github.io/ggmirt/reference/itemParTable.md)).
 
 ## Exporting
 

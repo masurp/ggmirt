@@ -86,4 +86,6 @@ itemScorePlot(mod_mg)
 \seealso{
 \href{https://masurp.github.io/ggmirt/articles/uncertainty.html}{Understanding the uncertainty}
 explains what the confidence intervals include and what they leave out.
+
+\code{\link[=itemScoreData]{itemScoreData()}} for the plotted values as a data frame.
 }

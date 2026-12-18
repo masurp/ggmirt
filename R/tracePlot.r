@@ -77,6 +77,9 @@
 #' @seealso \href{https://masurp.github.io/ggmirt/articles/checking-models.html}{Checking a model} for a
 #'   worked example of all checks.
 #'
+#' @seealso [traceData()] for the plotted values as a data frame, and [traceCompare()] to
+#'   compare the curves of several models.
+#'
 #' @export
 #'
 #' @examples

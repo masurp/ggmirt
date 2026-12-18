@@ -111,6 +111,18 @@ testInfoCompare(form_easy, form_hard, labels = c("Easy items", "Difficult items"
 
 ![](parallel-tests_files/figure-html/unnamed-chunk-7-1.png)
 
+More than two forms can be compared in one plot. Naming the models sets
+their labels:
+
+``` r
+
+testInfoCompare("Form A" = form_a, "Form B" = form_b,
+                "Easy items" = form_easy, "Difficult items" = form_hard,
+                title = "Four forms of the test")
+```
+
+![](parallel-tests_files/figure-html/unnamed-chunk-8-1.png)
+
 ## How similar are the scores?
 
 Equal information curves show that the forms are equally precise.
@@ -135,7 +147,7 @@ precise it is:
 conRelPlot(form_a)
 ```
 
-![](parallel-tests_files/figure-html/unnamed-chunk-9-1.png)
+![](parallel-tests_files/figure-html/unnamed-chunk-10-1.png)
 
 If a higher correlation between the forms is needed, each form needs
 more items.
