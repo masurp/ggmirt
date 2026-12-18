@@ -222,6 +222,53 @@ test_that("info_data returns the information of items with known parameters", {
   expect_equal(d$theta, rep(c(-1, 0, 1), 4))
 })
 
+test_that("the general information formula gives the known values", {
+  # Same hand calculation as above (.25, 1, .0625, .375 at the items' locations),
+  # now with sum_k P_k'^2 / P_k and numerical derivatives.
+  m <- test_model("known_dich")
+  at_b <- vapply(1:4, function(i) {
+    general_information(mirt::extract.item(m, i), known_dich_pars$b[i])
+  }, numeric(1))
+  expect_equal(at_b, c(.25, 1, .0625, .375), tolerance = 1e-7)
+
+  # Polytomous items against the textbook formulas (Samejima; Muraki).
+  theta <- c(-2.5, -1, 0, .4, 3)
+  poly <- test_model("known_poly")
+  expect_equal(general_information(mirt::extract.item(poly, 1), theta),
+               ref_graded(theta, a = 2, d = c(2, 0, -2))$info, tolerance = 1e-7)
+  expect_equal(general_information(mirt::extract.item(poly, 2), theta),
+               ref_gpcm(theta, a = 1, d = c(0, 1, 1.5, 0))$info, tolerance = 1e-7)
+})
+
+test_that("a category that cannot occur adds no information", {
+  # Item `low` (graded, a = 1, b = -20, -7.3, 5) at theta = 60: all cumulative
+  # probabilities are 1 in floating point, so only the top category can occur
+  # and all slopes are 0. The information is 0, not 0 / 0.
+  item <- mirt::extract.item(test_model("known_extreme"), 1)
+  expect_identical(general_information(item, 60), 0)
+})
+
+test_that("item types without a closed form in mirt use the general formula", {
+  # mirt::iteminfo() is not called by the package for these item classes, so it
+  # serves as the reference here. It differentiates numerically as well.
+  theta <- c(-3, -1.2, 0, .7, 2.5)
+  for (name in c("grsm", "sequential")) {
+    m <- test_model(name)
+    for (i in 1:2) {
+      item <- mirt::extract.item(m, i)
+      expect_equal(item_information(item, theta),
+                   as.vector(mirt::iteminfo(item, matrix(theta))),
+                   tolerance = 1e-6, label = paste(name, "item", i))
+      expect_identical(item_information(item, theta),
+                       general_information(item, theta))
+    }
+  }
+  # Common item types keep mirt's closed form.
+  dich <- mirt::extract.item(test_model("known_dich"), 2)
+  expect_identical(item_information(dich, theta),
+                   as.vector(mirt::iteminfo(dich, matrix(theta))))
+})
+
 # location_data ------------------------------------------------------------------
 
 test_that("location_data returns thresholds and explains unsupported models", {

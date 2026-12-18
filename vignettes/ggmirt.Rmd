@@ -12,7 +12,9 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   out.width = "100%",
-  fig.retina = 2,
+  # Full resolution on the website, smaller images in the installed package.
+  fig.retina = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 2 else 1,
+  dpi = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 72 else 96,
   fig.width = 6.5,
   fig.height = 4.2,
   message = FALSE,
@@ -251,7 +253,7 @@ Tests that mix dichotomous and polytomous items are supported wherever both item
 - [Understanding the uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html): what the confidence intervals mean
 - [Methods and formulas](https://masurp.github.io/ggmirt/articles/methods.html): how everything is computed
 - [FAQ](faq.html): non-converged models, missing data, unsupported item types and other common questions
-- The [reference](../reference/index.html) lists all functions with their arguments.
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
 
 ## References
 

@@ -1,4 +1,4 @@
-# ggmirt (development version)
+# ggmirt 0.3.0
 
 ## Multiple groups
 
@@ -72,6 +72,13 @@
   models with one or two dimensions, which is more exact than the quasi-Monte
   Carlo integration used before. Estimates change slightly (by less than .05
   in our test models).
+
+* `itemInfoPlot()`, `testInfoPlot()`, `testInfoCompare()`, `conRelPlot()` and the
+  data functions are
+  much faster for rating scale (`"grsm"`), sequential, ideal point and spline
+  items (a fraction of a second where it took 10 to 20 seconds for four items).
+  For these item types the information is now computed with the general
+  formula; the values agree with those of mirt to about seven digits.
 
 * New function `itemSurfacePlot()` draws item characteristic surfaces for
   multidimensional models: the probability of a response over two latent

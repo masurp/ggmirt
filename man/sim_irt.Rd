@@ -24,7 +24,8 @@ sim_irt(
 \item{cut}{Either "random" for a randomized transformation of the model probability matrix into the model 0-1 matrix or an integer value between 0 and 1.}
 }
 \value{
-a tibble
+A tibble with \code{n.obs} rows and one column of simulated 0/1 responses
+per item (\code{V1}, \code{V2}, ...).
 }
 \description{
 Function to simulate data that can be used to fit IRT models.

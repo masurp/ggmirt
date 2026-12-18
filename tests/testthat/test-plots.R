@@ -2,6 +2,11 @@
 # fails with a clear message for unsupported ones. Rendering without an error
 # says nothing about whether the plot is right: what each function shows is
 # tested against known values in the test-<function>.R files.
+#
+# Not run on CRAN: the matrix takes most of the test time and checks no values.
+# It runs locally and on GitHub Actions.
+
+testthat::skip_on_cran()
 
 plot_functions <- list(
   tracePlot = function(m) tracePlot(m),

@@ -4,11 +4,11 @@
 \name{ggmirt-package}
 \alias{ggmirt}
 \alias{ggmirt-package}
-\title{ggmirt: Plotting functions to extend "mirt" for IRT analyses}
+\title{ggmirt: Plotting Functions to Extend 'mirt' for IRT Analyses}
 \description{
 \if{html}{\figure{logo.png}{options: style='float: right' alt='logo' width='120'}}
 
-Provides ggplot2-based plotting functions for item response theory models fitted with the "mirt" package, covering dichotomous, polytomous and mixed item types, as well as some summary functions.
+Plots for item response theory (IRT) models that were fitted with the 'mirt' package (Chalmers, 2012, \doi{10.18637/jss.v048.i06}), built with 'ggplot2'. Covers item characteristic and information curves, item and person distributions, item and person fit, local dependence and differential item functioning, for dichotomous, polytomous and mixed item types and for multiple-group models, as well as tidy data frames of the plotted values.
 }
 \seealso{
 Useful links:

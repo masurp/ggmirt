@@ -8,3 +8,5 @@
 ^pkgdown$
 ^dev$
 ^vignettes/articles$
+^\.github$
+^cran-comments\.md$

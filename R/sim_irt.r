@@ -8,7 +8,8 @@
 #' @param seed Seed for the random number generation process
 #' @param cut Either "random" for a randomized transformation of the model probability matrix into the model 0-1 matrix or an integer value between 0 and 1.
 #'
-#' @return a tibble
+#' @return A tibble with `n.obs` rows and one column of simulated 0/1 responses
+#'   per item (`V1`, `V2`, ...).
 #' @export
 #'
 #' @examples

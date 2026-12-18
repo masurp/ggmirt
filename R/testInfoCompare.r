@@ -67,7 +67,7 @@ testInfoCompare <- function(model1, model2, ...,
 
   d <- do.call(rbind, lapply(names(models), function(label) {
     data.frame(Theta = theta, model = label,
-               value = mirt::testinfo(models[[label]], matrix(theta)),
+               value = test_data(models[[label]], theta, "info")$value,
                stringsAsFactors = FALSE)
   }))
   d$model <- factor(d$model, levels = names(models))

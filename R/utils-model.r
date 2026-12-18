@@ -257,11 +257,29 @@ surface_data <- function(model, nodes, items = NULL, dims = c(1, 2), fixed = 0) 
 info_data <- function(model, theta, items = NULL, ci_level = NULL) {
   item_curve_data(
     model, items, ci_level, name = "info", theta = theta,
-    value = function(item, i) {
-      as.vector(mirt::iteminfo(item, matrix(theta)))
-    },
+    value = function(item, i) item_information(item, theta),
     limits = function(info, se, i) limits_positive(info, se, ci_level)
   )
+}
+
+# Information of one item at `theta`. mirt has closed forms for its common
+# item classes. For the others (rating scale, sequential, ideal point, spline,
+# ...) it differentiates numerically one point at a time, which takes seconds
+# per item. Those get the general formula for an item with category
+# probabilities P_k, sum_k P_k'^2 / P_k, with central differences for P_k'.
+item_information <- function(item, theta) {
+  if (class(item)[1] %in% c("dich", "graded", "gpcm", "gpcmIRT", "nominal")) {
+    return(as.vector(mirt::iteminfo(item, matrix(theta))))
+  }
+  general_information(item, theta)
+}
+
+general_information <- function(item, theta, h = 1e-4) {
+  P <- mirt::probtrace(item, matrix(theta))
+  slope <- (mirt::probtrace(item, matrix(theta + h)) -
+              mirt::probtrace(item, matrix(theta - h))) / (2 * h)
+  # mirt keeps probabilities above zero, so this is finite everywhere.
+  rowSums(slope^2 / P)
 }
 
 # Long data frame of expected item scores: item, theta, score, group, and with
@@ -321,7 +339,7 @@ test_data <- function(model, theta, what, ci_level = NULL) {
     curve <- if (what == "score") {
       function(item, i) expected_score(item, theta, meta$min[i])
     } else {
-      function(item, i) as.vector(mirt::iteminfo(item, matrix(theta)))
+      function(item, i) item_information(item, theta)
     }
     total <- numeric(length(theta))
     gradient <- 0
