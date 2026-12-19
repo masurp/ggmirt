@@ -10,14 +10,13 @@
 Source:
 [`inst/CITATION`](https://github.com/masurp/ggmirt/blob/HEAD/inst/CITATION)
 
-Masur P (2026). *ggmirt: Plotting functions to extend 'mirt' for IRT
-analyses*. R package version 0.2.0.9000,
-<https://masurp.github.io/ggmirt/>.
+Masur P (2026). *ggmirt: Plotting Functions to Extend 'mirt' for IRT
+Analyses*. R package version 0.3.0, <https://masurp.github.io/ggmirt/>.
 
     @Manual{,
-      title = {ggmirt: Plotting functions to extend 'mirt' for IRT analyses},
+      title = {ggmirt: Plotting Functions to Extend 'mirt' for IRT Analyses},
       author = {Philipp K. Masur},
       year = {2026},
-      note = {R package version 0.2.0.9000},
+      note = {R package version 0.3.0},
       url = {https://masurp.github.io/ggmirt/},
     }

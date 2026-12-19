@@ -451,7 +451,7 @@ why.
 - [FAQ](https://masurp.github.io/ggmirt/articles/faq.md): non-converged
   models, missing data, unsupported item types and other common
   questions
-- The [reference](https://masurp.github.io/ggmirt/reference/index.md)
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html)
   lists all functions with their arguments.
 
 ## References

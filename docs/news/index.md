@@ -1,6 +1,6 @@
 # Changelog
 
-## ggmirt (development version)
+## ggmirt 0.3.0
 
 ### Multiple groups
 
@@ -116,6 +116,16 @@
   with one or two dimensions, which is more exact than the quasi-Monte
   Carlo integration used before. Estimates change slightly (by less than
   .05 in our test models).
+
+- [`itemInfoPlot()`](https://masurp.github.io/ggmirt/reference/itemInfoPlot.md),
+  [`testInfoPlot()`](https://masurp.github.io/ggmirt/reference/testInfoPlot.md),
+  [`testInfoCompare()`](https://masurp.github.io/ggmirt/reference/testInfoCompare.md),
+  [`conRelPlot()`](https://masurp.github.io/ggmirt/reference/conRelPlot.md)
+  and the data functions are much faster for rating scale (`"grsm"`),
+  sequential, ideal point and spline items (a fraction of a second where
+  it took 10 to 20 seconds for four items). For these item types the
+  information is now computed with the general formula; the values agree
+  with those of mirt to about seven digits.
 
 - New function
   [`itemSurfacePlot()`](https://masurp.github.io/ggmirt/reference/itemSurfacePlot.md)

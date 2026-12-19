@@ -40,7 +40,8 @@ sim_irt(
 
 ## Value
 
-a tibble
+A tibble with `n.obs` rows and one column of simulated 0/1 responses per
+item (`V1`, `V2`, ...).
 
 ## Examples
 

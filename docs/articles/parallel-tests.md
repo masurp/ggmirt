@@ -170,7 +170,7 @@ better-fitting model.
 - [Dichotomous
   models](https://masurp.github.io/ggmirt/articles/dichotomous-models.md)
   covers the Rasch, 2PL and 3PL model in more detail.
-- The [reference](https://masurp.github.io/ggmirt/reference/index.md)
+- The [reference](https://masurp.github.io/ggmirt/reference/index.html)
   lists all functions with their arguments.
 
 ## References

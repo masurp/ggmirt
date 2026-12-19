@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">ggmirt</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -50,9 +50,9 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="ggmirt-development-version">ggmirt (development version)<a class="anchor" aria-label="anchor" href="#ggmirt-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.3.0" id="ggmirt-030">ggmirt 0.3.0<a class="anchor" aria-label="anchor" href="#ggmirt-030"></a></h2>
 <div class="section level3">
-<h3 id="multiple-groups-development-version">Multiple groups<a class="anchor" aria-label="anchor" href="#multiple-groups-development-version"></a></h3>
+<h3 id="multiple-groups-0-3-0">Multiple groups<a class="anchor" aria-label="anchor" href="#multiple-groups-0-3-0"></a></h3>
 <ul><li>
 <code><a href="../reference/tracePlot.html">tracePlot()</a></code>, <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>, <code><a href="../reference/testInfoPlot.html">testInfoPlot()</a></code>, <code><a href="../reference/scaleCharPlot.html">scaleCharPlot()</a></code>, <code><a href="../reference/conRelPlot.html">conRelPlot()</a></code>, <code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/personDist.html">personDist()</a></code>, <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> accept models fitted with <code><a href="https://philchalmers.github.io/mirt/reference/multipleGroup.html" class="external-link">mirt::multipleGroup()</a></code> and show the groups in different colors, line types or panels.</li>
 <li>New function <code><a href="../reference/difPlot.html">difPlot()</a></code> shows how large differential item functioning is for each item, with the effect sizes by Meade (2010).</li>
@@ -61,7 +61,7 @@
 <code><a href="../reference/itemfitPlot.html">itemfitPlot()</a></code> and <code><a href="../reference/personfitPlot.html">personfitPlot()</a></code> stop with an error for groups extracted with <code><a href="https://philchalmers.github.io/mirt/reference/extract.group.html" class="external-link">mirt::extract.group()</a></code> if the lowest response category is not 0, as <code>mirt</code> returns wrong fit statistics for them. Previously, these wrong values were plotted. Pass the full multiple-group model instead.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="model-diagnostics-development-version">Model diagnostics<a class="anchor" aria-label="anchor" href="#model-diagnostics-development-version"></a></h3>
+<h3 id="model-diagnostics-0-3-0">Model diagnostics<a class="anchor" aria-label="anchor" href="#model-diagnostics-0-3-0"></a></h3>
 <ul><li>
 <code><a href="../reference/tracePlot.html">tracePlot()</a></code> can add observed response proportions to the curves (<code>empirical = TRUE</code>), which shows where an item misfits. Persons are weighted by the posterior of their theta (Stone, 2000).</li>
 <li>
@@ -69,32 +69,33 @@
 <li>New function <code><a href="../reference/localDepPlot.html">localDepPlot()</a></code> draws a heatmap of the residual associations between items (Q3 or LD) to check for local dependence.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="item-parameters-development-version">Item parameters<a class="anchor" aria-label="anchor" href="#item-parameters-development-version"></a></h3>
+<h3 id="item-parameters-0-3-0">Item parameters<a class="anchor" aria-label="anchor" href="#item-parameters-0-3-0"></a></h3>
 <ul><li>New function <code><a href="../reference/itemParTable.html">itemParTable()</a></code> returns the item parameters, their confidence intervals and an item fit statistic as a data frame, either as numbers or (<code>format = TRUE</code>) as text that is ready for a publication.</li>
 <li>
 <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code> gains the argument <code>ridges</code>. With <code>ridges = TRUE</code>, each item gets a row with its information curve, its location and its discrimination.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="comparing-models-development-version">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models-development-version"></a></h3>
+<h3 id="comparing-models-0-3-0">Comparing models<a class="anchor" aria-label="anchor" href="#comparing-models-0-3-0"></a></h3>
 <ul><li>
 <code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code> accepts more than two models (up to eight), also as a list, and models can be labelled by naming them: <code>testInfoCompare(Long = mod1, Short = mod2)</code>. As a consequence, all other arguments must now be named: <code>testInfoCompare(mod1, mod2, c(-3, 3))</code> is an error; write <code>theta_range = c(-3, 3)</code>. The areas under the curves are filled by default only if two models are compared.</li>
 <li>New function <code><a href="../reference/traceCompare.html">traceCompare()</a></code> draws the item characteristic curves of several models on top of each other, e.g. of a Rasch, a 2PL and a 3PL model.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="data-behind-the-plots-development-version">Data behind the plots<a class="anchor" aria-label="anchor" href="#data-behind-the-plots-development-version"></a></h3>
+<h3 id="data-behind-the-plots-0-3-0">Data behind the plots<a class="anchor" aria-label="anchor" href="#data-behind-the-plots-0-3-0"></a></h3>
 <ul><li>New functions <code><a href="../reference/model-data.html">traceData()</a></code>, <code><a href="../reference/model-data.html">itemInfoData()</a></code>, <code><a href="../reference/model-data.html">itemScoreData()</a></code>, <code><a href="../reference/model-data.html">testCurveData()</a></code> and <code><a href="../reference/model-data.html">itemParData()</a></code> return the values that the plots show as tidy data frames, at a grid or at chosen values of theta, optionally with confidence limits.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="confidence-intervals-development-version">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals-development-version"></a></h3>
+<h3 id="confidence-intervals-0-3-0">Confidence intervals<a class="anchor" aria-label="anchor" href="#confidence-intervals-0-3-0"></a></h3>
 <ul><li>All plots of curves and item locations gain the arguments <code>ci</code> and <code>ci_level</code> to show the uncertainty of the item parameters: <code><a href="../reference/tracePlot.html">tracePlot()</a></code>, <code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>, <code><a href="../reference/itemScorePlot.html">itemScorePlot()</a></code>, <code><a href="../reference/testInfoPlot.html">testInfoPlot()</a></code>, <code><a href="../reference/scaleCharPlot.html">scaleCharPlot()</a></code>, <code><a href="../reference/conRelPlot.html">conRelPlot()</a></code>, <code><a href="../reference/itemDist.html">itemDist()</a></code>, <code><a href="../reference/itempersonMap.html">itempersonMap()</a></code> and <code><a href="../reference/summaryPlot.html">summaryPlot()</a></code>. The model needs to be fitted with <code>SE = TRUE</code>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="documentation-development-version">Documentation<a class="anchor" aria-label="anchor" href="#documentation-development-version"></a></h3>
+<h3 id="documentation-0-3-0">Documentation<a class="anchor" aria-label="anchor" href="#documentation-0-3-0"></a></h3>
 <ul><li>New articles on the website: <em>Checking a model</em>, which also explains which item fit statistic suits which model, <em>Understanding the uncertainty</em>, and <em>Methods and formulas</em>. New tutorial <em>Multiple groups and DIF</em>.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-development-version">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-development-version"></a></h3>
+<h3 id="other-changes-0-3-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-0-3-0"></a></h3>
 <ul><li><p><code><a href="../reference/personDist.html">personDist()</a></code> computes person estimates with mirt’s default integration for models with one or two dimensions, which is more exact than the quasi-Monte Carlo integration used before. Estimates change slightly (by less than .05 in our test models).</p></li>
+<li><p><code><a href="../reference/itemInfoPlot.html">itemInfoPlot()</a></code>, <code><a href="../reference/testInfoPlot.html">testInfoPlot()</a></code>, <code><a href="../reference/testInfoCompare.html">testInfoCompare()</a></code>, <code><a href="../reference/conRelPlot.html">conRelPlot()</a></code> and the data functions are much faster for rating scale (<code>"grsm"</code>), sequential, ideal point and spline items (a fraction of a second where it took 10 to 20 seconds for four items). For these item types the information is now computed with the general formula; the values agree with those of mirt to about seven digits.</p></li>
 <li><p>New function <code><a href="../reference/itemSurfacePlot.html">itemSurfacePlot()</a></code> draws item characteristic surfaces for multidimensional models: the probability of a response over two latent dimensions, in perspective. It replaces <code><a href="https://philchalmers.github.io/mirt/reference/itemplot.html" class="external-link">mirt::itemplot()</a></code> for such models and returns an ordinary ggplot. Polytomous items get one surface per response category. For models with more than two dimensions, <code>dims</code> chooses the two to show and <code>fixed</code> the value of the others. <code>azimuth</code> and <code>elevation</code> set the viewing angle.</p></li>
 </ul></div>
 </div>

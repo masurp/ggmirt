@@ -14,7 +14,7 @@ knitr::opts_chunk$set(
   out.width = "100%",
   # Full resolution on the website, smaller images in the installed package.
   fig.retina = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 2 else 1,
-  dpi = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 72 else 96,
+  dpi = 96,
   fig.width = 6.5,
   fig.height = 4,
   message = FALSE,
