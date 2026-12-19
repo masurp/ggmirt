@@ -316,7 +316,7 @@ model, as above.
 ## Where to go next
 
 - [Reading the
-  plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.md):
+  plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.html):
   what a good and a problematic pattern looks like in each plot
 - [Methods and
   formulas](https://masurp.github.io/ggmirt/articles/methods.html#differential-item-functioning):
@@ -324,7 +324,7 @@ model, as above.
 - [Polytomous
   models](https://masurp.github.io/ggmirt/articles/polytomous-models.md):
   models for items with more than two categories
-- [FAQ](https://masurp.github.io/ggmirt/articles/faq.md): common
+- [FAQ](https://masurp.github.io/ggmirt/articles/faq.html): common
   questions
 
 ## References

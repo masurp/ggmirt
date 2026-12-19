@@ -1,10 +1,5 @@
 ---
 title: "Frequently asked questions"
-output: rmarkdown::html_vignette
-vignette: >
-  %\VignetteIndexEntry{Frequently asked questions}
-  %\VignetteEngine{knitr::rmarkdown}
-  %\VignetteEncoding{UTF-8}
 ---
 
 ```{r, include = FALSE}
@@ -12,9 +7,7 @@ knitr::opts_chunk$set(
   collapse = TRUE,
   comment = "#>",
   out.width = "100%",
-  # Full resolution on the website, smaller images in the installed package.
-  fig.retina = if (identical(Sys.getenv("IN_PKGDOWN"), "true")) 2 else 1,
-  dpi = 96,
+  fig.retina = 2,
   fig.width = 6.5,
   fig.height = 4,
   message = FALSE,

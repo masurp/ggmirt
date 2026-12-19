@@ -22,7 +22,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-`ggmirt` does not fit models itself. It takes a model that was fitted with [`mirt`](https://github.com/philchalmers/mirt) and draws the plots that are typically needed in an item response theory (IRT) analysis. This article walks through that workflow once, from the data to every plot the package offers. The [tutorials](index.html) then go deeper into specific model families.
+`ggmirt` does not fit models itself. It takes a model that was fitted with [`mirt`](https://github.com/philchalmers/mirt) and draws the plots that are typically needed in an item response theory (IRT) analysis. This article walks through that workflow once, from the data to every plot the package offers. The [tutorials](https://masurp.github.io/ggmirt/articles/index.html) then go deeper into specific model families.
 
 ## Installation
 
@@ -46,7 +46,7 @@ In the 2PL model, these parameters are combined as follows. The probability that
 
 $$P(X_{ij} = 1 \mid \theta_j) = \frac{\exp(a_i(\theta_j - b_i))}{1 + \exp(a_i(\theta_j - b_i))}$$
 
-The [tutorials](index.html) give the formula of each model along with its curves.
+The [tutorials](https://masurp.github.io/ggmirt/articles/index.html) give the formula of each model along with its curves.
 
 ## Fitting a model
 
@@ -72,7 +72,7 @@ Printing the model shows whether the estimation converged, the log-likelihood an
 Two arguments are worth knowing from the start:
 
 - `itemtype` sets the item model. For dichotomous items, the common choices are `"Rasch"` (difficulty only), `"2PL"` (difficulty and discrimination) and `"3PL"` (additionally a guessing parameter). For items with more than two ordered categories, `"graded"` and `"gpcm"` are typical. See `?mirt` for the full list.
-- The model can also be written out with `mirt.model()` syntax, for example `"F1 = 1-8"` for a factor `F1` measured by items 1 to 8. This is mainly needed for models with several factors, where each factor goes on its own line (see the [multidimensional tutorial](multidimensional-models.html)).
+- The model can also be written out with `mirt.model()` syntax, for example `"F1 = 1-8"` for a factor `F1` measured by items 1 to 8. This is mainly needed for models with several factors, where each factor goes on its own line (see the [multidimensional tutorial](https://masurp.github.io/ggmirt/articles/multidimensional-models.html)).
 
 ### Inspecting the parameters
 
@@ -244,15 +244,15 @@ Tests that mix dichotomous and polytomous items are supported wherever both item
 
 - [Dichotomous models](dichotomous-models.html): choosing between the Rasch, 2PL and 3PL model on real data
 - [Polytomous models](polytomous-models.html): graded response, partial credit, nominal and mixed models
-- [Multidimensional models](multidimensional-models.html): what `ggmirt` supports for models with several factors
+- [Multidimensional models](https://masurp.github.io/ggmirt/articles/multidimensional-models.html): what `ggmirt` supports for models with several factors
 - [Multiple groups and DIF](multiple-groups.html): finding items that work differently between groups
-- [Parallel tests](parallel-tests.html): splitting an item pool into two comparable test forms
+- [Parallel tests](https://masurp.github.io/ggmirt/articles/parallel-tests.html): splitting an item pool into two comparable test forms
 - [Checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html): finding out whether and where a model misfits, and which item fit statistic to use
-- [Reading the plots](interpreting-plots.html): what a good and a problematic pattern looks like in each plot
-- [Customizing plots](customizing-plots.html): labels, colors, themes, combining and exporting plots
+- [Reading the plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.html): what a good and a problematic pattern looks like in each plot
+- [Customizing plots](https://masurp.github.io/ggmirt/articles/customizing-plots.html): labels, colors, themes, combining and exporting plots
 - [Understanding the uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html): what the confidence intervals mean
 - [Methods and formulas](https://masurp.github.io/ggmirt/articles/methods.html): how everything is computed
-- [FAQ](faq.html): non-converged models, missing data, unsupported item types and other common questions
+- [FAQ](https://masurp.github.io/ggmirt/articles/faq.html): non-converged models, missing data, unsupported item types and other common questions
 - The [reference](https://masurp.github.io/ggmirt/reference/index.html) lists all functions with their arguments.
 
 ## References

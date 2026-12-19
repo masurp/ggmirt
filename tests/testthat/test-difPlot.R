@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 effect <- function(p, key, item) {
   d <- p$data
   d$value[d$key == key][match(item, d$item[d$key == key])]

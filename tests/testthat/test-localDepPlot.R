@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 pair <- function(d, a, b) d$value[d$item1 == a & d$item2 == b]
 
 test_that("Q3 is the correlation of the residuals", {

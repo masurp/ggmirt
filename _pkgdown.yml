@@ -76,19 +76,19 @@ articles:
       - articles/checking-models
       - dichotomous-models
       - polytomous-models
-      - multidimensional-models
+      - articles/multidimensional-models
       - multiple-groups
-      - parallel-tests
+      - articles/parallel-tests
   - title: "Guides"
     desc: >
       How to read the plots, what the intervals mean, how everything is
       computed, how to adapt the plots, and answers to common questions.
     contents:
-      - interpreting-plots
+      - articles/interpreting-plots
       - articles/uncertainty
-      - customizing-plots
+      - articles/customizing-plots
       - articles/methods
-      - faq
+      - articles/faq
 
 navbar:
   structure:

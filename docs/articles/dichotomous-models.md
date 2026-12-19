@@ -155,7 +155,7 @@ penalizes additional parameters more strongly, favors the Rasch model.
 We continue with the 2PL model here, but the Rasch model would be a
 defensible choice as well, in particular if its measurement properties
 are wanted (see the [parallel
-tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
+tests](https://masurp.github.io/ggmirt/articles/parallel-tests.html)
 tutorial).
 
 [`traceCompare()`](https://masurp.github.io/ggmirt/reference/traceCompare.md)
@@ -340,7 +340,7 @@ summaryPlot(fit_2pl)
   models](https://masurp.github.io/ggmirt/articles/polytomous-models.md)
   covers items with more than two response categories.
 - [Parallel
-  tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md)
+  tests](https://masurp.github.io/ggmirt/articles/parallel-tests.html)
   uses a Rasch model to build two comparable test forms.
 
 ## References

@@ -165,7 +165,8 @@ discriminates on that dimension.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://philchalmers.github.io/mirt/" class="external-link">mirt</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://masurp.github.io/ggmirt/">ggmirt</a></span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="sim_irt.html">sim_irt</a></span><span class="op">(</span><span class="fl">500</span>, <span class="fl">8</span>, seed <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></span>
@@ -178,6 +179,7 @@ discriminates on that dimension.</p>
 <span class="r-in"><span><span class="co"># A single item from higher up</span></span></span>
 <span class="r-in"><span><span class="fu">itemSurfacePlot</span><span class="op">(</span><span class="va">mod</span>, items <span class="op">=</span> <span class="fl">1</span>, azimuth <span class="op">=</span> <span class="fl">215</span>, elevation <span class="op">=</span> <span class="fl">45</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="itemSurfacePlot-2.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -219,7 +219,7 @@ itemDist(fit_mixed)
 ## Where to go next
 
 - [Dichotomous models](dichotomous-models.html) explains model comparison and the individual plots in more detail.
-- [Multidimensional models](multidimensional-models.html) covers models with several factors.
+- [Multidimensional models](https://masurp.github.io/ggmirt/articles/multidimensional-models.html) covers models with several factors.
 - [Checking a model](https://masurp.github.io/ggmirt/articles/checking-models.html) goes through all checks of model fit in order.
 
 ## References

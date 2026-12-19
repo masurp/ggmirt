@@ -104,6 +104,11 @@
 
 ### Documentation
 
+- The package itself ships four vignettes: *Getting started* and the
+  tutorials on dichotomous models, polytomous models and multiple
+  groups. The other tutorials and the guides are on the website only:
+  <https://masurp.github.io/ggmirt/>.
+
 - New articles on the website: *Checking a model*, which also explains
   which item fit statistic suits which model, *Understanding the
   uncertainty*, and *Methods and formulas*. New tutorial *Multiple

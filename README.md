@@ -3,12 +3,6 @@
 
 # ggmirt <img src="man/figures/logo.png" align="right" width="135" alt="ggmirt logo" />
 
-<!-- badges: start -->
-
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://www.tidyverse.org/lifecycle/#experimental)
-<!-- badges: end -->
-
 `ggmirt` extends the [`mirt`](https://github.com/philchalmers/mirt)
 package (Multidimensional item response theory; Chalmers, 2012) with
 publication-ready plots for item response theory analyses. The `mirt`

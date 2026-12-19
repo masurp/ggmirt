@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 test_that("dichotomous models show one difficulty per item", {
   m <- test_model("2PL")
   p <- itemDist(m)

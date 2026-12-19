@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 # Probability of a correct response for every person (row of theta) and item
 # of known_dich, from the parameters in helper-models.R.
 known_dich_prob <- function(theta) {

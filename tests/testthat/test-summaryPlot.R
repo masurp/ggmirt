@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 test_that("summaryPlot works for models with more than ten items (regression)", {
   expect_renders(summaryPlot(test_model("many")))
 })

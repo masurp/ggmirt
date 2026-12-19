@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 test_that("parameters that were put into a model are in the right cells", {
   # known_poly (see helper-models.R): G1 a = 2, b = -1, 0, 1; G2 a = 1,
   # b = -1, -0.5, 1.5; B a = 1, b = 0.5.

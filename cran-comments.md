@@ -18,6 +18,8 @@ This is a new submission.
 ## Tests
 
 The full test suite fits about 30 models and renders every plot for each of
-them. On CRAN only the tests of the computations run; the rendering matrix
-(`tests/testthat/test-plots.R`) is skipped there to keep the check time short.
-It runs on every push on GitHub Actions.
+them, which takes several minutes. On CRAN the rendering matrix
+(`tests/testthat/test-plots.R`) and the eight slowest test files are skipped to
+keep the check time short. The complete suite runs on every push on GitHub
+Actions. The example of `itemSurfacePlot()` is wrapped in `\donttest{}` because
+it fits a two-dimensional model (20 s on win-builder).

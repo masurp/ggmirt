@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 test_that("person parameters are the posterior means for known parameters", {
   # known_dich has all 16 response patterns. EAP estimates are integrated
   # numerically from the parameters in helper-models.R (helper-reference.R).

@@ -5,7 +5,7 @@ with [`mirt`](https://github.com/philchalmers/mirt) and draws the plots
 that are typically needed in an item response theory (IRT) analysis.
 This article walks through that workflow once, from the data to every
 plot the package offers. The
-[tutorials](https://masurp.github.io/ggmirt/articles/index.md) then go
+[tutorials](https://masurp.github.io/ggmirt/articles/index.html) then go
 deeper into specific model families.
 
 ## Installation
@@ -43,8 +43,8 @@ probability that person j answers item i correctly is
 P(X\_{ij} = 1 \mid \theta_j) = \frac{\exp(a_i(\theta_j - b_i))}{1 +
 \exp(a_i(\theta_j - b_i))}
 
-The [tutorials](https://masurp.github.io/ggmirt/articles/index.md) give
-the formula of each model along with its curves.
+The [tutorials](https://masurp.github.io/ggmirt/articles/index.html)
+give the formula of each model along with its curves.
 
 ## Fitting a model
 
@@ -118,7 +118,7 @@ Two arguments are worth knowing from the start:
   syntax, for example `"F1 = 1-8"` for a factor `F1` measured by items 1
   to 8. This is mainly needed for models with several factors, where
   each factor goes on its own line (see the [multidimensional
-  tutorial](https://masurp.github.io/ggmirt/articles/multidimensional-models.md)).
+  tutorial](https://masurp.github.io/ggmirt/articles/multidimensional-models.html)).
 
 ### Inspecting the parameters
 
@@ -424,23 +424,23 @@ why.
   models](https://masurp.github.io/ggmirt/articles/polytomous-models.md):
   graded response, partial credit, nominal and mixed models
 - [Multidimensional
-  models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md):
+  models](https://masurp.github.io/ggmirt/articles/multidimensional-models.html):
   what `ggmirt` supports for models with several factors
 - [Multiple groups and
   DIF](https://masurp.github.io/ggmirt/articles/multiple-groups.md):
   finding items that work differently between groups
 - [Parallel
-  tests](https://masurp.github.io/ggmirt/articles/parallel-tests.md):
+  tests](https://masurp.github.io/ggmirt/articles/parallel-tests.html):
   splitting an item pool into two comparable test forms
 - [Checking a
   model](https://masurp.github.io/ggmirt/articles/checking-models.html):
   finding out whether and where a model misfits, and which item fit
   statistic to use
 - [Reading the
-  plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.md):
+  plots](https://masurp.github.io/ggmirt/articles/interpreting-plots.html):
   what a good and a problematic pattern looks like in each plot
 - [Customizing
-  plots](https://masurp.github.io/ggmirt/articles/customizing-plots.md):
+  plots](https://masurp.github.io/ggmirt/articles/customizing-plots.html):
   labels, colors, themes, combining and exporting plots
 - [Understanding the
   uncertainty](https://masurp.github.io/ggmirt/articles/uncertainty.html):
@@ -448,9 +448,9 @@ why.
 - [Methods and
   formulas](https://masurp.github.io/ggmirt/articles/methods.html): how
   everything is computed
-- [FAQ](https://masurp.github.io/ggmirt/articles/faq.md): non-converged
-  models, missing data, unsupported item types and other common
-  questions
+- [FAQ](https://masurp.github.io/ggmirt/articles/faq.html):
+  non-converged models, missing data, unsupported item types and other
+  common questions
 - The [reference](https://masurp.github.io/ggmirt/reference/index.html)
   lists all functions with their arguments.
 

@@ -105,6 +105,7 @@ for unidimensional models.
 ## Examples
 
 ``` r
+# \donttest{
 library(mirt)
 library(ggmirt)
 
@@ -118,4 +119,5 @@ itemSurfacePlot(mod, items = 1:2, azimuth = 215)
 # A single item from higher up
 itemSurfacePlot(mod, items = 1, azimuth = 215, elevation = 45)
 
+# }
 ```

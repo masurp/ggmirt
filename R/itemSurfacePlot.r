@@ -51,6 +51,7 @@
 #' @export
 #'
 #' @examples
+#' \donttest{
 #' library(mirt)
 #' library(ggmirt)
 #'
@@ -62,6 +63,7 @@
 #'
 #' # A single item from higher up
 #' itemSurfacePlot(mod, items = 1, azimuth = 215, elevation = 45)
+#' }
 #'
 itemSurfacePlot <- function(model,
                             items = NULL,

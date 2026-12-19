@@ -389,7 +389,7 @@ categories of an item were used.
   models](https://masurp.github.io/ggmirt/articles/dichotomous-models.md)
   explains model comparison and the individual plots in more detail.
 - [Multidimensional
-  models](https://masurp.github.io/ggmirt/articles/multidimensional-models.md)
+  models](https://masurp.github.io/ggmirt/articles/multidimensional-models.html)
   covers models with several factors.
 - [Checking a
   model](https://masurp.github.io/ggmirt/articles/checking-models.html)

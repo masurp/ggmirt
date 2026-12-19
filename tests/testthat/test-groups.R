@@ -1,3 +1,7 @@
+# Not run on CRAN to keep its check time short (this file fits or scores
+# several models). It runs locally and on GitHub Actions.
+testthat::skip_on_cran()
+
 # Multiple-group models in the plots of curves, locations and persons. Expected
 # values come from the parameters of known_groups (helper-models.R).
 
